@@ -1,0 +1,1 @@
+timestamp_utc,monotonic_time,status,status_detail,lat,lon,relative_altitude_m,ground_speed_mps,course_over_ground_deg,fix_type,fix_label,satellites,cross_track_m,threshold_m,alert_active,alert_text,mode,armed
