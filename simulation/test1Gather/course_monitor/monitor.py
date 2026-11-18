@@ -97,7 +97,7 @@ class CourseMonitor:
         self._rendered_once = False
         self._render_error_logged = False
 
-        self._storage = TelemetryLogger(Path("results/logs"), clock)
+        self._storage = TelemetryLogger(self.config.telemetry.log_dir or Path("results/logs"), clock)
 
     def _accepts_system(self, msg: Any) -> bool:
         configured = self.config.telemetry.system_id
@@ -120,6 +120,10 @@ class CourseMonitor:
         if update is None:
             return
 
+        # GLOBAL_POSITION_INT is the sole authority for map position and speed.
+        # GPS_RAW_INT still supplies GPS quality; VFR_HUD must not override speed.
+        is_fused_position = update.msg_type == "GLOBAL_POSITION_INT"
+
         if update.fix_type is not None:
             self._fix_type = update.fix_type
             self._fix_mono = now
@@ -131,7 +135,7 @@ class CourseMonitor:
             self._epv_m = update.epv_m
         if update.relative_altitude_m is not None:
             self._relative_altitude_m = update.relative_altitude_m
-        if update.ground_speed_mps is not None:
+        if is_fused_position and update.ground_speed_mps is not None:
             self._speed_mps = update.ground_speed_mps
             self._speed_mono = now
         if update.course_over_ground_deg is not None:
@@ -143,7 +147,7 @@ class CourseMonitor:
         if update.armed is not None:
             self._armed = update.armed
 
-        if update.lat is not None or update.lon is not None:
+        if is_fused_position and (update.lat is not None or update.lon is not None):
             if is_usable_position(update.lat, update.lon):
                 assert update.lat is not None and update.lon is not None
                 self._position = TrackPoint(lat=update.lat, lon=update.lon, timestamp_utc=wall)

@@ -41,10 +41,13 @@ Not implemented:
 - Runtime dependencies: `pymavlink>=2.4.50`, `folium>=0.20.0`, `PyYAML>=6.0`
 - Test dependency: `pytest>=8.0`
 - MAVLink dialect: `ardupilotmega`
-- Default input: `udpin:0.0.0.0:14551`
-- Default map: `simulation/test1Gather/results/course_map.html`
+- Development mode: `udpin:127.0.0.1:14561`, system ID `2`, sender `udpout:127.0.0.1:14561`
+- SITL mode: `udpin:127.0.0.1:14551`, system ID `1`, SITL output `udp:127.0.0.1:14551`
+- Legacy input: `udpin:0.0.0.0:14551`, system ID `1`
+- Development map: `simulation/test1Gather/results/development/map/course_map.html`
+- SITL map: `simulation/test1Gather/results/sitl/map/course_map.html`
 
-Port `14551` is the default to avoid colliding with the `start-defense` listener shown on UDP 14550. The port is configurable.
+Port `14551` is used for SITL mode to avoid colliding with the `start-defense` listener shown on UDP 14550. Development mode uses a separate port, `14561`, and a different system ID, so synthetic and SITL telemetry cannot be mistaken for each other. All endpoints are configurable.
 
 ## 4. Architecture
 
@@ -82,7 +85,9 @@ File layout:
 | `course_monitor/monitor.py` | Status state machine, alerts, track, logging, and main loop. |
 | `course_monitor/render_map.py` | Folium map and status panel generation. |
 | `course_monitor/cli.py` | Command-line interface. |
-| `examples/monitor.yaml` | Example valid configuration. |
+| `examples/monitor.yaml` | Legacy example valid configuration. |
+| `examples/monitor.dev.yaml` | Development mode: port `14561`, system ID `2`, separated outputs. |
+| `examples/monitor.sitl.yaml` | SITL mode: port `14551`, system ID `1`, separated outputs. |
 | `examples/course.yaml` | Example SITL-area course. |
 | `examples/start_monitor.py` | Standalone example using the example configuration. |
 | `tools/simulate_udp.py` | Synthetic MAVLink UDP sender. |
@@ -174,12 +179,13 @@ The HTML page reloads at `map.refresh_s` so the browser picks up the latest rend
 
 The configuration is strict: unknown keys are errors. Paths in the configuration are resolved relative to the configuration file, except the CLI `--map-output` override, which is resolved from the current directory.
 
-Example:
+Example (development mode):
 
 ```yaml
 telemetry:
-  connection: "udpin:0.0.0.0:14551"
-  system_id: 1
+  connection: "udpin:127.0.0.1:14561"
+  system_id: 2
+  log_dir: "../results/development/logs"
   stale_after_s: 5.0
   min_fix_type: 3
 
@@ -198,7 +204,7 @@ track:
   min_spacing_m: 0.5
 
 map:
-  output: "../results/course_map.html"
+  output: "../results/development/map/course_map.html"
   refresh_s: 1.0
   auto_open: true
   tiles: "OpenStreetMap"
@@ -207,6 +213,17 @@ map:
 status:
   interval_s: 1.0
 ```
+
+The two mode configurations differ only in the values that isolate them:
+
+| Setting | `monitor.dev.yaml` | `monitor.sitl.yaml` |
+| --- | --- | --- |
+| `telemetry.connection` | `udpin:127.0.0.1:14561` | `udpin:127.0.0.1:14551` |
+| `telemetry.system_id` | `2` | `1` |
+| `telemetry.log_dir` | `../results/development/logs` | `../results/sitl/logs` |
+| `map.output` | `../results/development/map/course_map.html` | `../results/sitl/map/course_map.html` |
+
+`telemetry.log_dir` is optional. When present, it is resolved relative to the configuration file, like `map.output`. When absent, the monitor keeps the legacy current-directory-relative `results/logs` path, so existing configurations are unaffected. The map-state file is derived from `map.output`, so separate map outputs also separate state files.
 
 A course file can be either a top-level list of waypoints or:
 
@@ -245,7 +262,7 @@ cd simulation/test1Gather
 .venv/bin/python -m pytest tests -q
 ```
 
-Result: `51 passed`.
+Result: `88 passed`.
 
 Syntax check:
 
@@ -255,7 +272,7 @@ Syntax check:
 
 Result: passed.
 
-The tests cover coordinate validation, route projection, course/config validation, MAVLink parsing, status transitions, stale and invalid fix handling, hysteresis, track spacing/bounding/segmentation, map output, and system-ID filtering.
+The tests cover coordinate validation, route projection, course/config validation, MAVLink parsing, status transitions, stale and invalid fix handling, hysteresis, track spacing/bounding/segmentation, map output, system-ID filtering, mode configuration isolation (ports, system IDs, log/map paths), relative `log_dir` resolution, legacy behaviour when `log_dir` is absent, and synthetic sender defaults/overrides.
 
 ### End-to-end simulator runs
 

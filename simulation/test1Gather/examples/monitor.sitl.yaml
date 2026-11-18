@@ -1,0 +1,30 @@
+telemetry:
+  connection: "udpin:127.0.0.1:14551"
+  system_id: 1
+  log_dir: "../results/sitl/logs"
+  stale_after_s: 5.0
+  min_fix_type: 3
+
+course:
+  file: "course.yaml"
+
+thresholds:
+  cross_track_m: 30.0
+  hysteresis_m: 2.0
+  alert_repeat_s: 30.0
+  alert_on_stale: true
+  alert_on_invalid_fix: true
+
+track:
+  max_points: 2000
+  min_spacing_m: 0.5
+
+map:
+  output: "../results/sitl/map/course_map.html"
+  refresh_s: 1.0
+  auto_open: true
+  tiles: "OpenStreetMap"
+  zoom_start: 16
+
+status:
+  interval_s: 1.0

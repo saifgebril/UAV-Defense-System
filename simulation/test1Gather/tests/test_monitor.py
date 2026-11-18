@@ -278,3 +278,118 @@ def test_fix_recovery_after_stale_logs_recovery(tmp_path, caplog) -> None:
     feed(monitor, 0.0, 0.0011)
     assert monitor.snapshot().status == MonitorStatus.OK
     assert "recovered" in caplog.text.lower()
+
+
+@pytest.mark.parametrize("gps_first", [True, False])
+def test_fused_position_wins_regardless_of_arrival_order(tmp_path, gps_first) -> None:
+    clock = FakeClock()
+    monitor = make_monitor(tmp_path, clock)
+    fused = (0.0, 0.001)
+    raw = (north_offset_lat(8.0), 0.001)
+    if gps_first:
+        monitor.ingest(gps_raw(*raw, fix_type=3))
+        monitor.ingest(global_position(*fused))
+    else:
+        monitor.ingest(global_position(*fused))
+        monitor.ingest(gps_raw(*raw, fix_type=3))
+    view = monitor.snapshot()
+    assert view.status == MonitorStatus.OK
+    assert view.lat == pytest.approx(fused[0], abs=1e-9)
+    assert view.lon == pytest.approx(fused[1], abs=1e-9)
+
+
+def test_gps_quality_updates_when_gps_position_is_ignored(tmp_path) -> None:
+    clock = FakeClock()
+    monitor = make_monitor(tmp_path, clock)
+    monitor.ingest(global_position(0.0, 0.001))
+    monitor.ingest(
+        gps_raw(
+            north_offset_lat(8.0),
+            0.001,
+            fix_type=4,
+            satellites=9,
+            eph_cm=210,
+            epv_cm=340,
+        )
+    )
+    view = monitor.snapshot()
+    assert view.status == MonitorStatus.OK
+    assert view.lat == pytest.approx(0.0, abs=1e-9)
+    assert view.lon == pytest.approx(0.001, abs=1e-9)
+    assert view.fix_type == 4
+    assert view.fix_label == "DGPS"
+    assert view.satellites == 9
+    assert view.eph_m == pytest.approx(2.1)
+    assert view.epv_m == pytest.approx(3.4)
+
+
+def test_gps_only_never_creates_a_position(tmp_path) -> None:
+    clock = FakeClock()
+    monitor = make_monitor(tmp_path, clock)
+    monitor.ingest(gps_raw(0.0, 0.001, fix_type=3, satellites=12))
+    view = monitor.snapshot()
+    assert view.status == MonitorStatus.NO_DATA
+    assert view.lat is None
+    assert view.lon is None
+    assert view.track == ()
+    assert view.last_known is None
+    assert view.fix_type == 3
+    assert view.satellites == 12
+
+
+def test_global_speed_wins_over_gps_and_vfr(tmp_path) -> None:
+    clock = FakeClock()
+    monitor = make_monitor(tmp_path, clock)
+    monitor.ingest(global_position(0.0, 0.001, vx_cms=500, vy_cms=0))
+    monitor.ingest(gps_raw(0.0, 0.001, vel_cms=1234))
+    monitor.ingest(vfr_hud(45.6))
+    view = monitor.snapshot()
+    assert view.status == MonitorStatus.OK
+    assert view.ground_speed_mps == pytest.approx(5.0)
+
+
+def test_gps_does_not_refresh_position_freshness(tmp_path) -> None:
+    clock = FakeClock()
+    monitor = make_monitor(tmp_path, clock, stale_after_s=5.0)
+    monitor.ingest(global_position(0.0, 0.001))
+    monitor.ingest(gps_raw(0.0, 0.001, fix_type=3))
+    clock.advance(5.5)
+    monitor.ingest(gps_raw(0.0, 0.0015, fix_type=3))
+    view = monitor.snapshot()
+    assert view.status == MonitorStatus.STALE
+    assert view.lat is None
+    monitor.ingest(global_position(0.0, 0.0015))
+    assert monitor.snapshot().status == MonitorStatus.OK
+
+
+def test_gps_and_vfr_do_not_refresh_speed_freshness(tmp_path) -> None:
+    clock = FakeClock()
+    monitor = make_monitor(tmp_path, clock, stale_after_s=5.0)
+    monitor.ingest(global_position(0.0, 0.001, vx_cms=500, vy_cms=0))
+    monitor.ingest(gps_raw(0.0, 0.001, fix_type=3))
+    assert monitor.snapshot().ground_speed_mps == pytest.approx(5.0)
+
+    clock.advance(5.5)
+    monitor.ingest(gps_raw(0.0, 0.001, fix_type=3, vel_cms=1234))
+    monitor.ingest(vfr_hud(45.6))
+    assert monitor._speed_mps == pytest.approx(5.0)
+    assert monitor._current_speed(clock.monotonic()) is None
+
+
+def test_track_contains_only_fused_positions(tmp_path) -> None:
+    clock = FakeClock()
+    monitor = make_monitor(tmp_path, clock)
+    fused = [(0.0, 0.001), (0.0, 0.0015), (0.0, 0.002)]
+    raw = [(0.0, 0.0025), (0.0, 0.003), (0.0, 0.0035)]
+    # GLOBAL arrives first in each pair, so the old last-writer-wins code
+    # would append the GPS position after it.
+    for (flat, flon), (rlat, rlon) in zip(fused, raw):
+        monitor.ingest(global_position(flat, flon))
+        monitor.ingest(gps_raw(rlat, rlon, fix_type=3))
+        monitor.snapshot()
+
+    view = monitor.snapshot()
+    assert len(view.track) == len(fused)
+    for point, (lat, lon) in zip(view.track, fused):
+        assert point.lat == pytest.approx(lat, abs=1e-9)
+        assert point.lon == pytest.approx(lon, abs=1e-9)

@@ -28,31 +28,36 @@ For tests:
 
 The verified virtual environment already exists at `simulation/test1Gather/.venv`.
 
-## 3. Quick Start with the Simulator
+## 3. Quick Start with the Simulator (Development Mode)
 
 Use two terminals from `simulation/test1Gather/`.
 
-Terminal 1, start the monitor:
+Terminal 1, start the development monitor:
 
 ```bash
 .venv/bin/python -m course_monitor \
-  --config examples/monitor.yaml \
+  --config examples/monitor.dev.yaml \
   --no-open
 ```
 
-The monitor listens on UDP `14551` and writes:
+The development monitor listens on UDP `127.0.0.1:14561`, accepts system ID `2`, and writes:
 
 ```text
-simulation/test1Gather/results/course_map.html
+simulation/test1Gather/results/development/map/course_map.html
+simulation/test1Gather/results/development/map/course_map_state.json
+simulation/test1Gather/results/development/logs/telemetry_<timestamp>.csv
+simulation/test1Gather/results/development/logs/telemetry_<timestamp>.jsonl
 ```
 
-Open that file in a browser. Remove `--no-open` to let the monitor open it automatically when the first map is rendered.
+Open the HTML file in a browser. Remove `--no-open` to let the monitor open it automatically when the first map is rendered.
 
 Terminal 2, send the complete simulated scenario:
 
 ```bash
 .venv/bin/python tools/simulate_udp.py --scenario all
 ```
+
+The sender defaults to `udpout:127.0.0.1:14561`, system ID `2`, component ID `1`, and prints those values in a `Mode: DEVELOPMENT` banner at startup.
 
 The combined scenario runs for about 37 seconds and exercises:
 
@@ -101,25 +106,38 @@ The simulator sends real MAVLink packets over UDP and exits when the requested s
 Options:
 
 ```text
---target CONNECTION      default udpout:127.0.0.1:14551
+--target CONNECTION      default udpout:127.0.0.1:14561
 --course PATH            default examples/course.yaml
 --scenario NAME          all, normal, deviation, stale, or invalid
 --duration SECONDS       default 10.0, for single-phase scenarios
 --rate HZ                default 5.0
 --speed MPS              default 8.0
 --deviation-m METERS     default 45.0
---system-id ID           default 1
+--system-id ID           default 2
 --component-id ID        default 1
 ```
 
+The sender warns on stderr when `--target` is not a loopback host, but still runs. This keeps deliberate remote targets possible while making an accidental non-local send visible.
+
 ## 5. Configuration
 
-The example configuration is `examples/monitor.yaml`. Paths inside it are relative to that file, so `../results/course_map.html` resolves to `simulation/test1Gather/results/course_map.html`.
+Three configurations are provided:
+
+| File | Listener | System ID | Logs | Map/state |
+| --- | --- | --- | --- | --- |
+| `examples/monitor.dev.yaml` | `udpin:127.0.0.1:14561` | `2` | `results/development/logs/` | `results/development/map/` |
+| `examples/monitor.sitl.yaml` | `udpin:127.0.0.1:14551` | `1` | `results/sitl/logs/` | `results/sitl/map/` |
+| `examples/monitor.yaml` | `udpin:0.0.0.0:14551` | `1` | `results/logs/` (legacy) | `results/course_map.html` |
+
+Paths inside each file are relative to that file, so `../results/development/map/course_map.html` resolves to `simulation/test1Gather/results/development/map/course_map.html`.
+
+The legacy `examples/monitor.yaml` is unchanged and keeps its previous behaviour, including the shared `results/logs/` directory. Use the two mode files for all new development and SITL work.
 
 ```yaml
 telemetry:
-  connection: "udpin:0.0.0.0:14551"
-  system_id: 1
+  connection: "udpin:127.0.0.1:14561"
+  system_id: 2
+  log_dir: "../results/development/logs"
   stale_after_s: 5.0
   min_fix_type: 3
 
@@ -138,7 +156,7 @@ track:
   min_spacing_m: 0.5
 
 map:
-  output: "../results/course_map.html"
+  output: "../results/development/map/course_map.html"
   refresh_s: 1.0
   auto_open: true
   tiles: "OpenStreetMap"
@@ -159,6 +177,7 @@ Configuration rules:
 - `min_fix_type: 3` means 3D or better.
 - `map.tiles: null` disables the background tile layer.
 - `map.output` is resolved relative to the configuration file.
+- `telemetry.log_dir` is optional. When set, it is resolved relative to the configuration file and receives the CSV/JSONL telemetry logs. When absent, the monitor keeps the legacy current-directory-relative `results/logs`.
 - `map.refresh_s` controls how often the HTML file is regenerated and reloaded.
 
 To close a route loop, repeat the first waypoint as the final waypoint. The monitor connects consecutive waypoints only; it does not automatically add a closing leg.
@@ -188,7 +207,80 @@ The standalone example is equivalent to the CLI with the example configuration:
 
 It uses `examples/monitor.yaml`, including its `auto_open: true` setting. Set `BROWSER=true` in a headless environment to suppress a real browser launch if needed.
 
-## 7. Connecting Real Telemetry
+## 7. Development and SITL Modes
+
+The monitor supports two explicit, separated modes. Each mode has its own UDP port, accepted system ID, log directory, and map/state output, so a development run cannot consume SITL telemetry or overwrite SITL outputs.
+
+| | Development | SITL |
+| --- | --- | --- |
+| Monitor listener | `udpin:127.0.0.1:14561` | `udpin:127.0.0.1:14551` |
+| Accepted system ID | `2` | `1` |
+| Sender | `tools/simulate_udp.py` | ArduPilot SITL |
+| Sender endpoint | `udpout:127.0.0.1:14561` | `--out udp:127.0.0.1:14551` |
+| Sender component ID | `1` | autopilot (`1`) |
+| Monitor config | `examples/monitor.dev.yaml` | `examples/monitor.sitl.yaml` |
+| Logs | `results/development/logs/` | `results/sitl/logs/` |
+| Map/state | `results/development/map/` | `results/sitl/map/` |
+
+### 7.1 Development mode without SITL
+
+Terminal 1, from `simulation/test1Gather/`:
+
+```bash
+.venv/bin/python -m course_monitor \
+  --config examples/monitor.dev.yaml \
+  --no-open
+```
+
+Terminal 2, also from `simulation/test1Gather/`:
+
+```bash
+.venv/bin/python tools/simulate_udp.py
+```
+
+The sender's defaults already target the development listener (`udpout:127.0.0.1:14561`, system ID `2`, component ID `1`). Explicit overrides still work:
+
+```bash
+.venv/bin/python tools/simulate_udp.py \
+  --target udpout:127.0.0.1:14561 \
+  --system-id 2 \
+  --component-id 1 \
+  --scenario normal
+```
+
+### 7.2 SITL mode
+
+Start ArduPilot SITL with an explicit extra output on port 14551. The `--out` option appends an output, so SITL keeps its normal outputs, including the default `127.0.0.1:14550` stream used by other consumers:
+
+```bash
+sim_vehicle.py -v ArduCopter --console --map --out udp:127.0.0.1:14551
+```
+
+Do not add `--no-extra-ports`: it removes SITL's default outputs, including the 14550 stream.
+
+Start the SITL monitor in another terminal from `simulation/test1Gather/`:
+
+```bash
+.venv/bin/python -m course_monitor \
+  --config examples/monitor.sitl.yaml \
+  --no-open
+```
+
+ArduPilot uses system ID `1` and the autopilot component ID `1` by default. If you start SITL with `--sysid` set to another value, update `telemetry.system_id` in `examples/monitor.sitl.yaml` to match. Otherwise the monitor silently rejects the stream and stays at `NO_DATA`.
+
+### 7.3 Verify the selected mode
+
+```bash
+.venv/bin/python -c "from course_monitor.config import load_config; c = load_config('examples/monitor.dev.yaml'); print('connection:', c.telemetry.connection); print('system_id:', c.telemetry.system_id); print('log_dir:', c.telemetry.log_dir); print('map:', c.map.output)"
+```
+
+Swap the file name for `examples/monitor.sitl.yaml` to verify SITL mode. The command only loads and prints the resolved configuration; it does not start a monitor or open a socket.
+
+### 7.4 Do not mix the sources
+
+Never run `tools/simulate_udp.py --target udpout:127.0.0.1:14551` while the SITL monitor is listening on 14551, and never pass `--out udp:127.0.0.1:14561` to SITL while the development monitor is running. A UDP listener accepts packets from every sender that reaches the port; the two streams would interleave, corrupting position, speed, track, alerts, and logs. The modes are separated by both port and accepted system ID, so packets sent to the wrong mode's port are dropped, but the correct practice is to keep the endpoints paired as shown above.
+
+## 8. Connecting Real Telemetry
 
 For a MAVLink UDP stream already arriving on the machine, set:
 
@@ -216,7 +308,7 @@ Important:
 
 This standalone monitor has not been wired into the actual `start-defense` codebase or validated against real hardware.
 
-## 8. Reading the Map
+## 9. Reading the Map
 
 The map shows:
 
@@ -244,7 +336,7 @@ The HTML page reloads at `map.refresh_s`. This resets zoom and pan, so increase 
 
 A browser needs internet access to load Folium's Leaflet assets and OpenStreetMap tiles. With `tiles: null`, the map background is blank but the route, track, markers, and panel still render when the Leaflet assets load.
 
-## 9. Reading the Console Log
+## 10. Reading the Console Log
 
 Log timestamps are UTC. Example lines:
 
@@ -268,11 +360,11 @@ Exit codes:
 | `1` | Connection, source, or unexpected runtime failure. |
 | `2` | Configuration or course-file error. |
 
-## 10. Expected Verification Results
+## 11. Expected Verification Results
 
 With the verified environment:
 
-- `pytest tests -q` reports `51 passed`.
+- `pytest tests -q` reports `88 passed`.
 - `python -m compileall -q course_monitor tests tools examples` passes.
 - `normal` reaches and stays `OK` after the initial fix-quality transient, with no deviation alert.
 - `deviation` alerts at 45.0 m and clears at 27.0 m, below the 28.0 m hysteresis threshold.
@@ -286,23 +378,24 @@ cd simulation/test1Gather
 .venv/bin/python -m pytest tests -q
 ```
 
-## 11. Troubleshooting
+## 12. Troubleshooting
 
 ### `Address already in use`
 
-Another process is already using UDP port 14551. Choose another port with `--connection` and update the simulator's `--target` to match, or stop the other listener. Do not reuse the `start-defense` port 14550 unless that process is stopped or forwarding.
+Another process is already using the selected UDP port (`14561` in development mode, `14551` in SITL mode). Choose another port with `--connection` and update the sender's `--target` or SITL's `--out` to match, or stop the other listener. Do not reuse the `start-defense` port 14550 unless that process is stopped or forwarding.
 
 ### No status other than `NO_DATA`
 
-- The simulator may not be running.
-- The simulator's host/port or system ID may not match the monitor configuration.
+- The sender may not be running for the selected mode.
+- The sender's host/port or system ID may not match the monitor configuration. Development mode expects system ID `2` on `14561`; SITL mode expects system ID `1` on `14551`.
 - A firewall may be blocking UDP.
 - The MAVLink stream may not include `GPS_RAW_INT` and `GLOBAL_POSITION_INT`.
 
-Check the monitor connection and try the simulator with default settings:
+Check the mode configuration and try the development sender with its default settings:
 
 ```bash
-.venv/bin/python tools/simulate_udp.py --scenario all --target udpout:127.0.0.1:14551
+.venv/bin/python -m course_monitor --config examples/monitor.dev.yaml --no-open
+.venv/bin/python tools/simulate_udp.py --scenario all
 ```
 
 ### `INVALID_FIX` with `NO_FIX`
@@ -315,16 +408,17 @@ The monitor has not received a fresh position within `stale_after_s`. Check the 
 
 ### Map is blank
 
-Open the HTML file directly from `simulation/test1Gather/results/`. If Leaflet or tiles do not load, check internet access. Try `tiles: null` to distinguish tile problems from missing map-library assets.
+Open the HTML file directly from `simulation/test1Gather/results/development/map/` (development) or `simulation/test1Gather/results/sitl/map/` (SITL). If Leaflet or tiles do not load, check internet access. Try `tiles: null` to distinguish tile problems from missing map-library assets.
 
 ### Background process does not stop with Ctrl+C
 
 Use `kill -TERM <pid>`. A background process started by a non-interactive shell may ignore SIGINT.
 
-## 12. Limitations
+## 13. Limitations
 
 - Standalone example only; not integrated with `start-defense`.
-- No hardware or real SITL validation.
+- The SITL launch command is documented but not validated in this repository; no SITL process is started or versioned here.
+- No hardware validation.
 - No persistent flight log or database.
 - No mission control or autopilot commands.
 - Map assets require internet access.

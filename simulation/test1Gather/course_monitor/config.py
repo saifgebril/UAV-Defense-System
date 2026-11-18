@@ -22,6 +22,7 @@ class TelemetryConfig:
     system_id: int | None = 1
     stale_after_s: float = 5.0
     min_fix_type: int = 3
+    log_dir: Path | None = None
 
 
 @dataclass(frozen=True)
@@ -229,10 +230,23 @@ def load_config(path: str | Path, course_override: str | Path | None = None) -> 
     _check_keys(data, {"telemetry", "course", "thresholds", "track", "map", "status"}, "config")
 
     telemetry_data = _mapping(data.get("telemetry"), "telemetry")
-    _check_keys(telemetry_data, {"connection", "system_id", "stale_after_s", "min_fix_type"}, "telemetry")
+    _check_keys(
+        telemetry_data,
+        {"connection", "system_id", "stale_after_s", "min_fix_type", "log_dir"},
+        "telemetry",
+    )
     system_id_value = telemetry_data.get("system_id", 1)
     if system_id_value is not None:
         system_id_value = _integer(system_id_value, "telemetry.system_id", default=1, minimum=0, maximum=255)
+    log_value = telemetry_data.get("log_dir")
+    log_dir_value: Path | None = None
+    if log_value is not None:
+        if not isinstance(log_value, str) or not log_value.strip():
+            raise ConfigError("telemetry.log_dir must be a non-empty string")
+        log_path = Path(log_value).expanduser()
+        if not log_path.is_absolute():
+            log_path = config_path.parent / log_path
+        log_dir_value = log_path.resolve()
     telemetry = TelemetryConfig(
         connection=_string(
             telemetry_data.get("connection"),
@@ -254,6 +268,7 @@ def load_config(path: str | Path, course_override: str | Path | None = None) -> 
             minimum=0,
             maximum=8,
         ),
+        log_dir=log_dir_value,
     )
 
     threshold_data = _mapping(data.get("thresholds"), "thresholds")

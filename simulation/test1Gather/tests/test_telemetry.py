@@ -66,6 +66,35 @@ def test_global_position_scaling() -> None:
     assert update.ground_speed_mps == pytest.approx(5.0)
 
 
+def test_global_position_negative_velocity_preserved() -> None:
+    update = parse_update(global_position(-35.0, 149.0, vx_cms=-300, vy_cms=-400))
+    assert update is not None
+    assert update.ground_speed_mps == pytest.approx(5.0)
+
+
+def test_global_position_unknown_velocity_both_axes() -> None:
+    update = parse_update(global_position(-35.0, 149.0, vx_cms=32767, vy_cms=32767))
+    assert update is not None
+    assert update.lat == pytest.approx(-35.0)
+    assert update.lon == pytest.approx(149.0)
+    assert update.altitude_m == pytest.approx(50.0)
+    assert update.relative_altitude_m == pytest.approx(30.0)
+    assert update.ground_speed_mps is None
+
+
+@pytest.mark.parametrize(
+    ("vx_cms", "vy_cms"),
+    [(300, 32767), (32767, 400)],
+    ids=["vy-unknown", "vx-unknown"],
+)
+def test_global_position_mixed_unknown_velocity_axis(vx_cms: int, vy_cms: int) -> None:
+    update = parse_update(
+        global_position(-35.0, 149.0, vx_cms=vx_cms, vy_cms=vy_cms)
+    )
+    assert update is not None
+    assert update.ground_speed_mps is None
+
+
 def test_vfr_hud_ground_speed() -> None:
     update = parse_update(vfr_hud(12.5))
     assert update is not None

@@ -150,7 +150,7 @@ def build_parser() -> argparse.ArgumentParser:
         prog="simulate_udp",
         description="Send safe synthetic ArduPilot MAVLink telemetry to a UDP course monitor.",
     )
-    parser.add_argument("--target", default="udpout:127.0.0.1:14551")
+    parser.add_argument("--target", default="udpout:127.0.0.1:14561")
     parser.add_argument("--course", default=str(PACKAGE_ROOT / "examples" / "course.yaml"))
     parser.add_argument(
         "--scenario",
@@ -161,9 +161,21 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--rate", type=float, default=5.0, help="messages per second")
     parser.add_argument("--speed", type=float, default=8.0, help="ground speed in m/s")
     parser.add_argument("--deviation-m", type=float, default=45.0)
-    parser.add_argument("--system-id", type=int, default=1)
+    parser.add_argument("--system-id", type=int, default=2)
     parser.add_argument("--component-id", type=int, default=1)
     return parser
+
+
+LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "::1"}
+
+
+def target_host(target: str) -> str | None:
+    parts = target.split(":")
+    if len(parts) == 3 and parts[0] in {"udp", "udpin", "udpout"}:
+        return parts[1]
+    if len(parts) == 2:
+        return parts[0]
+    return None
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -190,10 +202,21 @@ def main(argv: list[str] | None = None) -> int:
     course = load_course(args.course)
     walker = RouteWalker(course)
     phases = build_phases(args.scenario, args.duration, args.deviation_m)
-    print(f"Course: {course.name} ({len(course.waypoints)} waypoints, {walker.total_length_m:.0f} m)")
+    print("Mode: DEVELOPMENT")
     print(f"Target: {args.target}")
+    print(f"System ID: {args.system_id}")
+    print(f"Component ID: {args.component_id}")
+    print(f"Course: {course.name} ({len(course.waypoints)} waypoints, {walker.total_length_m:.0f} m)")
     for phase in phases:
         print(f"Phase: {phase.name} ({phase.duration_s:.1f} s)")
+
+    host = target_host(args.target)
+    if host is not None and host not in LOOPBACK_HOSTS:
+        print(
+            f"WARNING: target {args.target!r} is not loopback; "
+            "synthetic telemetry may reach a network receiver",
+            file=sys.stderr,
+        )
 
     try:
         mav = mavutil.mavlink_connection(

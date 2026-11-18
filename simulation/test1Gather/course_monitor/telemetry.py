@@ -51,8 +51,10 @@ def parse_update(msg: Any) -> TelemetryUpdate | None:
 
     if message_type == "GLOBAL_POSITION_INT":
         speed = None
-        vx = _accessor(getattr(msg, "vx", None), 100.0)
-        vy = _accessor(getattr(msg, "vy", None), 100.0)
+        # vx/vy are int16_t cm/s; MAVLink marks an unknown integer field with
+        # its largest value (INT16_MAX), per mavlink.io/en/guide/xml_schema.html.
+        vx = _accessor(getattr(msg, "vx", None), 100.0, unknown=32767)
+        vy = _accessor(getattr(msg, "vy", None), 100.0, unknown=32767)
         if vx is not None and vy is not None:
             speed = math.hypot(vx, vy)
         return TelemetryUpdate(

@@ -36,9 +36,10 @@ class FakeClock:
 
 
 class FakeMessage:
-    def __init__(self, msg_type: str, *, _sysid: int = 1, **fields) -> None:
+    def __init__(self, msg_type: str, *, _sysid: int = 1, _compid: int = 1, **fields) -> None:
         self._msg_type = msg_type
         self._sysid = _sysid
+        self._compid = _compid
         for key, value in fields.items():
             setattr(self, key, value)
 
@@ -47,6 +48,9 @@ class FakeMessage:
 
     def get_srcSystem(self) -> int:
         return self._sysid
+
+    def get_srcComponent(self) -> int:
+        return self._compid
 
 
 def straight_course() -> Course:
@@ -115,10 +119,12 @@ def gps_raw(
     cog_cdeg: int = 0,
     alt_mm: int = 50000,
     sysid: int = 1,
+    compid: int = 1,
 ) -> FakeMessage:
     return FakeMessage(
         "GPS_RAW_INT",
         _sysid=sysid,
+        _compid=compid,
         lat=int(round(lat * 1e7)),
         lon=int(round(lon * 1e7)),
         alt=alt_mm,
@@ -141,10 +147,12 @@ def global_position(
     alt_mm: int = 50000,
     relative_alt_mm: int = 30000,
     sysid: int = 1,
+    compid: int = 1,
 ) -> FakeMessage:
     return FakeMessage(
         "GLOBAL_POSITION_INT",
         _sysid=sysid,
+        _compid=compid,
         lat=int(round(lat * 1e7)),
         lon=int(round(lon * 1e7)),
         alt=alt_mm,
@@ -156,10 +164,11 @@ def global_position(
     )
 
 
-def vfr_hud(groundspeed_mps: float, *, heading: int = 0, sysid: int = 1) -> FakeMessage:
+def vfr_hud(groundspeed_mps: float, *, heading: int = 0, sysid: int = 1, compid: int = 1) -> FakeMessage:
     return FakeMessage(
         "VFR_HUD",
         _sysid=sysid,
+        _compid=compid,
         airspeed=groundspeed_mps,
         groundspeed=groundspeed_mps,
         alt=50.0,
@@ -169,10 +178,11 @@ def vfr_hud(groundspeed_mps: float, *, heading: int = 0, sysid: int = 1) -> Fake
     )
 
 
-def heartbeat(*, base_mode: int = 128, sysid: int = 1) -> FakeMessage:
+def heartbeat(*, base_mode: int = 128, sysid: int = 1, compid: int = 1) -> FakeMessage:
     return FakeMessage(
         "HEARTBEAT",
         _sysid=sysid,
+        _compid=compid,
         type=2,
         autopilot=3,
         base_mode=base_mode,
@@ -181,7 +191,7 @@ def heartbeat(*, base_mode: int = 128, sysid: int = 1) -> FakeMessage:
     )
 
 
-def feed(monitor, lat: float, lon: float, *, fix_type: int = 3, sysid: int = 1) -> None:
-    monitor.ingest(gps_raw(lat, lon, fix_type=fix_type, sysid=sysid))
-    monitor.ingest(global_position(lat, lon, sysid=sysid))
-    monitor.ingest(vfr_hud(8.0, sysid=sysid))
+def feed(monitor, lat: float, lon: float, *, fix_type: int = 3, sysid: int = 1, compid: int = 1) -> None:
+    monitor.ingest(gps_raw(lat, lon, fix_type=fix_type, sysid=sysid, compid=compid))
+    monitor.ingest(global_position(lat, lon, sysid=sysid, compid=compid))
+    monitor.ingest(vfr_hud(8.0, sysid=sysid, compid=compid))
