@@ -1,0 +1,54 @@
+================================================================================
+ARES DISRUPTOR - ANOMALY DETECTION RULES SPECIFICATION
+Status: ON HOLD (Pending final scenario alignment with Seif Emad)
+Date Saved: Phase 4 Baseline Completed
+================================================================================
+
+1. SENSOR COUPLING PRINCIPLE
+--------------------------------------------------------------------------------
+Do NOT compare raw IMU body accelerations directly to GPS position (rapid drift).
+Compare physically coupled flight dynamics:
+  - Trajectory displacement vs. reported fused groundspeed
+  - Pitot-static airspeed vs. GPS fused groundspeed
+  - Receiver satellite count, fix type, and HDOP (eph)
+  - Altitude derivative (dh/dt) vs. vertical climb rate
+
+2. CANDIDATE DETECTION RULES & EMPIRICAL THRESHOLDS
+--------------------------------------------------------------------------------
+RULE 1: KINEMATIC_POSITION_DISPLACEMENT
+  - Target Threats: GPS step-spoofing, teleportation, aggressive trajectory drift.
+  - Telemetry Fields: lat, lon, timestamp, groundspeed_fused.
+  - Formula: V_implied = haversine(pos_k, pos_{k-1}) / (t_k - t_{k-1})
+  - Warning Threshold: V_implied > 35.0 m/s or |V_implied - V_ground| > 12.0 m/s
+  - Critical Threshold: V_implied > 50.0 m/s or |V_implied - V_ground| > 18.0 m/s
+  - False-Alarm Guard: Suppressed if dt < 0.05s or aircraft disarmed.
+
+RULE 2: AERODYNAMIC_SPEED_MISMATCH
+  - Target Threats: Pitot-tube icing/tampering, false velocity injection, stall induction.
+  - Telemetry Fields: airspeed, groundspeed_fused, is_armed, alt_relative.
+  - Formula: Delta_V = |airspeed - groundspeed_fused|
+  - Normal Baseline: Mean = 0.66 m/s, Max = 2.43 m/s.
+  - Warning Threshold: Delta_V > 8.0 m/s
+  - Critical Threshold: Delta_V > 14.0 m/s
+  - False-Alarm Guard: Evaluated only when airborne (alt_relative > 10.0 m and is_armed).
+
+RULE 3: GPS_INTEGRITY_LOSS
+  - Target Threats: GPS RF jamming, signal masking, spoofing takeover handover.
+  - Telemetry Fields: gps_fix_type, satellites_visible, eph (HDOP), alt_relative.
+  - Warning Threshold: satellites_visible < 6 OR eph > 3.0
+  - Critical Threshold: gps_fix_type < 3 (airborne) OR satellites_visible < 4
+  - False-Alarm Guard: Suppressed during initial 15s cold-start lock phase.
+
+RULE 4: VERTICAL_PROFILE_INCONSISTENCY
+  - Target Threats: Barometer spoofing, uncommanded terrain descent, altitude injection.
+  - Telemetry Fields: alt_relative, climb_rate, timestamp, flight_mode.
+  - Formula: dh_dt = (alt_k - alt_{k-1}) / dt; Delta_climb = |dh_dt - climb_rate|
+  - Warning Threshold: Delta_climb > 5.0 m/s
+  - Critical Threshold: Delta_climb > 8.0 m/s OR dh_dt < -12.0 m/s
+  - False-Alarm Guard: Suppressed during runway takeoff roll (alt_relative < 3.0 m).
+
+3. BASELINE FILE LOCATION
+--------------------------------------------------------------------------------
+Empirical statistics profile: /home/yassin/ares_anomaly_detector/data/processed/baseline_profile.json
+CSV dataset: /home/yassin/ares_anomaly_detector/data/processed/normal_flight_01.csv
+================================================================================

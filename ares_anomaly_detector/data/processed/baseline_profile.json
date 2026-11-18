@@ -1,0 +1,66 @@
+{
+    "metadata": {
+        "source_csv": "normal_flight_01.csv",
+        "total_samples": 1267,
+        "airborne_samples": 854
+    },
+    "sensor_bounds": {
+        "gps_divergence_m": {
+            "min": 8.379,
+            "max": 16.199,
+            "mean": 11.153,
+            "std": 1.458,
+            "p99": 14.218
+        },
+        "speed_discrepancy_mps": {
+            "min": 0.01,
+            "max": 2.43,
+            "mean": 0.661,
+            "std": 0.159,
+            "p99": 0.9
+        },
+        "airspeed_mps": {
+            "min": 19.34,
+            "max": 28.36,
+            "mean": 22.237,
+            "std": 0.993,
+            "p99": 28.06
+        },
+        "groundspeed_mps": {
+            "min": 21.62,
+            "max": 28.4,
+            "mean": 22.873,
+            "std": 0.844,
+            "p99": 27.59
+        },
+        "roll_abs_deg": {
+            "min": 0.02,
+            "max": 56.34,
+            "mean": 29.659,
+            "std": 10.269,
+            "p99": 53.71
+        },
+        "pitch_deg": {
+            "min": -13.09,
+            "max": 19.31,
+            "mean": -1.378,
+            "std": 3.626,
+            "p99": 16.83
+        },
+        "climb_rate_mps": {
+            "min": -3.9,
+            "max": 10.15,
+            "mean": 0.461,
+            "std": 1.704,
+            "p99": 9.44
+        }
+    },
+    "recommended_thresholds": {
+        "gps_divergence_warning_m": 42.65,
+        "gps_divergence_critical_m": 85.31,
+        "speed_delta_critical_mps": 8.0,
+        "max_allowable_roll_deg": 45.0,
+        "max_allowable_pitch_deg": 25.0,
+        "min_satellite_count": 6
+    }
+}
