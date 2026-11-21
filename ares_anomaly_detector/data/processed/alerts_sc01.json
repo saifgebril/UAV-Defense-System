@@ -1,0 +1,158 @@
+[
+  {
+    "alert_id": "ALT-F94A92ED",
+    "timestamp": 1795223794.864297,
+    "flight_time_s": 50.81,
+    "state": "TRIGGERED",
+    "rule_id": "R5_GPS_EKF_DIV",
+    "rule_name": "GPS_EKF_Position_Divergence",
+    "severity": "CRITICAL",
+    "confidence": 0.95,
+    "description": "Raw GPS vs fused EKF position divergence 132.77m exceeds threshold.",
+    "telemetry_context": {
+      "flight_mode": "Mode(0x00000000)",
+      "is_armed": 0,
+      "lat": -35.3632623,
+      "lon": 149.1652375,
+      "alt_rel_m": -0.01,
+      "groundspeed_mps": 0.01
+    },
+    "metrics": {
+      "observed_value": 132.771,
+      "baseline_threshold": 25.0,
+      "unit": "meters",
+      "consecutive_violations": 4
+    },
+    "mitigation_hint": "GPS spoofing detected: raw coordinates diverge from inertial dead reckoning."
+  },
+  {
+    "alert_id": "ALT-F94A92ED",
+    "timestamp": 1795223794.8644598,
+    "flight_time_s": 53.81,
+    "state": "ACTIVE",
+    "rule_id": "R5_GPS_EKF_DIV",
+    "rule_name": "GPS_EKF_Position_Divergence",
+    "severity": "CRITICAL",
+    "confidence": 0.95,
+    "description": "(Heartbeat) Raw GPS vs fused EKF position divergence 132.77m exceeds threshold.",
+    "telemetry_context": {
+      "flight_mode": "Mode(0x00000000)",
+      "is_armed": 0,
+      "lat": -35.3632623,
+      "lon": 149.1652375,
+      "alt_rel_m": -0.0,
+      "groundspeed_mps": 0.01
+    },
+    "metrics": {
+      "observed_value": 132.771,
+      "baseline_threshold": 25.0,
+      "unit": "meters",
+      "consecutive_violations": 16
+    },
+    "mitigation_hint": "GPS spoofing detected: raw coordinates diverge from inertial dead reckoning."
+  },
+  {
+    "alert_id": "ALT-F94A92ED",
+    "timestamp": 1795223794.8645842,
+    "flight_time_s": 56.81,
+    "state": "ACTIVE",
+    "rule_id": "R5_GPS_EKF_DIV",
+    "rule_name": "GPS_EKF_Position_Divergence",
+    "severity": "CRITICAL",
+    "confidence": 0.95,
+    "description": "(Heartbeat) Raw GPS vs fused EKF position divergence 132.77m exceeds threshold.",
+    "telemetry_context": {
+      "flight_mode": "Mode(0x00000000)",
+      "is_armed": 0,
+      "lat": -35.3632623,
+      "lon": 149.1652375,
+      "alt_rel_m": -0.01,
+      "groundspeed_mps": 0.01
+    },
+    "metrics": {
+      "observed_value": 132.771,
+      "baseline_threshold": 25.0,
+      "unit": "meters",
+      "consecutive_violations": 28
+    },
+    "mitigation_hint": "GPS spoofing detected: raw coordinates diverge from inertial dead reckoning."
+  },
+  {
+    "alert_id": "ALT-F94A92ED",
+    "timestamp": 1795223794.864698,
+    "flight_time_s": 59.82,
+    "state": "ACTIVE",
+    "rule_id": "R5_GPS_EKF_DIV",
+    "rule_name": "GPS_EKF_Position_Divergence",
+    "severity": "CRITICAL",
+    "confidence": 0.95,
+    "description": "(Heartbeat) Raw GPS vs fused EKF position divergence 132.77m exceeds threshold.",
+    "telemetry_context": {
+      "flight_mode": "Mode(0x00000000)",
+      "is_armed": 0,
+      "lat": -35.3632623,
+      "lon": 149.1652375,
+      "alt_rel_m": 0.07,
+      "groundspeed_mps": 0.01
+    },
+    "metrics": {
+      "observed_value": 132.771,
+      "baseline_threshold": 25.0,
+      "unit": "meters",
+      "consecutive_violations": 40
+    },
+    "mitigation_hint": "GPS spoofing detected: raw coordinates diverge from inertial dead reckoning."
+  },
+  {
+    "alert_id": "ALT-F94A92ED",
+    "timestamp": 1795223794.8648028,
+    "flight_time_s": 62.82,
+    "state": "ACTIVE",
+    "rule_id": "R5_GPS_EKF_DIV",
+    "rule_name": "GPS_EKF_Position_Divergence",
+    "severity": "CRITICAL",
+    "confidence": 0.95,
+    "description": "(Heartbeat) Raw GPS vs fused EKF position divergence 132.77m exceeds threshold.",
+    "telemetry_context": {
+      "flight_mode": "Mode(0x00000000)",
+      "is_armed": 0,
+      "lat": -35.3632623,
+      "lon": 149.1652375,
+      "alt_rel_m": -0.01,
+      "groundspeed_mps": 0.01
+    },
+    "metrics": {
+      "observed_value": 132.771,
+      "baseline_threshold": 25.0,
+      "unit": "meters",
+      "consecutive_violations": 52
+    },
+    "mitigation_hint": "GPS spoofing detected: raw coordinates diverge from inertial dead reckoning."
+  },
+  {
+    "alert_id": "ALT-F94A92ED",
+    "timestamp": 1795223794.8650155,
+    "flight_time_s": 66.08,
+    "state": "RESOLVED",
+    "rule_id": "R5_GPS_EKF_DIV",
+    "rule_name": "GPS_EKF_Position_Divergence",
+    "severity": "INFO",
+    "confidence": 1.0,
+    "description": "Condition returned to normal baseline (0.01 meters <= 25.00 meters).",
+    "telemetry_context": {
+      "flight_mode": "MANUAL",
+      "is_armed": 0,
+      "lat": -35.3632623,
+      "lon": 149.1652375,
+      "alt_rel_m": 0.1,
+      "groundspeed_mps": 0.01
+    },
+    "metrics": {
+      "observed_value": 0.014,
+      "baseline_threshold": 25.0,
+      "unit": "meters",
+      "consecutive_violations": 0
+    },
+    "mitigation_hint": "Resume nominal mission monitoring."
+  }
+]
