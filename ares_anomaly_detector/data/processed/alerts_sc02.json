@@ -1,7 +1,7 @@
 [
   {
-    "alert_id": "ALT-E5EA9390",
-    "timestamp": 1795638282.2214792,
+    "alert_id": "ALT-4BEDC500",
+    "timestamp": 1795642137.571528,
     "flight_time_s": 140.59,
     "state": "TRIGGERED",
     "rule_id": "R3_GPS_HEALTH",
@@ -26,8 +26,8 @@
     "mitigation_hint": "Potential GPS jamming or RF degradation detected."
   },
   {
-    "alert_id": "ALT-E5EA9390",
-    "timestamp": 1795638282.2216187,
+    "alert_id": "ALT-4BEDC500",
+    "timestamp": 1795642137.571711,
     "flight_time_s": 143.59,
     "state": "ACTIVE",
     "rule_id": "R3_GPS_HEALTH",
@@ -52,8 +52,8 @@
     "mitigation_hint": "Potential GPS jamming or RF degradation detected."
   },
   {
-    "alert_id": "ALT-E5EA9390",
-    "timestamp": 1795638282.2217557,
+    "alert_id": "ALT-4BEDC500",
+    "timestamp": 1795642137.5719004,
     "flight_time_s": 146.59,
     "state": "ACTIVE",
     "rule_id": "R3_GPS_HEALTH",
@@ -78,8 +78,8 @@
     "mitigation_hint": "Potential GPS jamming or RF degradation detected."
   },
   {
-    "alert_id": "ALT-E5EA9390",
-    "timestamp": 1795638282.221886,
+    "alert_id": "ALT-4BEDC500",
+    "timestamp": 1795642137.5720675,
     "flight_time_s": 149.59,
     "state": "ACTIVE",
     "rule_id": "R3_GPS_HEALTH",
@@ -104,8 +104,8 @@
     "mitigation_hint": "Potential GPS jamming or RF degradation detected."
   },
   {
-    "alert_id": "ALT-E5EA9390",
-    "timestamp": 1795638282.2219627,
+    "alert_id": "ALT-4BEDC500",
+    "timestamp": 1795642137.5721614,
     "flight_time_s": 151.33,
     "state": "RESOLVED",
     "rule_id": "R3_GPS_HEALTH",

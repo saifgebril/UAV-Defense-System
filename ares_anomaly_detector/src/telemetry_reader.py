@@ -68,6 +68,8 @@ class TelemetryReader:
                     first_timestamp = t
 
                 if mtype == "HEARTBEAT":
+                    if getattr(msg, 'type', None) == mavutil.mavlink.MAV_TYPE_GCS:
+                        continue
                     mode_str = mavutil.mode_string_v10(msg)
                     if mode_str:
                         current_state["flight_mode"] = mode_str
