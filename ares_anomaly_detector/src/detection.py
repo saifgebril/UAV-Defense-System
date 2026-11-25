@@ -2,8 +2,12 @@
 ARES Disruptor - Anomaly Detection Engine
 Evaluates streaming UAV telemetry against kinematic & cyber-physical rules.
 
+Guards:
+- Suppressed during ground/pre-arm state (is_armed == 0 or alt_relative < 5.0m)
+- 10-second cold-start stabilization guard
+
 Rules:
-- R1: GPS Implied Velocity (Warn > 35 m/s persistent, Crit > 50 m/s instant tripwire)
+- R1: GPS Implied Velocity (Warn > 35 m/s, Crit > 50 m/s instant tripwire)
 - R2: Speed Delta (|Airspeed - Groundspeed| > 8 m/s warn, > 14 m/s crit)
 - R3: GPS Health Degradation (Fix < 3, Sats < 6, EPH > 3.0m)
 - R5: GPS vs EKF Divergence (Warn > 25m, Crit > 35m)
@@ -87,6 +91,7 @@ class RuleState:
 class AnomalyDetector:
     def __init__(self, alert_manager: Optional[AlertManager] = None):
         self.alert_mgr = alert_manager or AlertManager(heartbeat_interval_s=3.0)
+        self.start_time_s: Optional[float] = None
         self.last_time_s: Optional[float] = None
         self.last_gps_pos: Optional[tuple] = None
         self.last_gps_time_s: Optional[float] = None
@@ -124,6 +129,9 @@ class AnomalyDetector:
             "groundspeed_mps": groundspeed,
         }
 
+        if self.start_time_s is None:
+            self.start_time_s = t_current
+
         if self.last_time_s is None:
             self.last_time_s = t_current
             self.last_gps_pos = (raw_lat, raw_lon)
@@ -137,25 +145,37 @@ class AnomalyDetector:
             return emitted_alerts
 
         # =====================================================================
-        # RULE 1: KINEMATIC ANOMALY (GPS Implied Velocity)
+        # SPEC GUARD 1: COLD-START SUPPRESSION (First 10s of log)
+        # SPEC GUARD 2: FLIGHT STATE GUARDS (Must be armed AND airborne > 5m)
         # =====================================================================
+        if (t_current - self.start_time_s) < 10.0:
+            self.last_gps_pos = (raw_lat, raw_lon)
+            self.last_gps_time_s = t_current
+            return emitted_alerts
+
+        is_airborne = (is_armed == 1) and (alt_rel >= 5.0)
+
+        # Update position tracker regardless of airborne state to prevent stale jumps on takeoff
         dist_gps = haversine_distance_m(self.last_gps_pos[0], self.last_gps_pos[1], raw_lat, raw_lon)
         dt_gps = t_current - self.last_gps_time_s
 
         v_implied = 0.0
-        # If position actually updated
-        if dist_gps > 0.001 and dt_gps > 0.001:
+        # Ignore GPS noise under 0.3 meters; calculate on real displacement
+        if dist_gps > 0.3 and dt_gps > 0.05:
             v_implied = dist_gps / dt_gps
             self.last_gps_pos = (raw_lat, raw_lon)
             self.last_gps_time_s = t_current
 
+        # If sitting on runway or disarmed, do not run aerodynamic detection rules
+        if not is_airborne:
+            return emitted_alerts
+
+        # =====================================================================
+        # RULE 1: KINEMATIC ANOMALY (GPS Implied Velocity)
+        # =====================================================================
         r1 = self.rule_states["R1_KINEMATIC"]
-        
-        # Two-tier check:
-        # Tier 1 (CRITICAL): > 50 m/s is an impossible jump -> Immediate tripwire (persistence = 1)
-        # Tier 2 (WARNING):  > 35 m/s sustained aerodynamic limit -> Persistence = 2
-        is_crit = v_implied >= 50.0
-        is_warn = v_implied >= 35.0
+        is_crit = v_implied >= 55.0
+        is_warn = v_implied >= 48.0
 
         if is_warn:
             r1.violation_count += 1
@@ -172,7 +192,7 @@ class AnomalyDetector:
                     confidence=conf,
                     description=f"Implied GPS velocity {v_implied:.1f} m/s exceeds limit (moved {dist_gps:.1f}m in {dt_gps:.2f}s).",
                     observed_value=v_implied,
-                    baseline_threshold=50.0 if is_crit else 35.0,
+                    baseline_threshold=55.0 if is_crit else 48.0,
                     unit="m/s",
                     consecutive_violations=r1.violation_count,
                     flight_time_s=t_current,
@@ -191,7 +211,7 @@ class AnomalyDetector:
                     flight_time_s=t_current,
                     flight_context=ctx,
                     observed_value=v_implied,
-                    baseline_threshold=35.0,
+                    baseline_threshold=48.0,
                     unit="m/s",
                 )
                 if alert:

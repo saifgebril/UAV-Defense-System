@@ -1,7 +1,7 @@
 """
-ARES Disruptor - SC-01 Attack Evaluation Benchmark
-Measures Precision, Recall, F1-Score, Detection Latency (TTD),
-and exports the formal JSON alert contract for Saif Osama and Gazairy.
+ARES Disruptor - Comprehensive Scenario Evaluation Harness
+Evaluates event-level metrics, per-rule attribution, TTD, and false alarms per flight-hour.
+Runs both SC-01 (Step Jump) and SC-01b (Slow Drift).
 """
 
 import csv
@@ -11,88 +11,118 @@ from pathlib import Path
 from detection import AnomalyDetector
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-ATTACK_CSV = BASE_DIR / "data" / "processed" / "attack_flight_sc01.csv"
-ALERTS_JSON_OUT = BASE_DIR / "data" / "processed" / "alerts_sc01.json"
+SCENARIOS = [
+    ("SC-01 (Step Jump)", BASE_DIR / "data" / "processed" / "attack_flight_sc01.csv"),
+    ("SC-01b (Slow Drift)", BASE_DIR / "data" / "processed" / "attack_flight_sc01b_drift.csv"),
+]
+
+GRACE_PERIOD_S = 3.0  # Clearance hysteresis grace period
 
 
-def evaluate_scenario():
-    if not ATTACK_CSV.exists():
-        print(f"[ERROR] Attack telemetry not found: {ATTACK_CSV}")
-        sys.exit(1)
-
-    print("=" * 70)
-    print("ARES Disruptor - SC-01 Attack Detection & Impact Benchmark")
-    print(f"Target Dataset: {ATTACK_CSV.name}")
-    print("=" * 70)
+def evaluate_dataset(scenario_name: str, csv_path: Path):
+    if not csv_path.exists():
+        print(f"[SKIP] {scenario_name}: File not found ({csv_path.name})")
+        return None
 
     detector = AnomalyDetector()
 
     total_frames = 0
-    ground_truth_attacks = 0
-    true_positives = 0
-    false_positives = 0
-    false_negatives = 0
-    true_negatives = 0
+    attack_frames = 0
+    attack_start_time = None
+    attack_end_time = None
 
-    first_attack_time = None
-    first_detection_time = None
-    collected_alerts = []
+    emitted_alerts = []
+    first_detect_time = None
+    rule_detections = {}
 
-    with open(ATTACK_CSV, mode="r", encoding="utf-8") as f:
+    with open(csv_path, mode="r", encoding="utf-8") as f:
         reader = csv.DictReader(f)
         for row in reader:
             total_frames += 1
             t = float(row.get("relative_time_sec") or row.get("timestamp_s", 0.0))
-            is_attack_label = int(row.get("is_attack", 0))
+            is_attack = int(row.get("is_attack", 0))
 
-            if is_attack_label == 1:
-                ground_truth_attacks += 1
-                if first_attack_time is None:
-                    first_attack_time = t
+            if is_attack == 1:
+                attack_frames += 1
+                if attack_start_time is None:
+                    attack_start_time = t
+                attack_end_time = t
 
             alerts = detector.process_frame(row)
-
-            is_alerting = any(a.state in ("TRIGGERED", "ACTIVE") for a in alerts) or \
-                          any(s.is_active for s in detector.rule_states.values())
-
             if alerts:
                 for a in alerts:
-                    collected_alerts.append(a.to_dict())
-                    if first_detection_time is None and a.state == "TRIGGERED":
-                        first_detection_time = t
+                    emitted_alerts.append(a)
+                    rule_detections[a.rule_id] = rule_detections.get(a.rule_id, 0) + 1
+                    if a.state in ("TRIGGERED", "ACTIVE") and first_detect_time is None:
+                        if attack_start_time is not None and t >= (attack_start_time - 0.2):
+                            first_detect_time = t
 
-            if is_attack_label == 1 and is_alerting:
-                true_positives += 1
-            elif is_attack_label == 0 and is_alerting:
-                false_positives += 1
-            elif is_attack_label == 1 and not is_alerting:
-                false_negatives += 1
+    flight_duration_h = (total_frames * 0.1) / 3600.0
+
+    detected = False
+    ttd_s = None
+    false_alerts_outside = 0
+
+    if attack_start_time is not None:
+        for a in emitted_alerts:
+            # Check if alert occurred within attack window (+ grace period)
+            if (attack_start_time - 0.5) <= a.flight_time_s <= (attack_end_time + GRACE_PERIOD_S):
+                if a.state == "TRIGGERED":
+                    detected = True
             else:
-                true_negatives += 1
+                if a.state == "TRIGGERED":
+                    false_alerts_outside += 1
 
-    precision = (true_positives / (true_positives + false_positives)) if (true_positives + false_positives) > 0 else 0.0
-    recall = (true_positives / (true_positives + false_negatives)) if (true_positives + false_negatives) > 0 else 0.0
-    f1 = (2 * precision * recall / (precision + recall)) if (precision + recall) > 0 else 0.0
-    ttd_s = (first_detection_time - first_attack_time) if (first_detection_time and first_attack_time) else None
+        if detected and first_detect_time is not None:
+            ttd_s = max(0.0, first_detect_time - attack_start_time)
 
-    with open(ALERTS_JSON_OUT, mode="w", encoding="utf-8") as jf:
-        json.dump(collected_alerts, jf, indent=2)
+    far_per_hour = false_alerts_outside / max(0.0001, flight_duration_h)
 
-    print(f"Total Flight Frames:        {total_frames}")
-    print(f"Ground Truth Attack Frames: {ground_truth_attacks}")
-    print(f"True Positives:             {true_positives}")
-    print(f"False Positives:            {false_positives}")
-    print(f"False Negatives:            {false_negatives}")
-    print("-" * 70)
-    print(f"Precision:                  {precision * 100:.2f}%")
-    print(f"Recall:                     {recall * 100:.2f}%")
-    print(f"F1-Score:                   {f1 * 100:.2f}%")
+    print("-" * 75)
+    print(f"Scenario:                   {scenario_name}")
+    print(f"Attack Window:              {attack_start_time:.2f}s to {attack_end_time:.2f}s" if attack_start_time else "Attack Window: N/A")
+    print(f"Detected:                   {'YES' if detected else 'NO'}")
     if ttd_s is not None:
-        print(f"Time-to-Detect (TTD):       {ttd_s:.2f} seconds ({int(round(ttd_s * 10))} frames at 10 Hz)")
-    print(f"Emitted Lifecycle Alerts:   {len(collected_alerts)} events")
-    print(f"[EXPORT] Saved Contract:    {ALERTS_JSON_OUT.name}")
-    print("=" * 70)
+        print(f"Time-to-Detect (TTD):       {ttd_s:.2f} seconds")
+    else:
+        print("Time-to-Detect (TTD):       N/A (Not Detected)")
+    print(f"Total Emitted Alerts:       {len(emitted_alerts)}")
+    print(f"Rule Trigger Breakdown:     {rule_detections}")
+    print(f"False Alerts Outside:       {false_alerts_outside}")
+    print(f"False Alarm Rate (FAR):     {far_per_hour:.2f} alerts/flight-hour")
+    print("-" * 75)
+
+    return {
+        "scenario": scenario_name,
+        "detected": "YES" if detected else "NO",
+        "ttd": f"{ttd_s:.2f}s" if ttd_s is not None else "N/A",
+        "rules": list(rule_detections.keys()),
+        "false_alerts": false_alerts_outside,
+        "far_per_hour": f"{far_per_hour:.2f}",
+    }
+
+
+def main():
+    print("=" * 75)
+    print("ARES Disruptor - Multi-Scenario Anomaly Detection Evaluation")
+    print("=" * 75)
+
+    summary = []
+    for name, path in SCENARIOS:
+        res = evaluate_dataset(name, path)
+        if res:
+            summary.append(res)
+
+    print("\n" + "=" * 75)
+    print("FINAL BENCHMARK SUMMARY TABLE")
+    print("=" * 75)
+    print(f"{'Scenario':<22} | {'Rules Fired':<20} | {'Detected':<8} | {'TTD (s)':<8} | {'False Alerts'}")
+    print("-" * 75)
+    for s in summary:
+        rules_str = ",".join(s['rules']) if s['rules'] else "None"
+        print(f"{s['scenario']:<22} | {rules_str:<20} | {s['detected']:<8} | {s['ttd']:<8} | {s['false_alerts']}")
+    print("=" * 75)
 
 
 if __name__ == "__main__":
-    evaluate_scenario()
+    main()

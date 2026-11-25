@@ -1,7 +1,7 @@
 [
   {
-    "alert_id": "ALT-D2C01941",
-    "timestamp": 1795629627.8931847,
+    "alert_id": "ALT-FBFF64B4",
+    "timestamp": 1795629745.876037,
     "flight_time_s": 114.09,
     "state": "TRIGGERED",
     "rule_id": "R1_KINEMATIC",
@@ -26,8 +26,8 @@
     "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
   },
   {
-    "alert_id": "ALT-D2C01941",
-    "timestamp": 1795629627.8934047,
+    "alert_id": "ALT-FBFF64B4",
+    "timestamp": 1795629745.8762772,
     "flight_time_s": 117.32,
     "state": "ACTIVE",
     "rule_id": "R1_KINEMATIC",
@@ -52,8 +52,8 @@
     "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
   },
   {
-    "alert_id": "ALT-D2C01941",
-    "timestamp": 1795629627.8936386,
+    "alert_id": "ALT-FBFF64B4",
+    "timestamp": 1795629745.8765368,
     "flight_time_s": 121.32,
     "state": "ACTIVE",
     "rule_id": "R1_KINEMATIC",
@@ -78,8 +78,8 @@
     "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
   },
   {
-    "alert_id": "ALT-D2C01941",
-    "timestamp": 1795629627.8937135,
+    "alert_id": "ALT-FBFF64B4",
+    "timestamp": 1795629745.8766086,
     "flight_time_s": 122.59,
     "state": "RESOLVED",
     "rule_id": "R1_KINEMATIC",
@@ -104,8 +104,8 @@
     "mitigation_hint": "Resume nominal mission monitoring."
   },
   {
-    "alert_id": "ALT-6B5D3091",
-    "timestamp": 1795629627.8938043,
+    "alert_id": "ALT-C5FA964C",
+    "timestamp": 1795629745.8767,
     "flight_time_s": 124.08,
     "state": "TRIGGERED",
     "rule_id": "R1_KINEMATIC",
@@ -130,8 +130,8 @@
     "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
   },
   {
-    "alert_id": "ALT-6B5D3091",
-    "timestamp": 1795629627.8939881,
+    "alert_id": "ALT-C5FA964C",
+    "timestamp": 1795629745.8769052,
     "flight_time_s": 127.33,
     "state": "ACTIVE",
     "rule_id": "R1_KINEMATIC",
@@ -156,8 +156,8 @@
     "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
   },
   {
-    "alert_id": "ALT-6B5D3091",
-    "timestamp": 1795629627.8940728,
+    "alert_id": "ALT-C5FA964C",
+    "timestamp": 1795629745.8769841,
     "flight_time_s": 128.59,
     "state": "RESOLVED",
     "rule_id": "R1_KINEMATIC",
@@ -182,8 +182,8 @@
     "mitigation_hint": "Resume nominal mission monitoring."
   },
   {
-    "alert_id": "ALT-36092645",
-    "timestamp": 1795629627.8941705,
+    "alert_id": "ALT-674FC2C4",
+    "timestamp": 1795629745.8770795,
     "flight_time_s": 130.33,
     "state": "TRIGGERED",
     "rule_id": "R1_KINEMATIC",
@@ -208,8 +208,8 @@
     "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
   },
   {
-    "alert_id": "ALT-36092645",
-    "timestamp": 1795629627.8943253,
+    "alert_id": "ALT-674FC2C4",
+    "timestamp": 1795629745.87725,
     "flight_time_s": 133.33,
     "state": "ACTIVE",
     "rule_id": "R1_KINEMATIC",
@@ -234,8 +234,8 @@
     "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
   },
   {
-    "alert_id": "ALT-36092645",
-    "timestamp": 1795629627.8945088,
+    "alert_id": "ALT-674FC2C4",
+    "timestamp": 1795629745.8774455,
     "flight_time_s": 136.33,
     "state": "ACTIVE",
     "rule_id": "R1_KINEMATIC",
@@ -260,8 +260,8 @@
     "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
   },
   {
-    "alert_id": "ALT-36092645",
-    "timestamp": 1795629627.8947048,
+    "alert_id": "ALT-674FC2C4",
+    "timestamp": 1795629745.8776386,
     "flight_time_s": 140.09,
     "state": "ACTIVE",
     "rule_id": "R1_KINEMATIC",
@@ -286,8 +286,8 @@
     "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
   },
   {
-    "alert_id": "ALT-8FA46DBD",
-    "timestamp": 1795629627.8947504,
+    "alert_id": "ALT-0F061AEE",
+    "timestamp": 1795629745.877698,
     "flight_time_s": 140.59,
     "state": "TRIGGERED",
     "rule_id": "R5_GPS_EKF_DIV",
@@ -312,8 +312,8 @@
     "mitigation_hint": "GPS spoofing detected: raw coordinates deviate from inertial state."
   },
   {
-    "alert_id": "ALT-36092645",
-    "timestamp": 1795629627.894812,
+    "alert_id": "ALT-674FC2C4",
+    "timestamp": 1795629745.877758,
     "flight_time_s": 141.59,
     "state": "RESOLVED",
     "rule_id": "R1_KINEMATIC",
@@ -338,8 +338,8 @@
     "mitigation_hint": "Resume nominal mission monitoring."
   },
   {
-    "alert_id": "ALT-8FA46DBD",
-    "timestamp": 1795629627.895015,
+    "alert_id": "ALT-0F061AEE",
+    "timestamp": 1795629745.8778598,
     "flight_time_s": 143.59,
     "state": "ACTIVE",
     "rule_id": "R5_GPS_EKF_DIV",
@@ -364,8 +364,8 @@
     "mitigation_hint": "GPS spoofing detected: raw coordinates deviate from inertial state."
   },
   {
-    "alert_id": "ALT-7621E560",
-    "timestamp": 1795629627.8950913,
+    "alert_id": "ALT-39BB9A61",
+    "timestamp": 1795629745.8779476,
     "flight_time_s": 144.33,
     "state": "TRIGGERED",
     "rule_id": "R1_KINEMATIC",
@@ -390,8 +390,8 @@
     "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
   },
   {
-    "alert_id": "ALT-7621E560",
-    "timestamp": 1795629627.8951719,
+    "alert_id": "ALT-39BB9A61",
+    "timestamp": 1795629745.8780196,
     "flight_time_s": 145.59,
     "state": "RESOLVED",
     "rule_id": "R1_KINEMATIC",
@@ -416,8 +416,8 @@
     "mitigation_hint": "Resume nominal mission monitoring."
   },
   {
-    "alert_id": "ALT-8FA46DBD",
-    "timestamp": 1795629627.8952453,
+    "alert_id": "ALT-0F061AEE",
+    "timestamp": 1795629745.878088,
     "flight_time_s": 146.59,
     "state": "ACTIVE",
     "rule_id": "R5_GPS_EKF_DIV",
@@ -442,8 +442,8 @@
     "mitigation_hint": "GPS spoofing detected: raw coordinates deviate from inertial state."
   },
   {
-    "alert_id": "ALT-AA72EC89",
-    "timestamp": 1795629627.8955655,
+    "alert_id": "ALT-90FD77B3",
+    "timestamp": 1795629745.878185,
     "flight_time_s": 148.33,
     "state": "TRIGGERED",
     "rule_id": "R1_KINEMATIC",
@@ -468,8 +468,8 @@
     "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
   },
   {
-    "alert_id": "ALT-AA72EC89",
-    "timestamp": 1795629627.8956714,
+    "alert_id": "ALT-90FD77B3",
+    "timestamp": 1795629745.8782928,
     "flight_time_s": 149.59,
     "state": "RESOLVED",
     "rule_id": "R1_KINEMATIC",
@@ -494,8 +494,8 @@
     "mitigation_hint": "Resume nominal mission monitoring."
   },
   {
-    "alert_id": "ALT-8FA46DBD",
-    "timestamp": 1795629627.8956795,
+    "alert_id": "ALT-0F061AEE",
+    "timestamp": 1795629745.8783011,
     "flight_time_s": 149.59,
     "state": "ACTIVE",
     "rule_id": "R5_GPS_EKF_DIV",
@@ -520,8 +520,8 @@
     "mitigation_hint": "GPS spoofing detected: raw coordinates deviate from inertial state."
   },
   {
-    "alert_id": "ALT-A2CE6D6C",
-    "timestamp": 1795629627.8958871,
+    "alert_id": "ALT-341B56F5",
+    "timestamp": 1795629745.8784652,
     "flight_time_s": 152.33,
     "state": "TRIGGERED",
     "rule_id": "R1_KINEMATIC",
@@ -546,8 +546,8 @@
     "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
   },
   {
-    "alert_id": "ALT-8FA46DBD",
-    "timestamp": 1795629627.8959126,
+    "alert_id": "ALT-0F061AEE",
+    "timestamp": 1795629745.87849,
     "flight_time_s": 152.59,
     "state": "ACTIVE",
     "rule_id": "R5_GPS_EKF_DIV",
@@ -572,8 +572,8 @@
     "mitigation_hint": "GPS spoofing detected: raw coordinates deviate from inertial state."
   },
   {
-    "alert_id": "ALT-A2CE6D6C",
-    "timestamp": 1795629627.8959682,
+    "alert_id": "ALT-341B56F5",
+    "timestamp": 1795629745.8785431,
     "flight_time_s": 153.59,
     "state": "RESOLVED",
     "rule_id": "R1_KINEMATIC",
@@ -598,8 +598,8 @@
     "mitigation_hint": "Resume nominal mission monitoring."
   },
   {
-    "alert_id": "ALT-976EAA86",
-    "timestamp": 1795629627.896088,
+    "alert_id": "ALT-B1D1BC8F",
+    "timestamp": 1795629745.8786497,
     "flight_time_s": 155.33,
     "state": "TRIGGERED",
     "rule_id": "R1_KINEMATIC",
@@ -624,8 +624,8 @@
     "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
   },
   {
-    "alert_id": "ALT-8FA46DBD",
-    "timestamp": 1795629627.8961546,
+    "alert_id": "ALT-0F061AEE",
+    "timestamp": 1795629745.8787353,
     "flight_time_s": 156.33,
     "state": "RESOLVED",
     "rule_id": "R5_GPS_EKF_DIV",
@@ -650,8 +650,8 @@
     "mitigation_hint": "Resume nominal mission monitoring."
   },
   {
-    "alert_id": "ALT-976EAA86",
-    "timestamp": 1795629627.8962586,
+    "alert_id": "ALT-B1D1BC8F",
+    "timestamp": 1795629745.8788497,
     "flight_time_s": 158.33,
     "state": "ACTIVE",
     "rule_id": "R1_KINEMATIC",
@@ -676,8 +676,8 @@
     "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
   },
   {
-    "alert_id": "ALT-976EAA86",
-    "timestamp": 1795629627.8964286,
+    "alert_id": "ALT-B1D1BC8F",
+    "timestamp": 1795629745.8790166,
     "flight_time_s": 161.34,
     "state": "ACTIVE",
     "rule_id": "R1_KINEMATIC",
@@ -702,8 +702,8 @@
     "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
   },
   {
-    "alert_id": "ALT-976EAA86",
-    "timestamp": 1795629627.896608,
+    "alert_id": "ALT-B1D1BC8F",
+    "timestamp": 1795629745.8791816,
     "flight_time_s": 164.6,
     "state": "RESOLVED",
     "rule_id": "R1_KINEMATIC",
@@ -728,8 +728,8 @@
     "mitigation_hint": "Resume nominal mission monitoring."
   },
   {
-    "alert_id": "ALT-C8622E46",
-    "timestamp": 1795629627.8967547,
+    "alert_id": "ALT-E2983781",
+    "timestamp": 1795629745.8793664,
     "flight_time_s": 167.34,
     "state": "TRIGGERED",
     "rule_id": "R1_KINEMATIC",
@@ -754,8 +754,8 @@
     "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
   },
   {
-    "alert_id": "ALT-C8622E46",
-    "timestamp": 1795629627.8968222,
+    "alert_id": "ALT-E2983781",
+    "timestamp": 1795629745.8794336,
     "flight_time_s": 168.6,
     "state": "RESOLVED",
     "rule_id": "R1_KINEMATIC",
@@ -780,8 +780,8 @@
     "mitigation_hint": "Resume nominal mission monitoring."
   },
   {
-    "alert_id": "ALT-C99D797A",
-    "timestamp": 1795629627.8969686,
+    "alert_id": "ALT-CBDF7B09",
+    "timestamp": 1795629745.8795667,
     "flight_time_s": 171.33,
     "state": "TRIGGERED",
     "rule_id": "R1_KINEMATIC",
@@ -806,8 +806,8 @@
     "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
   },
   {
-    "alert_id": "ALT-C99D797A",
-    "timestamp": 1795629627.8971446,
+    "alert_id": "ALT-CBDF7B09",
+    "timestamp": 1795629745.8797324,
     "flight_time_s": 172.6,
     "state": "RESOLVED",
     "rule_id": "R1_KINEMATIC",
@@ -832,8 +832,8 @@
     "mitigation_hint": "Resume nominal mission monitoring."
   },
   {
-    "alert_id": "ALT-1A2F45C2",
-    "timestamp": 1795629627.897327,
+    "alert_id": "ALT-DF54ADC2",
+    "timestamp": 1795629745.879917,
     "flight_time_s": 175.34,
     "state": "TRIGGERED",
     "rule_id": "R1_KINEMATIC",
@@ -858,8 +858,8 @@
     "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
   },
   {
-    "alert_id": "ALT-1A2F45C2",
-    "timestamp": 1795629627.897398,
+    "alert_id": "ALT-DF54ADC2",
+    "timestamp": 1795629745.8799884,
     "flight_time_s": 176.6,
     "state": "RESOLVED",
     "rule_id": "R1_KINEMATIC",
@@ -884,8 +884,8 @@
     "mitigation_hint": "Resume nominal mission monitoring."
   },
   {
-    "alert_id": "ALT-ABD1F328",
-    "timestamp": 1795629627.8975375,
+    "alert_id": "ALT-3FD12587",
+    "timestamp": 1795629745.8801289,
     "flight_time_s": 179.33,
     "state": "TRIGGERED",
     "rule_id": "R1_KINEMATIC",
@@ -910,8 +910,8 @@
     "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
   },
   {
-    "alert_id": "ALT-ABD1F328",
-    "timestamp": 1795629627.8976135,
+    "alert_id": "ALT-3FD12587",
+    "timestamp": 1795629745.880194,
     "flight_time_s": 180.6,
     "state": "RESOLVED",
     "rule_id": "R1_KINEMATIC",
@@ -936,8 +936,8 @@
     "mitigation_hint": "Resume nominal mission monitoring."
   },
   {
-    "alert_id": "ALT-54091EC9",
-    "timestamp": 1795629627.897721,
+    "alert_id": "ALT-E0DC6F8E",
+    "timestamp": 1795629745.8803425,
     "flight_time_s": 182.34,
     "state": "TRIGGERED",
     "rule_id": "R1_KINEMATIC",
@@ -962,8 +962,8 @@
     "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
   },
   {
-    "alert_id": "ALT-54091EC9",
-    "timestamp": 1795629627.8978953,
+    "alert_id": "ALT-E0DC6F8E",
+    "timestamp": 1795629745.8804889,
     "flight_time_s": 185.34,
     "state": "ACTIVE",
     "rule_id": "R1_KINEMATIC",
@@ -988,8 +988,8 @@
     "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
   },
   {
-    "alert_id": "ALT-54091EC9",
-    "timestamp": 1795629627.8980517,
+    "alert_id": "ALT-E0DC6F8E",
+    "timestamp": 1795629745.8806791,
     "flight_time_s": 188.34,
     "state": "ACTIVE",
     "rule_id": "R1_KINEMATIC",
@@ -1014,8 +1014,8 @@
     "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
   },
   {
-    "alert_id": "ALT-54091EC9",
-    "timestamp": 1795629627.8981166,
+    "alert_id": "ALT-E0DC6F8E",
+    "timestamp": 1795629745.8807437,
     "flight_time_s": 189.6,
     "state": "RESOLVED",
     "rule_id": "R1_KINEMATIC",
@@ -1040,8 +1040,8 @@
     "mitigation_hint": "Resume nominal mission monitoring."
   },
   {
-    "alert_id": "ALT-6117C330",
-    "timestamp": 1795629627.8982692,
+    "alert_id": "ALT-27BA380D",
+    "timestamp": 1795629745.880907,
     "flight_time_s": 192.34,
     "state": "TRIGGERED",
     "rule_id": "R1_KINEMATIC",
@@ -1066,8 +1066,8 @@
     "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
   },
   {
-    "alert_id": "ALT-6117C330",
-    "timestamp": 1795629627.898464,
+    "alert_id": "ALT-27BA380D",
+    "timestamp": 1795629745.8810947,
     "flight_time_s": 195.6,
     "state": "RESOLVED",
     "rule_id": "R1_KINEMATIC",
@@ -1092,8 +1092,8 @@
     "mitigation_hint": "Resume nominal mission monitoring."
   },
   {
-    "alert_id": "ALT-4153B29A",
-    "timestamp": 1795629627.8986046,
+    "alert_id": "ALT-1C1A5573",
+    "timestamp": 1795629745.881241,
     "flight_time_s": 198.34,
     "state": "TRIGGERED",
     "rule_id": "R1_KINEMATIC",
@@ -1118,8 +1118,8 @@
     "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
   },
   {
-    "alert_id": "ALT-4153B29A",
-    "timestamp": 1795629627.8986862,
+    "alert_id": "ALT-1C1A5573",
+    "timestamp": 1795629745.8813598,
     "flight_time_s": 199.6,
     "state": "RESOLVED",
     "rule_id": "R1_KINEMATIC",
@@ -1144,8 +1144,8 @@
     "mitigation_hint": "Resume nominal mission monitoring."
   },
   {
-    "alert_id": "ALT-A950FBDA",
-    "timestamp": 1795629627.8988225,
+    "alert_id": "ALT-31E71E33",
+    "timestamp": 1795629745.8815017,
     "flight_time_s": 202.34,
     "state": "TRIGGERED",
     "rule_id": "R1_KINEMATIC",
@@ -1170,8 +1170,8 @@
     "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
   },
   {
-    "alert_id": "ALT-A950FBDA",
-    "timestamp": 1795629627.8990283,
+    "alert_id": "ALT-31E71E33",
+    "timestamp": 1795629745.881692,
     "flight_time_s": 206.34,
     "state": "ACTIVE",
     "rule_id": "R1_KINEMATIC",
@@ -1196,8 +1196,8 @@
     "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
   },
   {
-    "alert_id": "ALT-A950FBDA",
-    "timestamp": 1795629627.8991888,
+    "alert_id": "ALT-31E71E33",
+    "timestamp": 1795629745.8818488,
     "flight_time_s": 209.34,
     "state": "ACTIVE",
     "rule_id": "R1_KINEMATIC",
@@ -1222,8 +1222,8 @@
     "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
   },
   {
-    "alert_id": "ALT-A950FBDA",
-    "timestamp": 1795629627.8993347,
+    "alert_id": "ALT-31E71E33",
+    "timestamp": 1795629745.8820083,
     "flight_time_s": 212.34,
     "state": "ACTIVE",
     "rule_id": "R1_KINEMATIC",
@@ -1248,8 +1248,8 @@
     "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
   },
   {
-    "alert_id": "ALT-A950FBDA",
-    "timestamp": 1795629627.8994884,
+    "alert_id": "ALT-31E71E33",
+    "timestamp": 1795629745.8821852,
     "flight_time_s": 215.34,
     "state": "ACTIVE",
     "rule_id": "R1_KINEMATIC",
@@ -1274,8 +1274,8 @@
     "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
   },
   {
-    "alert_id": "ALT-A950FBDA",
-    "timestamp": 1795629627.8996642,
+    "alert_id": "ALT-31E71E33",
+    "timestamp": 1795629745.8823698,
     "flight_time_s": 218.61,
     "state": "RESOLVED",
     "rule_id": "R1_KINEMATIC",
@@ -1300,8 +1300,8 @@
     "mitigation_hint": "Resume nominal mission monitoring."
   },
   {
-    "alert_id": "ALT-6A1F29F6",
-    "timestamp": 1795629627.8997526,
+    "alert_id": "ALT-1F5B441E",
+    "timestamp": 1795629745.8824708,
     "flight_time_s": 220.1,
     "state": "TRIGGERED",
     "rule_id": "R1_KINEMATIC",
@@ -1326,8 +1326,8 @@
     "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
   },
   {
-    "alert_id": "ALT-6A1F29F6",
-    "timestamp": 1795629627.8998873,
+    "alert_id": "ALT-1F5B441E",
+    "timestamp": 1795629745.8827136,
     "flight_time_s": 222.61,
     "state": "RESOLVED",
     "rule_id": "R1_KINEMATIC",
@@ -1352,8 +1352,8 @@
     "mitigation_hint": "Resume nominal mission monitoring."
   },
   {
-    "alert_id": "ALT-D462EF03",
-    "timestamp": 1795629627.9000523,
+    "alert_id": "ALT-3C5D4797",
+    "timestamp": 1795629745.8829093,
     "flight_time_s": 225.34,
     "state": "TRIGGERED",
     "rule_id": "R1_KINEMATIC",
@@ -1378,8 +1378,8 @@
     "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
   },
   {
-    "alert_id": "ALT-D462EF03",
-    "timestamp": 1795629627.900119,
+    "alert_id": "ALT-3C5D4797",
+    "timestamp": 1795629745.882978,
     "flight_time_s": 226.61,
     "state": "RESOLVED",
     "rule_id": "R1_KINEMATIC",
@@ -1404,8 +1404,8 @@
     "mitigation_hint": "Resume nominal mission monitoring."
   },
   {
-    "alert_id": "ALT-69E483B5",
-    "timestamp": 1795629627.900206,
+    "alert_id": "ALT-921A37EB",
+    "timestamp": 1795629745.8830786,
     "flight_time_s": 228.1,
     "state": "TRIGGERED",
     "rule_id": "R1_KINEMATIC",
@@ -1430,8 +1430,8 @@
     "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
   },
   {
-    "alert_id": "ALT-69E483B5",
-    "timestamp": 1795629627.9003358,
+    "alert_id": "ALT-921A37EB",
+    "timestamp": 1795629745.8832126,
     "flight_time_s": 230.61,
     "state": "RESOLVED",
     "rule_id": "R1_KINEMATIC",
@@ -1456,8 +1456,8 @@
     "mitigation_hint": "Resume nominal mission monitoring."
   },
   {
-    "alert_id": "ALT-0E240010",
-    "timestamp": 1795629627.9004543,
+    "alert_id": "ALT-017F6AA0",
+    "timestamp": 1795629745.883334,
     "flight_time_s": 232.35,
     "state": "TRIGGERED",
     "rule_id": "R1_KINEMATIC",
@@ -1482,8 +1482,8 @@
     "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
   },
   {
-    "alert_id": "ALT-0E240010",
-    "timestamp": 1795629627.9006252,
+    "alert_id": "ALT-017F6AA0",
+    "timestamp": 1795629745.883501,
     "flight_time_s": 235.35,
     "state": "ACTIVE",
     "rule_id": "R1_KINEMATIC",
@@ -1508,8 +1508,8 @@
     "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
   },
   {
-    "alert_id": "ALT-0E240010",
-    "timestamp": 1795629627.9007766,
+    "alert_id": "ALT-017F6AA0",
+    "timestamp": 1795629745.8836746,
     "flight_time_s": 238.35,
     "state": "ACTIVE",
     "rule_id": "R1_KINEMATIC",
@@ -1534,8 +1534,8 @@
     "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
   },
   {
-    "alert_id": "ALT-0E240010",
-    "timestamp": 1795629627.90084,
+    "alert_id": "ALT-017F6AA0",
+    "timestamp": 1795629745.8837395,
     "flight_time_s": 239.61,
     "state": "RESOLVED",
     "rule_id": "R1_KINEMATIC",
@@ -1560,8 +1560,8 @@
     "mitigation_hint": "Resume nominal mission monitoring."
   },
   {
-    "alert_id": "ALT-40A0398A",
-    "timestamp": 1795629627.9009879,
+    "alert_id": "ALT-B28E2775",
+    "timestamp": 1795629745.8838873,
     "flight_time_s": 242.35,
     "state": "TRIGGERED",
     "rule_id": "R1_KINEMATIC",
@@ -1586,8 +1586,8 @@
     "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
   },
   {
-    "alert_id": "ALT-40A0398A",
-    "timestamp": 1795629627.901073,
+    "alert_id": "ALT-B28E2775",
+    "timestamp": 1795629745.8839924,
     "flight_time_s": 243.61,
     "state": "RESOLVED",
     "rule_id": "R1_KINEMATIC",
@@ -1612,8 +1612,8 @@
     "mitigation_hint": "Resume nominal mission monitoring."
   },
   {
-    "alert_id": "ALT-7039F2ED",
-    "timestamp": 1795629627.9012108,
+    "alert_id": "ALT-E2EF4EE5",
+    "timestamp": 1795629745.8841293,
     "flight_time_s": 246.35,
     "state": "TRIGGERED",
     "rule_id": "R1_KINEMATIC",
@@ -1638,8 +1638,8 @@
     "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
   },
   {
-    "alert_id": "ALT-7039F2ED",
-    "timestamp": 1795629627.9012775,
+    "alert_id": "ALT-E2EF4EE5",
+    "timestamp": 1795629745.884195,
     "flight_time_s": 247.61,
     "state": "RESOLVED",
     "rule_id": "R1_KINEMATIC",
@@ -1664,8 +1664,8 @@
     "mitigation_hint": "Resume nominal mission monitoring."
   },
   {
-    "alert_id": "ALT-F804334D",
-    "timestamp": 1795629627.901413,
+    "alert_id": "ALT-F6BE22F2",
+    "timestamp": 1795629745.8843257,
     "flight_time_s": 250.35,
     "state": "TRIGGERED",
     "rule_id": "R1_KINEMATIC",
@@ -1690,8 +1690,8 @@
     "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
   },
   {
-    "alert_id": "ALT-F804334D",
-    "timestamp": 1795629627.9014797,
+    "alert_id": "ALT-F6BE22F2",
+    "timestamp": 1795629745.8843908,
     "flight_time_s": 251.61,
     "state": "RESOLVED",
     "rule_id": "R1_KINEMATIC",
@@ -1716,8 +1716,8 @@
     "mitigation_hint": "Resume nominal mission monitoring."
   },
   {
-    "alert_id": "ALT-F5CEFD59",
-    "timestamp": 1795629627.901631,
+    "alert_id": "ALT-BB4B2F6D",
+    "timestamp": 1795629745.8845625,
     "flight_time_s": 254.35,
     "state": "TRIGGERED",
     "rule_id": "R1_KINEMATIC",
@@ -1742,8 +1742,8 @@
     "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
   },
   {
-    "alert_id": "ALT-F5CEFD59",
-    "timestamp": 1795629627.901699,
+    "alert_id": "ALT-BB4B2F6D",
+    "timestamp": 1795629745.8846526,
     "flight_time_s": 255.61,
     "state": "RESOLVED",
     "rule_id": "R1_KINEMATIC",
@@ -1768,8 +1768,8 @@
     "mitigation_hint": "Resume nominal mission monitoring."
   },
   {
-    "alert_id": "ALT-0BF4718B",
-    "timestamp": 1795629627.9017973,
+    "alert_id": "ALT-D636F605",
+    "timestamp": 1795629745.884777,
     "flight_time_s": 257.35,
     "state": "TRIGGERED",
     "rule_id": "R1_KINEMATIC",
@@ -1794,8 +1794,8 @@
     "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
   },
   {
-    "alert_id": "ALT-0BF4718B",
-    "timestamp": 1795629627.9019513,
+    "alert_id": "ALT-D636F605",
+    "timestamp": 1795629745.8849669,
     "flight_time_s": 260.35,
     "state": "ACTIVE",
     "rule_id": "R1_KINEMATIC",
@@ -1820,8 +1820,8 @@
     "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
   },
   {
-    "alert_id": "ALT-0BF4718B",
-    "timestamp": 1795629627.9021127,
+    "alert_id": "ALT-D636F605",
+    "timestamp": 1795629745.885163,
     "flight_time_s": 263.36,
     "state": "ACTIVE",
     "rule_id": "R1_KINEMATIC",
@@ -1846,8 +1846,8 @@
     "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
   },
   {
-    "alert_id": "ALT-0BF4718B",
-    "timestamp": 1795629627.9021757,
+    "alert_id": "ALT-D636F605",
+    "timestamp": 1795629745.885228,
     "flight_time_s": 264.61,
     "state": "RESOLVED",
     "rule_id": "R1_KINEMATIC",
@@ -1872,8 +1872,8 @@
     "mitigation_hint": "Resume nominal mission monitoring."
   },
   {
-    "alert_id": "ALT-4004FBF7",
-    "timestamp": 1795629627.9025013,
+    "alert_id": "ALT-1B9307E5",
+    "timestamp": 1795629745.8853877,
     "flight_time_s": 267.35,
     "state": "TRIGGERED",
     "rule_id": "R1_KINEMATIC",
@@ -1898,8 +1898,8 @@
     "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
   },
   {
-    "alert_id": "ALT-4004FBF7",
-    "timestamp": 1795629627.9025738,
+    "alert_id": "ALT-1B9307E5",
+    "timestamp": 1795629745.8854544,
     "flight_time_s": 268.61,
     "state": "RESOLVED",
     "rule_id": "R1_KINEMATIC",
@@ -1924,8 +1924,8 @@
     "mitigation_hint": "Resume nominal mission monitoring."
   },
   {
-    "alert_id": "ALT-C4E2CBBA",
-    "timestamp": 1795629627.9027271,
+    "alert_id": "ALT-87628731",
+    "timestamp": 1795629745.8856018,
     "flight_time_s": 271.35,
     "state": "TRIGGERED",
     "rule_id": "R1_KINEMATIC",
@@ -1950,8 +1950,8 @@
     "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
   },
   {
-    "alert_id": "ALT-C4E2CBBA",
-    "timestamp": 1795629627.9029326,
+    "alert_id": "ALT-87628731",
+    "timestamp": 1795629745.8857913,
     "flight_time_s": 275.35,
     "state": "ACTIVE",
     "rule_id": "R1_KINEMATIC",
@@ -1976,8 +1976,8 @@
     "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
   },
   {
-    "alert_id": "ALT-C4E2CBBA",
-    "timestamp": 1795629627.9030032,
+    "alert_id": "ALT-87628731",
+    "timestamp": 1795629745.885876,
     "flight_time_s": 276.61,
     "state": "RESOLVED",
     "rule_id": "R1_KINEMATIC",
@@ -2002,8 +2002,8 @@
     "mitigation_hint": "Resume nominal mission monitoring."
   },
   {
-    "alert_id": "ALT-98AC702F",
-    "timestamp": 1795629627.9031575,
+    "alert_id": "ALT-86D4A033",
+    "timestamp": 1795629745.8860369,
     "flight_time_s": 279.35,
     "state": "TRIGGERED",
     "rule_id": "R1_KINEMATIC",
@@ -2028,8 +2028,8 @@
     "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
   },
   {
-    "alert_id": "ALT-98AC702F",
-    "timestamp": 1795629627.9032292,
+    "alert_id": "ALT-86D4A033",
+    "timestamp": 1795629745.8861275,
     "flight_time_s": 280.61,
     "state": "RESOLVED",
     "rule_id": "R1_KINEMATIC",
@@ -2054,8 +2054,8 @@
     "mitigation_hint": "Resume nominal mission monitoring."
   },
   {
-    "alert_id": "ALT-E780BC71",
-    "timestamp": 1795629627.9033215,
+    "alert_id": "ALT-91BD059A",
+    "timestamp": 1795629745.8862188,
     "flight_time_s": 282.35,
     "state": "TRIGGERED",
     "rule_id": "R1_KINEMATIC",
@@ -2080,8 +2080,8 @@
     "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
   },
   {
-    "alert_id": "ALT-E780BC71",
-    "timestamp": 1795629627.9034686,
+    "alert_id": "ALT-91BD059A",
+    "timestamp": 1795629745.8863907,
     "flight_time_s": 285.36,
     "state": "ACTIVE",
     "rule_id": "R1_KINEMATIC",
@@ -2106,8 +2106,8 @@
     "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
   },
   {
-    "alert_id": "ALT-E780BC71",
-    "timestamp": 1795629627.9036279,
+    "alert_id": "ALT-91BD059A",
+    "timestamp": 1795629745.8865712,
     "flight_time_s": 288.36,
     "state": "ACTIVE",
     "rule_id": "R1_KINEMATIC",
@@ -2132,8 +2132,8 @@
     "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
   },
   {
-    "alert_id": "ALT-E780BC71",
-    "timestamp": 1795629627.9036915,
+    "alert_id": "ALT-91BD059A",
+    "timestamp": 1795629745.8866348,
     "flight_time_s": 289.62,
     "state": "RESOLVED",
     "rule_id": "R1_KINEMATIC",
@@ -2158,8 +2158,8 @@
     "mitigation_hint": "Resume nominal mission monitoring."
   },
   {
-    "alert_id": "ALT-EBEA5D5B",
-    "timestamp": 1795629627.9037726,
+    "alert_id": "ALT-88AB9C65",
+    "timestamp": 1795629745.886716,
     "flight_time_s": 291.11,
     "state": "TRIGGERED",
     "rule_id": "R1_KINEMATIC",
@@ -2184,8 +2184,8 @@
     "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
   },
   {
-    "alert_id": "ALT-EBEA5D5B",
-    "timestamp": 1795629627.903908,
+    "alert_id": "ALT-88AB9C65",
+    "timestamp": 1795629745.8868377,
     "flight_time_s": 293.62,
     "state": "RESOLVED",
     "rule_id": "R1_KINEMATIC",
@@ -2210,8 +2210,8 @@
     "mitigation_hint": "Resume nominal mission monitoring."
   },
   {
-    "alert_id": "ALT-F48F1B7C",
-    "timestamp": 1795629627.904057,
+    "alert_id": "ALT-8C908A93",
+    "timestamp": 1795629745.8869925,
     "flight_time_s": 296.36,
     "state": "TRIGGERED",
     "rule_id": "R1_KINEMATIC",
@@ -2236,8 +2236,8 @@
     "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
   },
   {
-    "alert_id": "ALT-F48F1B7C",
-    "timestamp": 1795629627.9041245,
+    "alert_id": "ALT-8C908A93",
+    "timestamp": 1795629745.8870904,
     "flight_time_s": 297.61,
     "state": "RESOLVED",
     "rule_id": "R1_KINEMATIC",
@@ -2262,8 +2262,8 @@
     "mitigation_hint": "Resume nominal mission monitoring."
   },
   {
-    "alert_id": "ALT-5CBD6252",
-    "timestamp": 1795629627.9042587,
+    "alert_id": "ALT-2B373567",
+    "timestamp": 1795629745.8872333,
     "flight_time_s": 300.36,
     "state": "TRIGGERED",
     "rule_id": "R1_KINEMATIC",
@@ -2288,8 +2288,8 @@
     "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
   },
   {
-    "alert_id": "ALT-5CBD6252",
-    "timestamp": 1795629627.9044049,
+    "alert_id": "ALT-2B373567",
+    "timestamp": 1795629745.8873496,
     "flight_time_s": 301.62,
     "state": "RESOLVED",
     "rule_id": "R1_KINEMATIC",
@@ -2314,8 +2314,8 @@
     "mitigation_hint": "Resume nominal mission monitoring."
   },
   {
-    "alert_id": "ALT-23C37757",
-    "timestamp": 1795629627.9045746,
+    "alert_id": "ALT-F35AAD57",
+    "timestamp": 1795629745.8874865,
     "flight_time_s": 304.36,
     "state": "TRIGGERED",
     "rule_id": "R1_KINEMATIC",
@@ -2340,8 +2340,8 @@
     "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
   },
   {
-    "alert_id": "ALT-23C37757",
-    "timestamp": 1795629627.9046557,
+    "alert_id": "ALT-F35AAD57",
+    "timestamp": 1795629745.8875659,
     "flight_time_s": 305.62,
     "state": "RESOLVED",
     "rule_id": "R1_KINEMATIC",
@@ -2366,8 +2366,8 @@
     "mitigation_hint": "Resume nominal mission monitoring."
   },
   {
-    "alert_id": "ALT-E9688831",
-    "timestamp": 1795629627.9047468,
+    "alert_id": "ALT-E8C1ACF9",
+    "timestamp": 1795629745.8876555,
     "flight_time_s": 307.36,
     "state": "TRIGGERED",
     "rule_id": "R1_KINEMATIC",
@@ -2392,8 +2392,8 @@
     "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
   },
   {
-    "alert_id": "ALT-E9688831",
-    "timestamp": 1795629627.9049034,
+    "alert_id": "ALT-E8C1ACF9",
+    "timestamp": 1795629745.8877993,
     "flight_time_s": 310.36,
     "state": "ACTIVE",
     "rule_id": "R1_KINEMATIC",
@@ -2418,8 +2418,8 @@
     "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
   },
   {
-    "alert_id": "ALT-E9688831",
-    "timestamp": 1795629627.9050467,
+    "alert_id": "ALT-E8C1ACF9",
+    "timestamp": 1795629745.8879483,
     "flight_time_s": 313.36,
     "state": "ACTIVE",
     "rule_id": "R1_KINEMATIC",
@@ -2444,8 +2444,8 @@
     "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
   },
   {
-    "alert_id": "ALT-E9688831",
-    "timestamp": 1795629627.9051275,
+    "alert_id": "ALT-E8C1ACF9",
+    "timestamp": 1795629745.8880472,
     "flight_time_s": 314.62,
     "state": "RESOLVED",
     "rule_id": "R1_KINEMATIC",
@@ -2470,8 +2470,8 @@
     "mitigation_hint": "Resume nominal mission monitoring."
   },
   {
-    "alert_id": "ALT-90B6AF32",
-    "timestamp": 1795629627.905263,
+    "alert_id": "ALT-27ACC3B7",
+    "timestamp": 1795629745.888183,
     "flight_time_s": 317.36,
     "state": "TRIGGERED",
     "rule_id": "R1_KINEMATIC",
@@ -2496,8 +2496,8 @@
     "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
   },
   {
-    "alert_id": "ALT-90B6AF32",
-    "timestamp": 1795629627.9053323,
+    "alert_id": "ALT-27ACC3B7",
+    "timestamp": 1795629745.88825,
     "flight_time_s": 318.62,
     "state": "RESOLVED",
     "rule_id": "R1_KINEMATIC",
@@ -2522,8 +2522,8 @@
     "mitigation_hint": "Resume nominal mission monitoring."
   },
   {
-    "alert_id": "ALT-8478612A",
-    "timestamp": 1795629627.9054677,
+    "alert_id": "ALT-761FCE8F",
+    "timestamp": 1795629745.8883815,
     "flight_time_s": 321.36,
     "state": "TRIGGERED",
     "rule_id": "R1_KINEMATIC",
@@ -2548,8 +2548,8 @@
     "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
   },
   {
-    "alert_id": "ALT-8478612A",
-    "timestamp": 1795629627.9056387,
+    "alert_id": "ALT-761FCE8F",
+    "timestamp": 1795629745.8885753,
     "flight_time_s": 324.62,
     "state": "RESOLVED",
     "rule_id": "R1_KINEMATIC",
