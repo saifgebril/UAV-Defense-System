@@ -1,7 +1,7 @@
 [
   {
-    "alert_id": "ALT-ED958640",
-    "timestamp": 1795635108.7399929,
+    "alert_id": "ALT-2384ED0C",
+    "timestamp": 1795638282.1952474,
     "flight_time_s": 140.09,
     "state": "TRIGGERED",
     "rule_id": "R1_KINEMATIC",
@@ -26,8 +26,8 @@
     "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing."
   },
   {
-    "alert_id": "ALT-9133AEFA",
-    "timestamp": 1795635108.7400439,
+    "alert_id": "ALT-D60F63C2",
+    "timestamp": 1795638282.1952953,
     "flight_time_s": 140.59,
     "state": "TRIGGERED",
     "rule_id": "R5_GPS_EKF_DIV",
@@ -52,8 +52,8 @@
     "mitigation_hint": "GPS spoofing detected: raw coordinates deviate from inertial state."
   },
   {
-    "alert_id": "ALT-ED958640",
-    "timestamp": 1795635108.7400908,
+    "alert_id": "ALT-2384ED0C",
+    "timestamp": 1795638282.195342,
     "flight_time_s": 141.33,
     "state": "RESOLVED",
     "rule_id": "R1_KINEMATIC",
@@ -78,8 +78,8 @@
     "mitigation_hint": "Resume nominal mission monitoring."
   },
   {
-    "alert_id": "ALT-15EA0C14",
-    "timestamp": 1795635108.7401931,
+    "alert_id": "ALT-2695C0DE",
+    "timestamp": 1795638282.1954622,
     "flight_time_s": 143.33,
     "state": "TRIGGERED",
     "rule_id": "R6_DRIFT",
@@ -104,8 +104,8 @@
     "mitigation_hint": "Slow GPS drift detected: displacement does not match aircraft groundspeed."
   },
   {
-    "alert_id": "ALT-9133AEFA",
-    "timestamp": 1795635108.7402108,
+    "alert_id": "ALT-D60F63C2",
+    "timestamp": 1795638282.1954806,
     "flight_time_s": 143.59,
     "state": "ACTIVE",
     "rule_id": "R5_GPS_EKF_DIV",
@@ -130,8 +130,8 @@
     "mitigation_hint": "GPS spoofing detected: raw coordinates deviate from inertial state."
   },
   {
-    "alert_id": "ALT-15EA0C14",
-    "timestamp": 1795635108.7403355,
+    "alert_id": "ALT-2695C0DE",
+    "timestamp": 1795638282.1956036,
     "flight_time_s": 146.09,
     "state": "RESOLVED",
     "rule_id": "R6_DRIFT",
@@ -156,8 +156,8 @@
     "mitigation_hint": "Resume nominal mission monitoring."
   },
   {
-    "alert_id": "ALT-9133AEFA",
-    "timestamp": 1795635108.7403717,
+    "alert_id": "ALT-D60F63C2",
+    "timestamp": 1795638282.1956391,
     "flight_time_s": 146.59,
     "state": "ACTIVE",
     "rule_id": "R5_GPS_EKF_DIV",
@@ -182,8 +182,8 @@
     "mitigation_hint": "GPS spoofing detected: raw coordinates deviate from inertial state."
   },
   {
-    "alert_id": "ALT-9133AEFA",
-    "timestamp": 1795635108.740497,
+    "alert_id": "ALT-D60F63C2",
+    "timestamp": 1795638282.195764,
     "flight_time_s": 149.59,
     "state": "ACTIVE",
     "rule_id": "R5_GPS_EKF_DIV",
@@ -208,8 +208,8 @@
     "mitigation_hint": "GPS spoofing detected: raw coordinates deviate from inertial state."
   },
   {
-    "alert_id": "ALT-9133AEFA",
-    "timestamp": 1795635108.740632,
+    "alert_id": "ALT-D60F63C2",
+    "timestamp": 1795638282.1958928,
     "flight_time_s": 152.59,
     "state": "ACTIVE",
     "rule_id": "R5_GPS_EKF_DIV",
@@ -234,8 +234,8 @@
     "mitigation_hint": "GPS spoofing detected: raw coordinates deviate from inertial state."
   },
   {
-    "alert_id": "ALT-A20ECEF1",
-    "timestamp": 1795635108.74076,
+    "alert_id": "ALT-4A0CE6A6",
+    "timestamp": 1795638282.196032,
     "flight_time_s": 155.33,
     "state": "TRIGGERED",
     "rule_id": "R1_KINEMATIC",
@@ -260,8 +260,8 @@
     "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing."
   },
   {
-    "alert_id": "ALT-9133AEFA",
-    "timestamp": 1795635108.74081,
+    "alert_id": "ALT-D60F63C2",
+    "timestamp": 1795638282.1960802,
     "flight_time_s": 156.33,
     "state": "RESOLVED",
     "rule_id": "R5_GPS_EKF_DIV",
@@ -286,8 +286,8 @@
     "mitigation_hint": "Resume nominal mission monitoring."
   },
   {
-    "alert_id": "ALT-A20ECEF1",
-    "timestamp": 1795635108.740826,
+    "alert_id": "ALT-4A0CE6A6",
+    "timestamp": 1795638282.1960976,
     "flight_time_s": 156.59,
     "state": "RESOLVED",
     "rule_id": "R1_KINEMATIC",
@@ -312,8 +312,8 @@
     "mitigation_hint": "Resume nominal mission monitoring."
   },
   {
-    "alert_id": "ALT-E57AE496",
-    "timestamp": 1795635108.740837,
+    "alert_id": "ALT-213BA581",
+    "timestamp": 1795638282.1961086,
     "flight_time_s": 156.59,
     "state": "TRIGGERED",
     "rule_id": "R6_DRIFT",
@@ -338,8 +338,8 @@
     "mitigation_hint": "Slow GPS drift detected: displacement does not match aircraft groundspeed."
   },
   {
-    "alert_id": "ALT-E57AE496",
-    "timestamp": 1795635108.7409787,
+    "alert_id": "ALT-213BA581",
+    "timestamp": 1795638282.1962411,
     "flight_time_s": 159.59,
     "state": "ACTIVE",
     "rule_id": "R6_DRIFT",
@@ -364,8 +364,8 @@
     "mitigation_hint": "Slow GPS drift detected: displacement does not match aircraft groundspeed."
   },
   {
-    "alert_id": "ALT-E57AE496",
-    "timestamp": 1795635108.741059,
+    "alert_id": "ALT-213BA581",
+    "timestamp": 1795638282.1963212,
     "flight_time_s": 161.34,
     "state": "RESOLVED",
     "rule_id": "R6_DRIFT",

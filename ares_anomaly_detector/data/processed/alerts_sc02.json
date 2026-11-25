@@ -1,7 +1,7 @@
 [
   {
-    "alert_id": "ALT-D324BF70",
-    "timestamp": 1795635108.7650797,
+    "alert_id": "ALT-E5EA9390",
+    "timestamp": 1795638282.2214792,
     "flight_time_s": 140.59,
     "state": "TRIGGERED",
     "rule_id": "R3_GPS_HEALTH",
@@ -26,8 +26,8 @@
     "mitigation_hint": "Potential GPS jamming or RF degradation detected."
   },
   {
-    "alert_id": "ALT-D324BF70",
-    "timestamp": 1795635108.765229,
+    "alert_id": "ALT-E5EA9390",
+    "timestamp": 1795638282.2216187,
     "flight_time_s": 143.59,
     "state": "ACTIVE",
     "rule_id": "R3_GPS_HEALTH",
@@ -52,8 +52,8 @@
     "mitigation_hint": "Potential GPS jamming or RF degradation detected."
   },
   {
-    "alert_id": "ALT-D324BF70",
-    "timestamp": 1795635108.765367,
+    "alert_id": "ALT-E5EA9390",
+    "timestamp": 1795638282.2217557,
     "flight_time_s": 146.59,
     "state": "ACTIVE",
     "rule_id": "R3_GPS_HEALTH",
@@ -78,8 +78,8 @@
     "mitigation_hint": "Potential GPS jamming or RF degradation detected."
   },
   {
-    "alert_id": "ALT-D324BF70",
-    "timestamp": 1795635108.7654924,
+    "alert_id": "ALT-E5EA9390",
+    "timestamp": 1795638282.221886,
     "flight_time_s": 149.59,
     "state": "ACTIVE",
     "rule_id": "R3_GPS_HEALTH",
@@ -104,8 +104,8 @@
     "mitigation_hint": "Potential GPS jamming or RF degradation detected."
   },
   {
-    "alert_id": "ALT-D324BF70",
-    "timestamp": 1795635108.7655683,
+    "alert_id": "ALT-E5EA9390",
+    "timestamp": 1795638282.2219627,
     "flight_time_s": 151.33,
     "state": "RESOLVED",
     "rule_id": "R3_GPS_HEALTH",

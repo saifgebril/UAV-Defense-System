@@ -59,7 +59,7 @@
         "gps_divergence_warning_m": 42.65,
         "gps_divergence_critical_m": 85.31,
         "speed_delta_critical_mps": 8.0,
-        "max_allowable_roll_deg": 45.0,
+        "max_allowable_roll_deg": 64.5,
         "max_allowable_pitch_deg": 25.0,
         "min_satellite_count": 6
     }
