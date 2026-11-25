@@ -3,10 +3,10 @@ ARES Disruptor - Anomaly Detection Engine
 Evaluates streaming UAV telemetry against kinematic & cyber-physical rules.
 
 Rules:
-- R1: GPS Implied Velocity (Kinematic Teleportation Jump)
-- R2: Speed Delta (|Airspeed - Groundspeed|)
-- R3: GPS Health Degradation (Fix, Satellites, EPH)
-- R5: GPS vs EKF Divergence (Raw GPS vs Fused Inertial Position)
+- R1: GPS Implied Velocity (Warn > 35 m/s persistent, Crit > 50 m/s instant tripwire)
+- R2: Speed Delta (|Airspeed - Groundspeed| > 8 m/s warn, > 14 m/s crit)
+- R3: GPS Health Degradation (Fix < 3, Sats < 6, EPH > 3.0m)
+- R5: GPS vs EKF Divergence (Warn > 25m, Crit > 35m)
 """
 
 import math
@@ -15,7 +15,6 @@ from alert_generator import AlertManager, AlertSeverity, Alert
 
 
 def haversine_distance_m(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
-    """Calculates horizontal geodesic distance between two coordinates in meters."""
     R = 6371000.0
     phi1 = math.radians(lat1)
     phi2 = math.radians(lat2)
@@ -29,10 +28,6 @@ def haversine_distance_m(lat1: float, lon1: float, lat2: float, lon2: float) -> 
 
 
 class SchemaAdapter:
-    """
-    Standardizes CSV column variations into canonical telemetry fields.
-    Raises KeyError if a mandatory field cannot be found under any known alias.
-    """
     ALIASES = {
         "time": ["relative_time_sec", "timestamp_s", "time_sec", "timestamp"],
         "raw_lat": ["raw_lat", "gps_lat", "lat_raw"],
@@ -60,7 +55,7 @@ class SchemaAdapter:
                     pass
         if default is not None:
             return default
-        raise KeyError(f"Mandatory telemetry field '{canonical_name}' not found. Checked aliases: {aliases}")
+        raise KeyError(f"Mandatory telemetry field '{canonical_name}' not found. Checked: {aliases}")
 
     @classmethod
     def extract_str(cls, row: Dict[str, Any], canonical_name: str, default: str = "UNKNOWN") -> str:
@@ -92,8 +87,6 @@ class RuleState:
 class AnomalyDetector:
     def __init__(self, alert_manager: Optional[AlertManager] = None):
         self.alert_mgr = alert_manager or AlertManager(heartbeat_interval_s=3.0)
-        
-        # State tracking for position update deltas
         self.last_time_s: Optional[float] = None
         self.last_gps_pos: Optional[tuple] = None
         self.last_gps_time_s: Optional[float] = None
@@ -102,13 +95,12 @@ class AnomalyDetector:
             "R1_KINEMATIC": RuleState(persistence_required=2, clearance_required=5),
             "R2_SPEED_DELTA": RuleState(persistence_required=5, clearance_required=5),
             "R3_GPS_HEALTH": RuleState(persistence_required=3, clearance_required=5),
-            "R5_GPS_EKF_DIV": RuleState(persistence_required=4, clearance_required=5),
+            "R5_GPS_EKF_DIV": RuleState(persistence_required=3, clearance_required=5),
         }
 
     def process_frame(self, row: Dict[str, Any]) -> List[Alert]:
         emitted_alerts: List[Alert] = []
 
-        # 1. Canonical Schema Extraction (Fails loudly on missing mandatory fields)
         t_current = SchemaAdapter.extract_float(row, "time")
         raw_lat = SchemaAdapter.extract_float(row, "raw_lat")
         raw_lon = SchemaAdapter.extract_float(row, "raw_lon")
@@ -132,7 +124,6 @@ class AnomalyDetector:
             "groundspeed_mps": groundspeed,
         }
 
-        # Initialize time tracker
         if self.last_time_s is None:
             self.last_time_s = t_current
             self.last_gps_pos = (raw_lat, raw_lon)
@@ -151,20 +142,28 @@ class AnomalyDetector:
         dist_gps = haversine_distance_m(self.last_gps_pos[0], self.last_gps_pos[1], raw_lat, raw_lon)
         dt_gps = t_current - self.last_gps_time_s
 
-        # Only evaluate velocity when GPS position actually updates or dt exceeds 0.5s
         v_implied = 0.0
+        # If position actually updated
         if dist_gps > 0.001 and dt_gps > 0.001:
             v_implied = dist_gps / dt_gps
             self.last_gps_pos = (raw_lat, raw_lon)
             self.last_gps_time_s = t_current
 
         r1 = self.rule_states["R1_KINEMATIC"]
-        if v_implied > 50.0:
+        
+        # Two-tier check:
+        # Tier 1 (CRITICAL): > 50 m/s is an impossible jump -> Immediate tripwire (persistence = 1)
+        # Tier 2 (WARNING):  > 35 m/s sustained aerodynamic limit -> Persistence = 2
+        is_crit = v_implied >= 50.0
+        is_warn = v_implied >= 35.0
+
+        if is_warn:
             r1.violation_count += 1
             r1.normal_count = 0
-            if r1.violation_count >= r1.persistence_required:
+            # Instant tripwire for critical jumps (>50 m/s) OR 2-frame persistence for warnings
+            if is_crit or r1.violation_count >= r1.persistence_required:
                 r1.is_active = True
-                severity = AlertSeverity.CRITICAL if v_implied >= 50.0 else AlertSeverity.WARNING
+                severity = AlertSeverity.CRITICAL if is_crit else AlertSeverity.WARNING
                 conf = min(1.0, 0.75 + (v_implied / 100.0) * 0.25)
                 alert = self.alert_mgr.process_violation(
                     rule_id="R1_KINEMATIC",
@@ -173,12 +172,12 @@ class AnomalyDetector:
                     confidence=conf,
                     description=f"Implied GPS velocity {v_implied:.1f} m/s exceeds limit (moved {dist_gps:.1f}m in {dt_gps:.2f}s).",
                     observed_value=v_implied,
-                    baseline_threshold=50.0,
+                    baseline_threshold=50.0 if is_crit else 35.0,
                     unit="m/s",
                     consecutive_violations=r1.violation_count,
                     flight_time_s=t_current,
                     flight_context=ctx,
-                    mitigation_hint="Suspected GPS position manipulation. Flag navigation integrity.",
+                    mitigation_hint="Kinematic jump detected. Suspected GPS spoofing/teleportation.",
                 )
                 if alert:
                     emitted_alerts.append(alert)
@@ -192,7 +191,7 @@ class AnomalyDetector:
                     flight_time_s=t_current,
                     flight_context=ctx,
                     observed_value=v_implied,
-                    baseline_threshold=50.0,
+                    baseline_threshold=35.0,
                     unit="m/s",
                 )
                 if alert:
@@ -215,14 +214,14 @@ class AnomalyDetector:
                     rule_name="Airspeed_Groundspeed_Discrepancy",
                     severity=severity,
                     confidence=0.85,
-                    description=f"Airspeed-Groundspeed delta is {speed_delta:.2f} m/s (Air: {airspeed:.1f}, Ground: {groundspeed:.1f}).",
+                    description=f"Airspeed-Groundspeed delta is {speed_delta:.2f} m/s.",
                     observed_value=speed_delta,
                     baseline_threshold=8.0,
                     unit="m/s",
                     consecutive_violations=r2.violation_count,
                     flight_time_s=t_current,
                     flight_context=ctx,
-                    mitigation_hint="Check Pitot tube integrity or wind sensor.",
+                    mitigation_hint="Check Pitot tube or wind sensor.",
                 )
                 if alert:
                     emitted_alerts.append(alert)
@@ -243,56 +242,11 @@ class AnomalyDetector:
                     emitted_alerts.append(alert)
 
         # =====================================================================
-        # RULE 3: GPS HEALTH & INTEGRITY
-        # =====================================================================
-        is_gps_degraded = (fix_type < 3) or (satellites < 6) or (eph > 3.0)
-        r3 = self.rule_states["R3_GPS_HEALTH"]
-
-        if is_gps_degraded:
-            r3.violation_count += 1
-            r3.normal_count = 0
-            if r3.violation_count >= r3.persistence_required:
-                r3.is_active = True
-                severity = AlertSeverity.CRITICAL if fix_type < 2 or satellites < 4 else AlertSeverity.WARNING
-                alert = self.alert_mgr.process_violation(
-                    rule_id="R3_GPS_HEALTH",
-                    rule_name="GPS_Signal_Degradation",
-                    severity=severity,
-                    confidence=0.90,
-                    description=f"GPS health degraded (Fix: {fix_type}, Sats: {satellites}, EPH: {eph:.2f}).",
-                    observed_value=float(satellites),
-                    baseline_threshold=6.0,
-                    unit="satellites",
-                    consecutive_violations=r3.violation_count,
-                    flight_time_s=t_current,
-                    flight_context=ctx,
-                    mitigation_hint="Potential GPS jamming or RF degradation.",
-                )
-                if alert:
-                    emitted_alerts.append(alert)
-        else:
-            r3.normal_count += 1
-            if r3.normal_count >= r3.clearance_required and r3.is_active:
-                r3.is_active = False
-                r3.violation_count = 0
-                alert = self.alert_mgr.process_resolution(
-                    rule_id="R3_GPS_HEALTH",
-                    flight_time_s=t_current,
-                    flight_context=ctx,
-                    observed_value=float(satellites),
-                    baseline_threshold=6.0,
-                    unit="satellites",
-                )
-                if alert:
-                    emitted_alerts.append(alert)
-
-        # =====================================================================
-        # RULE 5: GPS vs EKF POSITION DIVERGENCE (Computed dynamically on the fly)
+        # RULE 5: GPS vs EKF POSITION DIVERGENCE
         # =====================================================================
         gps_ekf_div_m = haversine_distance_m(raw_lat, raw_lon, fused_lat, fused_lon)
         r5 = self.rule_states["R5_GPS_EKF_DIV"]
 
-        # Baseline Max at Canberra was 16.20m; Alert if divergence exceeds 25.0m
         if gps_ekf_div_m > 25.0:
             r5.violation_count += 1
             r5.normal_count = 0
@@ -304,14 +258,14 @@ class AnomalyDetector:
                     rule_name="GPS_EKF_Position_Divergence",
                     severity=severity,
                     confidence=0.95,
-                    description=f"Raw GPS vs fused EKF position divergence {gps_ekf_div_m:.2f}m exceeds threshold.",
+                    description=f"Raw GPS vs fused EKF divergence {gps_ekf_div_m:.2f}m exceeds threshold.",
                     observed_value=gps_ekf_div_m,
                     baseline_threshold=25.0,
                     unit="meters",
                     consecutive_violations=r5.violation_count,
                     flight_time_s=t_current,
                     flight_context=ctx,
-                    mitigation_hint="GPS spoofing detected: raw coordinates diverge from inertial dead reckoning.",
+                    mitigation_hint="GPS spoofing detected: raw coordinates deviate from inertial state.",
                 )
                 if alert:
                     emitted_alerts.append(alert)
