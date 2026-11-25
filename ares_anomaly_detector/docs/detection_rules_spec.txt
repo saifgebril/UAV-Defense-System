@@ -1,54 +1,60 @@
+ARES Disruptor - Detection Rules Specification
+Vehicle Target: ArduPlane (Fixed-Wing SITL)
+Status: ACTIVE / IMPLEMENTED
+Threshold Source: thresholds/plane.yaml
+
 ================================================================================
-ARES DISRUPTOR - ANOMALY DETECTION RULES SPECIFICATION
-Status: ON HOLD (Pending final scenario alignment with Seif Emad)
-Date Saved: Phase 4 Baseline Completed
+1. FLIGHT STATE GUARDS
+================================================================================
+- Cold Start: 10.0 seconds stabilization window after telemetry startup.
+- Aerodynamic Rules (R1, R2, R6): Evaluated only when aircraft is ARMED and AIRBORNE (alt_relative >= 5.0m).
+- Sensor Health Rules (R3, R5): Evaluated whenever aircraft is ARMED (is_armed == 1).
+- Timestamp Guard: Minimum dt = 0.05s (filters duplicate/jitter packets).
+- GPS Noise Gate: Minimum horizontal displacement = 0.3m.
+
+================================================================================
+2. RULE DEFINITIONS & EMPIRICAL JUSTIFICATIONS
 ================================================================================
 
-1. SENSOR COUPLING PRINCIPLE
---------------------------------------------------------------------------------
-Do NOT compare raw IMU body accelerations directly to GPS position (rapid drift).
-Compare physically coupled flight dynamics:
-  - Trajectory displacement vs. reported fused groundspeed
-  - Pitot-static airspeed vs. GPS fused groundspeed
-  - Receiver satellite count, fix type, and HDOP (eph)
-  - Altitude derivative (dh/dt) vs. vertical climb rate
+RULE 1: R1_KINEMATIC (GPS Implied Velocity Jump)
+- Metric: V_implied = distance(GPS[k-1], GPS[k]) / (t[k] - t[k-1])
+- Thresholds: Warning > 48.0 m/s, Critical > 55.0 m/s
+- Persistence: 2 frames (Warning), 1 frame instant tripwire (Critical)
+- Clearance: 5 frames
+- Justification: ArduPlane cruise airspeed is 22.2 m/s (peak groundspeed 28.4 m/s).
+  Due to Zero-Order Hold sampling and 4-5 Hz UDP packet arrival bunching in SITL,
+  discrete dx/dt peaks at 46.1 m/s during nominal flight. Warning threshold is calibrated
+  at 48.0 m/s to eliminate false alarms while catching impossible displacements (>500 m/s).
 
-2. CANDIDATE DETECTION RULES & EMPIRICAL THRESHOLDS
---------------------------------------------------------------------------------
-RULE 1: KINEMATIC_POSITION_DISPLACEMENT
-  - Target Threats: GPS step-spoofing, teleportation, aggressive trajectory drift.
-  - Telemetry Fields: lat, lon, timestamp, groundspeed_fused.
-  - Formula: V_implied = haversine(pos_k, pos_{k-1}) / (t_k - t_{k-1})
-  - Warning Threshold: V_implied > 35.0 m/s or |V_implied - V_ground| > 12.0 m/s
-  - Critical Threshold: V_implied > 50.0 m/s or |V_implied - V_ground| > 18.0 m/s
-  - False-Alarm Guard: Suppressed if dt < 0.05s or aircraft disarmed.
+RULE 2: R2_SPEED_DELTA (Airspeed vs Groundspeed Discrepancy)
+- Metric: |airspeed - groundspeed_fused|
+- Thresholds: Warning > 8.0 m/s, Critical > 14.0 m/s
+- Persistence: 5 frames
+- Clearance: 5 frames
+- Justification: Empirical baseline discrepancy in nominal flight was mean 0.66 m/s, max 2.43 m/s.
+  Delta > 8.0 m/s indicates Pitot tube blockage or aggressive airspeed sensor spoofing.
 
-RULE 2: AERODYNAMIC_SPEED_MISMATCH
-  - Target Threats: Pitot-tube icing/tampering, false velocity injection, stall induction.
-  - Telemetry Fields: airspeed, groundspeed_fused, is_armed, alt_relative.
-  - Formula: Delta_V = |airspeed - groundspeed_fused|
-  - Normal Baseline: Mean = 0.66 m/s, Max = 2.43 m/s.
-  - Warning Threshold: Delta_V > 8.0 m/s
-  - Critical Threshold: Delta_V > 14.0 m/s
-  - False-Alarm Guard: Evaluated only when airborne (alt_relative > 10.0 m and is_armed).
+RULE 3: R3_GPS_HEALTH (GPS Signal Degradation & RF Jamming)
+- Metric: fix_type < 3 OR satellites_visible < 6 OR eph > 3.0m
+- Thresholds:
+  * Warning: fix_type < 3, sats < 6, or eph > 3.0m
+  * Critical: fix_type <= 1 (NO_FIX) OR satellites <= 3
+- Persistence: 3 frames
+- Clearance: 5 frames
+- Justification: Nominal flight maintains 3D Fix with 10 satellites. Drops indicate RF attenuation/jamming.
 
-RULE 3: GPS_INTEGRITY_LOSS
-  - Target Threats: GPS RF jamming, signal masking, spoofing takeover handover.
-  - Telemetry Fields: gps_fix_type, satellites_visible, eph (HDOP), alt_relative.
-  - Warning Threshold: satellites_visible < 6 OR eph > 3.0
-  - Critical Threshold: gps_fix_type < 3 (airborne) OR satellites_visible < 4
-  - False-Alarm Guard: Suppressed during initial 15s cold-start lock phase.
+RULE 5: R5_GPS_EKF_DIV (Raw GPS vs Fused Inertial Position Divergence)
+- Metric: haversine_distance(raw_lat, raw_lon, fused_lat, fused_lon)
+- Thresholds: Warning > 25.0m, Critical > 35.0m
+- Persistence: 3 frames
+- Clearance: 5 frames
+- Justification: Nominal flight maximum divergence is 16.2m due to ZOH message lag and antenna offsets.
+  Divergence > 25.0m indicates raw GPS spoofing deviating from inertial dead-reckoning.
 
-RULE 4: VERTICAL_PROFILE_INCONSISTENCY
-  - Target Threats: Barometer spoofing, uncommanded terrain descent, altitude injection.
-  - Telemetry Fields: alt_relative, climb_rate, timestamp, flight_mode.
-  - Formula: dh_dt = (alt_k - alt_{k-1}) / dt; Delta_climb = |dh_dt - climb_rate|
-  - Warning Threshold: Delta_climb > 5.0 m/s
-  - Critical Threshold: Delta_climb > 8.0 m/s OR dh_dt < -12.0 m/s
-  - False-Alarm Guard: Suppressed during runway takeoff roll (alt_relative < 3.0 m).
-
-3. BASELINE FILE LOCATION
---------------------------------------------------------------------------------
-Empirical statistics profile: /home/yassin/ares_anomaly_detector/data/processed/baseline_profile.json
-CSV dataset: /home/yassin/ares_anomaly_detector/data/processed/normal_flight_01.csv
-================================================================================
+RULE 6: R6_DRIFT (Windowed Velocity Trend vs Groundspeed)
+- Metric: |(distance_over_5s / dt_5s) - mean(groundspeed_5s)|
+- Thresholds: Warning > 4.5 m/s, Critical > 7.0 m/s
+- Persistence: 6 frames
+- Clearance: 5 frames
+- Justification: Nominal flight max windowed delta was 2.43 m/s. Catches coordinated 5.2 m/s slow GPS drifts
+  that evade instantaneous velocity thresholds.
