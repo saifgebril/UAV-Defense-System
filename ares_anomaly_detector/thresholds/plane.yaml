@@ -65,3 +65,21 @@ R6_DRIFT:
   critical_mps: 7.0
   persistence: 6
   clearance: 5
+
+# Rule 4: Vertical Navigation & Altitude Consistency (SC-03)
+# Justification: Empirical airborne max |raw_alt - alt_msl| was 5.78m and max |d(alt_rel)/dt| was 10.57 m/s.
+R4_VERTICAL:
+  max_alt_rate_mps: 12.0
+  max_alt_disagreement_m: 25.0
+  persistence: 2
+  clearance: 5
+
+# Rule 7: Attitude Limit Breach (Maps to SC-03 v3.0 attitude check while preserving R6_DRIFT)
+# Justification: Empirical airborne max |roll| was 56.34 deg (p99=53.71) and max |pitch| was 19.31 deg.
+R7_ATTITUDE:
+  roll_warning_deg: 65.0
+  roll_critical_deg: 75.0
+  pitch_warning_deg: 45.0
+  pitch_critical_deg: 60.0
+  persistence: 2
+  clearance: 5

@@ -52,6 +52,10 @@ class SchemaAdapter:
         "fix_type": ["fix_type", "gps_fix_type"],
         "satellites": ["satellites_visible", "satellites", "gps_satellites_visible"],
         "eph": ["eph", "gps_eph", "hdop"],
+        "gps_alt": ["raw_alt", "gps_alt_m", "gps_alt"],
+        "baro_alt": ["baro_alt", "baro_alt_m", "alt_msl"],
+        "roll_deg": ["roll_deg", "roll"],
+        "pitch_deg": ["pitch_deg", "pitch"],
     }
 
     @classmethod
@@ -103,6 +107,8 @@ class AnomalyDetector:
         self.last_time_s: Optional[float] = None
         self.last_gps_pos: Optional[tuple] = None
         self.last_gps_time_s: Optional[float] = None
+        self.last_alt_rel: Optional[float] = None
+        self.last_alt_time_s: Optional[float] = None
 
         self.drift_window = deque()
         self.drift_window_s = float(self.cfg["R6_DRIFT"]["window_duration_s"])
@@ -125,10 +131,9 @@ class AnomalyDetector:
                 persistence_required=int(self.cfg["R5_GPS_EKF_DIV"]["persistence"]),
                 clearance_required=int(self.cfg["R5_GPS_EKF_DIV"]["clearance"]),
             ),
-            "R6_DRIFT": RuleState(
-                persistence_required=int(self.cfg["R6_DRIFT"]["persistence"]),
-                clearance_required=int(self.cfg["R6_DRIFT"]["clearance"]),
-            ),
+            "R6_DRIFT": RuleState(persistence_required=int(self.cfg["R6_DRIFT"]["persistence"]), clearance_required=int(self.cfg["R6_DRIFT"]["clearance"])),
+            "R4_VERTICAL": RuleState(persistence_required=int(self.cfg["R4_VERTICAL"]["persistence"]), clearance_required=int(self.cfg["R4_VERTICAL"]["clearance"])),
+            "R7_ATTITUDE": RuleState(persistence_required=int(self.cfg["R7_ATTITUDE"]["persistence"]), clearance_required=int(self.cfg["R7_ATTITUDE"]["clearance"])),
         }
 
     def process_frame(self, row: Dict[str, Any]) -> List[Alert]:
@@ -147,6 +152,10 @@ class AnomalyDetector:
         fix_type = int(SchemaAdapter.extract_float(row, "fix_type", default=3))
         satellites = int(SchemaAdapter.extract_float(row, "satellites", default=10))
         eph = SchemaAdapter.extract_float(row, "eph", default=1.0)
+        gps_alt = SchemaAdapter.extract_float(row, "gps_alt", default=math.nan)
+        baro_alt = SchemaAdapter.extract_float(row, "baro_alt", default=math.nan)
+        roll_deg = SchemaAdapter.extract_float(row, "roll_deg", default=0.0)
+        pitch_deg = SchemaAdapter.extract_float(row, "pitch_deg", default=0.0)
 
         ctx = {
             "flight_mode": flight_mode,
@@ -164,6 +173,8 @@ class AnomalyDetector:
             self.last_time_s = t_current
             self.last_gps_pos = (raw_lat, raw_lon)
             self.last_gps_time_s = t_current
+            self.last_alt_rel = alt_rel
+            self.last_alt_time_s = t_current
             return emitted_alerts
 
         dt_frame = t_current - self.last_time_s
@@ -177,6 +188,8 @@ class AnomalyDetector:
         if (t_current - self.start_time_s) < float(guards["cold_start_s"]):
             self.last_gps_pos = (raw_lat, raw_lon)
             self.last_gps_time_s = t_current
+            self.last_alt_rel = alt_rel
+            self.last_alt_time_s = t_current
             return emitted_alerts
 
         is_armed_state = (is_armed == 1) if guards["require_armed"] else True
@@ -198,8 +211,8 @@ class AnomalyDetector:
             # RULE 3: GPS HEALTH
             r3_cfg = self.cfg["R3_GPS_HEALTH"]
             is_gps_degraded = (fix_type < int(r3_cfg["min_fix_type"])) or \
-                              (satellites < int(r3_cfg["min_satellites"])) or \
-                              (eph > float(r3_cfg["max_eph_m"]))
+                              (satellites != 255 and satellites < int(r3_cfg["min_satellites"])) or \
+                              (eph < 655.0 and eph > float(r3_cfg["max_eph_m"]))
             r3 = self.rule_states["R3_GPS_HEALTH"]
 
             if is_gps_degraded:
@@ -207,7 +220,7 @@ class AnomalyDetector:
                 r3.normal_count = 0
                 if r3.violation_count >= r3.persistence_required:
                     r3.is_active = True
-                    is_crit = (fix_type <= int(r3_cfg["critical_min_fix"])) or (satellites <= int(r3_cfg["critical_max_sats"]))
+                    is_crit = (fix_type <= int(r3_cfg["critical_min_fix"])) or (satellites != 255 and satellites <= int(r3_cfg["critical_max_sats"]))
                     severity = AlertSeverity.CRITICAL if is_crit else AlertSeverity.WARNING
                     alert = self.alert_mgr.process_violation(
                         rule_id="R3_GPS_HEALTH",
@@ -284,6 +297,36 @@ class AnomalyDetector:
                     )
                     if alert:
                         emitted_alerts.append(alert)
+
+
+            # RULE 4: VERTICAL ANOMALY
+            r4_cfg, r4 = self.cfg["R4_VERTICAL"], self.rule_states["R4_VERTICAL"]
+            alt_rate = 0.0
+            if self.last_alt_rel is not None and self.last_alt_time_s is not None:
+                dt_alt = t_current - self.last_alt_time_s
+                if dt_alt > float(guards["min_gps_dt_s"]):
+                    alt_rate = abs(alt_rel - self.last_alt_rel) / dt_alt
+            self.last_alt_rel, self.last_alt_time_s = alt_rel, t_current
+            alt_disagree = abs(gps_alt - baro_alt) if (not math.isnan(gps_alt) and not math.isnan(baro_alt)) else 0.0
+            rate_hit = alt_rate > float(r4_cfg["max_alt_rate_mps"])
+            disagree_hit = alt_disagree > float(r4_cfg["max_alt_disagreement_m"])
+            if rate_hit or disagree_hit:
+                r4.violation_count += 1; r4.normal_count = 0
+                if r4.violation_count >= r4.persistence_required:
+                    r4.is_active = True
+                    sev = AlertSeverity.CRITICAL if disagree_hit else AlertSeverity.WARNING
+                    obs = alt_disagree if disagree_hit else alt_rate
+                    thr = float(r4_cfg["max_alt_disagreement_m"]) if disagree_hit else float(r4_cfg["max_alt_rate_mps"])
+                    unit = "meters" if disagree_hit else "m/s"
+                    desc = f"GPS/baro alt disagreement {alt_disagree:.2f}m > {thr:.1f}m." if disagree_hit else f"Vertical rate {alt_rate:.2f} m/s > {thr:.1f} m/s."
+                    alert = self.alert_mgr.process_violation("R4_VERTICAL", "Vertical_Navigation_Anomaly", sev, 0.90, desc, obs, thr, unit, r4.violation_count, t_current, ctx, "Verify barometric and GPS altitude sources.")
+                    if alert: emitted_alerts.append(alert)
+            else:
+                r4.normal_count += 1
+                if r4.normal_count >= r4.clearance_required and r4.is_active:
+                    r4.is_active = False; r4.violation_count = 0
+                    alert = self.alert_mgr.process_resolution("R4_VERTICAL", t_current, ctx, alt_disagree, float(r4_cfg["max_alt_disagreement_m"]), "meters")
+                    if alert: emitted_alerts.append(alert)
 
         # =====================================================================
         # AERODYNAMIC RULES (Airborne state: armed AND alt_rel >= 5m)
@@ -438,5 +481,27 @@ class AnomalyDetector:
                         )
                         if alert:
                             emitted_alerts.append(alert)
+
+
+        # RULE 7: ATTITUDE LIMIT BREACH (SC-03; preserves R6_DRIFT)
+        r7_cfg, r7 = self.cfg["R7_ATTITUDE"], self.rule_states["R7_ATTITUDE"]
+        ar, ap = abs(roll_deg), abs(pitch_deg)
+        rw, rc = float(r7_cfg["roll_warning_deg"]), float(r7_cfg["roll_critical_deg"])
+        pw, pc = float(r7_cfg["pitch_warning_deg"]), float(r7_cfg["pitch_critical_deg"])
+        if (ar > rw) or (ap > pw):
+            r7.violation_count += 1; r7.normal_count = 0
+            if r7.violation_count >= r7.persistence_required:
+                r7.is_active = True
+                sev = AlertSeverity.CRITICAL if ((ar > rc) or (ap > pc)) else AlertSeverity.WARNING
+                use_r = ar > rw
+                obs, thr, ax = (ar, rw, "roll") if use_r else (ap, pw, "pitch")
+                alert = self.alert_mgr.process_violation("R7_ATTITUDE", "Attitude_Limit_Breach", sev, 0.92, f"Reported {ax} {obs:.1f} deg > {thr:.1f} deg.", obs, thr, "deg", r7.violation_count, t_current, ctx, "Review IMU/AHRS integrity.")
+                if alert: emitted_alerts.append(alert)
+        else:
+            r7.normal_count += 1
+            if r7.normal_count >= r7.clearance_required and r7.is_active:
+                r7.is_active = False; r7.violation_count = 0
+                alert = self.alert_mgr.process_resolution("R7_ATTITUDE", t_current, ctx, ar, rw, "deg")
+                if alert: emitted_alerts.append(alert)
 
         return emitted_alerts
