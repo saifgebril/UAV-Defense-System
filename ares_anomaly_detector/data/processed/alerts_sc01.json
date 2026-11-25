@@ -1,274 +1,14 @@
 [
   {
-    "alert_id": "ALT-FBFF64B4",
-    "timestamp": 1795629745.876037,
-    "flight_time_s": 114.09,
-    "state": "TRIGGERED",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "WARNING",
-    "confidence": 0.85,
-    "description": "Implied GPS velocity 39.6 m/s exceeds limit (moved 10.3m in 0.26s).",
-    "telemetry_context": {
-      "flight_mode": "TAKEOFF",
-      "is_armed": 1,
-      "lat": -35.362429,
-      "lon": 149.1650902,
-      "alt_rel_m": 24.63,
-      "groundspeed_mps": 26.61
-    },
-    "metrics": {
-      "observed_value": 39.612,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 2
-    },
-    "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
-  },
-  {
-    "alert_id": "ALT-FBFF64B4",
-    "timestamp": 1795629745.8762772,
-    "flight_time_s": 117.32,
-    "state": "ACTIVE",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "WARNING",
-    "confidence": 0.87,
-    "description": "(Heartbeat) Implied GPS velocity 46.1 m/s exceeds limit (moved 11.1m in 0.24s).",
-    "telemetry_context": {
-      "flight_mode": "TAKEOFF",
-      "is_armed": 1,
-      "lat": -35.3618403,
-      "lon": 149.1644737,
-      "alt_rel_m": 54.98,
-      "groundspeed_mps": 28.21
-    },
-    "metrics": {
-      "observed_value": 46.148,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 5
-    },
-    "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
-  },
-  {
-    "alert_id": "ALT-FBFF64B4",
-    "timestamp": 1795629745.8765368,
-    "flight_time_s": 121.32,
-    "state": "ACTIVE",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "WARNING",
-    "confidence": 0.85,
-    "description": "(Heartbeat) Implied GPS velocity 40.6 m/s exceeds limit (moved 9.3m in 0.23s).",
-    "telemetry_context": {
-      "flight_mode": "CIRCLE",
-      "is_armed": 1,
-      "lat": -35.3610378,
-      "lon": 149.163941,
-      "alt_rel_m": 54.63,
-      "groundspeed_mps": 22.35
-    },
-    "metrics": {
-      "observed_value": 40.605,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 9
-    },
-    "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
-  },
-  {
-    "alert_id": "ALT-FBFF64B4",
-    "timestamp": 1795629745.8766086,
-    "flight_time_s": 122.59,
-    "state": "RESOLVED",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "INFO",
-    "confidence": 1.0,
-    "description": "Condition returned to normal baseline (17.53 m/s <= 35.00 m/s).",
-    "telemetry_context": {
-      "flight_mode": "CIRCLE",
-      "is_armed": 1,
-      "lat": -35.3607799,
-      "lon": 149.1639398,
-      "alt_rel_m": 53.3,
-      "groundspeed_mps": 23.04
-    },
-    "metrics": {
-      "observed_value": 17.535,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 0
-    },
-    "mitigation_hint": "Resume nominal mission monitoring."
-  },
-  {
-    "alert_id": "ALT-C5FA964C",
-    "timestamp": 1795629745.8767,
-    "flight_time_s": 124.08,
-    "state": "TRIGGERED",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "WARNING",
-    "confidence": 0.84,
-    "description": "Implied GPS velocity 37.2 m/s exceeds limit (moved 9.3m in 0.25s).",
-    "telemetry_context": {
-      "flight_mode": "CIRCLE",
-      "is_armed": 1,
-      "lat": -35.3604741,
-      "lon": 149.1640141,
-      "alt_rel_m": 54.48,
-      "groundspeed_mps": 23.43
-    },
-    "metrics": {
-      "observed_value": 37.22,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 2
-    },
-    "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
-  },
-  {
-    "alert_id": "ALT-C5FA964C",
-    "timestamp": 1795629745.8769052,
-    "flight_time_s": 127.33,
-    "state": "ACTIVE",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "WARNING",
-    "confidence": 0.84,
-    "description": "(Heartbeat) Implied GPS velocity 37.4 m/s exceeds limit (moved 9.4m in 0.25s).",
-    "telemetry_context": {
-      "flight_mode": "CIRCLE",
-      "is_armed": 1,
-      "lat": -35.3598761,
-      "lon": 149.1644053,
-      "alt_rel_m": 57.13,
-      "groundspeed_mps": 23.35
-    },
-    "metrics": {
-      "observed_value": 37.441,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 5
-    },
-    "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
-  },
-  {
-    "alert_id": "ALT-C5FA964C",
-    "timestamp": 1795629745.8769841,
-    "flight_time_s": 128.59,
-    "state": "RESOLVED",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "INFO",
-    "confidence": 1.0,
-    "description": "Condition returned to normal baseline (17.91 m/s <= 35.00 m/s).",
-    "telemetry_context": {
-      "flight_mode": "CIRCLE",
-      "is_armed": 1,
-      "lat": -35.3596854,
-      "lon": 149.1646296,
-      "alt_rel_m": 57.65,
-      "groundspeed_mps": 23.32
-    },
-    "metrics": {
-      "observed_value": 17.91,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 0
-    },
-    "mitigation_hint": "Resume nominal mission monitoring."
-  },
-  {
-    "alert_id": "ALT-674FC2C4",
-    "timestamp": 1795629745.8770795,
-    "flight_time_s": 130.33,
-    "state": "TRIGGERED",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "WARNING",
-    "confidence": 0.85,
-    "description": "Implied GPS velocity 38.7 m/s exceeds limit (moved 9.3m in 0.24s).",
-    "telemetry_context": {
-      "flight_mode": "CIRCLE",
-      "is_armed": 1,
-      "lat": -35.3594746,
-      "lon": 149.1649901,
-      "alt_rel_m": 58.15,
-      "groundspeed_mps": 23.14
-    },
-    "metrics": {
-      "observed_value": 38.663,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 2
-    },
-    "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
-  },
-  {
-    "alert_id": "ALT-674FC2C4",
-    "timestamp": 1795629745.87725,
-    "flight_time_s": 133.33,
-    "state": "ACTIVE",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "WARNING",
-    "confidence": 0.85,
-    "description": "(Heartbeat) Implied GPS velocity 38.4 m/s exceeds limit (moved 9.2m in 0.24s).",
-    "telemetry_context": {
-      "flight_mode": "CIRCLE",
-      "is_armed": 1,
-      "lat": -35.3592737,
-      "lon": 149.1657095,
-      "alt_rel_m": 58.67,
-      "groundspeed_mps": 23.0
-    },
-    "metrics": {
-      "observed_value": 38.403,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 5
-    },
-    "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
-  },
-  {
-    "alert_id": "ALT-674FC2C4",
-    "timestamp": 1795629745.8774455,
-    "flight_time_s": 136.33,
-    "state": "ACTIVE",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "WARNING",
-    "confidence": 0.85,
-    "description": "(Heartbeat) Implied GPS velocity 38.1 m/s exceeds limit (moved 9.1m in 0.24s).",
-    "telemetry_context": {
-      "flight_mode": "CIRCLE",
-      "is_armed": 1,
-      "lat": -35.3593002,
-      "lon": 149.1664612,
-      "alt_rel_m": 58.96,
-      "groundspeed_mps": 22.8
-    },
-    "metrics": {
-      "observed_value": 38.091,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 8
-    },
-    "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
-  },
-  {
-    "alert_id": "ALT-674FC2C4",
-    "timestamp": 1795629745.8776386,
+    "alert_id": "ALT-ED958640",
+    "timestamp": 1795635108.7399929,
     "flight_time_s": 140.09,
-    "state": "ACTIVE",
+    "state": "TRIGGERED",
     "rule_id": "R1_KINEMATIC",
     "rule_name": "GPS_Kinematic_Implied_Velocity",
     "severity": "CRITICAL",
     "confidence": 1.0,
-    "description": "(Heartbeat) Implied GPS velocity 510.3 m/s exceeds limit (moved 132.7m in 0.26s).",
+    "description": "Implied GPS velocity 510.3 m/s exceeds threshold.",
     "telemetry_context": {
       "flight_mode": "CIRCLE",
       "is_armed": 1,
@@ -279,15 +19,15 @@
     },
     "metrics": {
       "observed_value": 510.253,
-      "baseline_threshold": 50.0,
+      "baseline_threshold": 55.0,
       "unit": "m/s",
-      "consecutive_violations": 12
+      "consecutive_violations": 1
     },
-    "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
+    "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing."
   },
   {
-    "alert_id": "ALT-0F061AEE",
-    "timestamp": 1795629745.877698,
+    "alert_id": "ALT-9133AEFA",
+    "timestamp": 1795635108.7400439,
     "flight_time_s": 140.59,
     "state": "TRIGGERED",
     "rule_id": "R5_GPS_EKF_DIV",
@@ -312,34 +52,60 @@
     "mitigation_hint": "GPS spoofing detected: raw coordinates deviate from inertial state."
   },
   {
-    "alert_id": "ALT-674FC2C4",
-    "timestamp": 1795629745.877758,
-    "flight_time_s": 141.59,
+    "alert_id": "ALT-ED958640",
+    "timestamp": 1795635108.7400908,
+    "flight_time_s": 141.33,
     "state": "RESOLVED",
     "rule_id": "R1_KINEMATIC",
     "rule_name": "GPS_Kinematic_Implied_Velocity",
     "severity": "INFO",
     "confidence": 1.0,
-    "description": "Condition returned to normal baseline (17.47 m/s <= 35.00 m/s).",
+    "description": "Condition returned to normal baseline (18.98 m/s <= 48.00 m/s).",
     "telemetry_context": {
       "flight_mode": "CIRCLE",
       "is_armed": 1,
-      "lat": -35.3598635,
-      "lon": 149.1675588,
-      "alt_rel_m": 59.21,
-      "groundspeed_mps": 22.7
+      "lat": -35.3598228,
+      "lon": 149.1675174,
+      "alt_rel_m": 59.19,
+      "groundspeed_mps": 22.71
     },
     "metrics": {
-      "observed_value": 17.471,
-      "baseline_threshold": 35.0,
+      "observed_value": 18.978,
+      "baseline_threshold": 48.0,
       "unit": "m/s",
       "consecutive_violations": 0
     },
     "mitigation_hint": "Resume nominal mission monitoring."
   },
   {
-    "alert_id": "ALT-0F061AEE",
-    "timestamp": 1795629745.8778598,
+    "alert_id": "ALT-15EA0C14",
+    "timestamp": 1795635108.7401931,
+    "flight_time_s": 143.33,
+    "state": "TRIGGERED",
+    "rule_id": "R6_DRIFT",
+    "rule_name": "GPS_Velocity_Trend_Discrepancy",
+    "severity": "CRITICAL",
+    "confidence": 0.9,
+    "description": "GPS windowed velocity (34.3 m/s) differs from groundspeed (22.7 m/s) by 11.58 m/s.",
+    "telemetry_context": {
+      "flight_mode": "CIRCLE",
+      "is_armed": 1,
+      "lat": -35.3601634,
+      "lon": 149.1677918,
+      "alt_rel_m": 59.24,
+      "groundspeed_mps": 22.71
+    },
+    "metrics": {
+      "observed_value": 11.575,
+      "baseline_threshold": 4.5,
+      "unit": "m/s",
+      "consecutive_violations": 6
+    },
+    "mitigation_hint": "Slow GPS drift detected: displacement does not match aircraft groundspeed."
+  },
+  {
+    "alert_id": "ALT-9133AEFA",
+    "timestamp": 1795635108.7402108,
     "flight_time_s": 143.59,
     "state": "ACTIVE",
     "rule_id": "R5_GPS_EKF_DIV",
@@ -364,60 +130,34 @@
     "mitigation_hint": "GPS spoofing detected: raw coordinates deviate from inertial state."
   },
   {
-    "alert_id": "ALT-39BB9A61",
-    "timestamp": 1795629745.8779476,
-    "flight_time_s": 144.33,
-    "state": "TRIGGERED",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "WARNING",
-    "confidence": 0.84,
-    "description": "Implied GPS velocity 37.7 m/s exceeds limit (moved 9.0m in 0.24s).",
-    "telemetry_context": {
-      "flight_mode": "CIRCLE",
-      "is_armed": 1,
-      "lat": -35.3603506,
-      "lon": 149.1678868,
-      "alt_rel_m": 59.29,
-      "groundspeed_mps": 22.63
-    },
-    "metrics": {
-      "observed_value": 37.69,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 2
-    },
-    "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
-  },
-  {
-    "alert_id": "ALT-39BB9A61",
-    "timestamp": 1795629745.8780196,
-    "flight_time_s": 145.59,
+    "alert_id": "ALT-15EA0C14",
+    "timestamp": 1795635108.7403355,
+    "flight_time_s": 146.09,
     "state": "RESOLVED",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
+    "rule_id": "R6_DRIFT",
+    "rule_name": "GPS_Velocity_Trend_Discrepancy",
     "severity": "INFO",
     "confidence": 1.0,
-    "description": "Condition returned to normal baseline (17.50 m/s <= 35.00 m/s).",
+    "description": "Condition returned to normal baseline (1.23 m/s <= 4.50 m/s).",
     "telemetry_context": {
       "flight_mode": "CIRCLE",
       "is_armed": 1,
-      "lat": -35.3606001,
-      "lon": 149.1679647,
-      "alt_rel_m": 59.33,
-      "groundspeed_mps": 22.67
+      "lat": -35.3607003,
+      "lon": 149.1679817,
+      "alt_rel_m": 59.34,
+      "groundspeed_mps": 22.64
     },
     "metrics": {
-      "observed_value": 17.495,
-      "baseline_threshold": 35.0,
+      "observed_value": 1.231,
+      "baseline_threshold": 4.5,
       "unit": "m/s",
       "consecutive_violations": 0
     },
     "mitigation_hint": "Resume nominal mission monitoring."
   },
   {
-    "alert_id": "ALT-0F061AEE",
-    "timestamp": 1795629745.878088,
+    "alert_id": "ALT-9133AEFA",
+    "timestamp": 1795635108.7403717,
     "flight_time_s": 146.59,
     "state": "ACTIVE",
     "rule_id": "R5_GPS_EKF_DIV",
@@ -442,60 +182,8 @@
     "mitigation_hint": "GPS spoofing detected: raw coordinates deviate from inertial state."
   },
   {
-    "alert_id": "ALT-90FD77B3",
-    "timestamp": 1795629745.878185,
-    "flight_time_s": 148.33,
-    "state": "TRIGGERED",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "WARNING",
-    "confidence": 0.84,
-    "description": "Implied GPS velocity 37.7 m/s exceeds limit (moved 9.0m in 0.24s).",
-    "telemetry_context": {
-      "flight_mode": "CIRCLE",
-      "is_armed": 1,
-      "lat": -35.3611546,
-      "lon": 149.1679626,
-      "alt_rel_m": 59.34,
-      "groundspeed_mps": 22.61
-    },
-    "metrics": {
-      "observed_value": 37.703,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 2
-    },
-    "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
-  },
-  {
-    "alert_id": "ALT-90FD77B3",
-    "timestamp": 1795629745.8782928,
-    "flight_time_s": 149.59,
-    "state": "RESOLVED",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "INFO",
-    "confidence": 1.0,
-    "description": "Condition returned to normal baseline (17.40 m/s <= 35.00 m/s).",
-    "telemetry_context": {
-      "flight_mode": "CIRCLE",
-      "is_armed": 1,
-      "lat": -35.3614032,
-      "lon": 149.1678825,
-      "alt_rel_m": 59.34,
-      "groundspeed_mps": 22.67
-    },
-    "metrics": {
-      "observed_value": 17.399,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 0
-    },
-    "mitigation_hint": "Resume nominal mission monitoring."
-  },
-  {
-    "alert_id": "ALT-0F061AEE",
-    "timestamp": 1795629745.8783011,
+    "alert_id": "ALT-9133AEFA",
+    "timestamp": 1795635108.740497,
     "flight_time_s": 149.59,
     "state": "ACTIVE",
     "rule_id": "R5_GPS_EKF_DIV",
@@ -520,34 +208,8 @@
     "mitigation_hint": "GPS spoofing detected: raw coordinates deviate from inertial state."
   },
   {
-    "alert_id": "ALT-341B56F5",
-    "timestamp": 1795629745.8784652,
-    "flight_time_s": 152.33,
-    "state": "TRIGGERED",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "WARNING",
-    "confidence": 0.84,
-    "description": "Implied GPS velocity 37.7 m/s exceeds limit (moved 9.1m in 0.24s).",
-    "telemetry_context": {
-      "flight_mode": "CIRCLE",
-      "is_armed": 1,
-      "lat": -35.3618865,
-      "lon": 149.1675505,
-      "alt_rel_m": 59.34,
-      "groundspeed_mps": 22.64
-    },
-    "metrics": {
-      "observed_value": 37.717,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 2
-    },
-    "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
-  },
-  {
-    "alert_id": "ALT-0F061AEE",
-    "timestamp": 1795629745.87849,
+    "alert_id": "ALT-9133AEFA",
+    "timestamp": 1795635108.740632,
     "flight_time_s": 152.59,
     "state": "ACTIVE",
     "rule_id": "R5_GPS_EKF_DIV",
@@ -572,41 +234,15 @@
     "mitigation_hint": "GPS spoofing detected: raw coordinates deviate from inertial state."
   },
   {
-    "alert_id": "ALT-341B56F5",
-    "timestamp": 1795629745.8785431,
-    "flight_time_s": 153.59,
-    "state": "RESOLVED",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "INFO",
-    "confidence": 1.0,
-    "description": "Condition returned to normal baseline (17.42 m/s <= 35.00 m/s).",
-    "telemetry_context": {
-      "flight_mode": "CIRCLE",
-      "is_armed": 1,
-      "lat": -35.3620721,
-      "lon": 149.1673325,
-      "alt_rel_m": 59.35,
-      "groundspeed_mps": 22.67
-    },
-    "metrics": {
-      "observed_value": 17.421,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 0
-    },
-    "mitigation_hint": "Resume nominal mission monitoring."
-  },
-  {
-    "alert_id": "ALT-B1D1BC8F",
-    "timestamp": 1795629745.8786497,
+    "alert_id": "ALT-A20ECEF1",
+    "timestamp": 1795635108.74076,
     "flight_time_s": 155.33,
     "state": "TRIGGERED",
     "rule_id": "R1_KINEMATIC",
     "rule_name": "GPS_Kinematic_Implied_Velocity",
     "severity": "CRITICAL",
     "confidence": 1.0,
-    "description": "Implied GPS velocity 588.0 m/s exceeds limit (moved 141.1m in 0.24s).",
+    "description": "Implied GPS velocity 588.0 m/s exceeds threshold.",
     "telemetry_context": {
       "flight_mode": "CIRCLE",
       "is_armed": 1,
@@ -617,15 +253,15 @@
     },
     "metrics": {
       "observed_value": 587.96,
-      "baseline_threshold": 50.0,
+      "baseline_threshold": 55.0,
       "unit": "m/s",
-      "consecutive_violations": 2
+      "consecutive_violations": 1
     },
-    "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
+    "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing."
   },
   {
-    "alert_id": "ALT-0F061AEE",
-    "timestamp": 1795629745.8787353,
+    "alert_id": "ALT-9133AEFA",
+    "timestamp": 1795635108.74081,
     "flight_time_s": 156.33,
     "state": "RESOLVED",
     "rule_id": "R5_GPS_EKF_DIV",
@@ -650,41 +286,93 @@
     "mitigation_hint": "Resume nominal mission monitoring."
   },
   {
-    "alert_id": "ALT-B1D1BC8F",
-    "timestamp": 1795629745.8788497,
-    "flight_time_s": 158.33,
-    "state": "ACTIVE",
+    "alert_id": "ALT-A20ECEF1",
+    "timestamp": 1795635108.740826,
+    "flight_time_s": 156.59,
+    "state": "RESOLVED",
     "rule_id": "R1_KINEMATIC",
     "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "WARNING",
-    "confidence": 0.85,
-    "description": "(Heartbeat) Implied GPS velocity 39.5 m/s exceeds limit (moved 9.1m in 0.23s).",
+    "severity": "INFO",
+    "confidence": 1.0,
+    "description": "Condition returned to normal baseline (17.38 m/s <= 48.00 m/s).",
     "telemetry_context": {
       "flight_mode": "CIRCLE",
       "is_armed": 1,
-      "lat": -35.3624657,
-      "lon": 149.1662716,
-      "alt_rel_m": 59.35,
-      "groundspeed_mps": 22.69
+      "lat": -35.3623821,
+      "lon": 149.1666943,
+      "alt_rel_m": 59.38,
+      "groundspeed_mps": 22.62
     },
     "metrics": {
-      "observed_value": 39.472,
-      "baseline_threshold": 35.0,
+      "observed_value": 17.385,
+      "baseline_threshold": 48.0,
       "unit": "m/s",
-      "consecutive_violations": 5
+      "consecutive_violations": 0
     },
-    "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
+    "mitigation_hint": "Resume nominal mission monitoring."
   },
   {
-    "alert_id": "ALT-B1D1BC8F",
-    "timestamp": 1795629745.8790166,
-    "flight_time_s": 161.34,
+    "alert_id": "ALT-E57AE496",
+    "timestamp": 1795635108.740837,
+    "flight_time_s": 156.59,
+    "state": "TRIGGERED",
+    "rule_id": "R6_DRIFT",
+    "rule_name": "GPS_Velocity_Trend_Discrepancy",
+    "severity": "CRITICAL",
+    "confidence": 0.9,
+    "description": "GPS windowed velocity (48.4 m/s) differs from groundspeed (22.6 m/s) by 25.74 m/s.",
+    "telemetry_context": {
+      "flight_mode": "CIRCLE",
+      "is_armed": 1,
+      "lat": -35.3623821,
+      "lon": 149.1666943,
+      "alt_rel_m": 59.38,
+      "groundspeed_mps": 22.62
+    },
+    "metrics": {
+      "observed_value": 25.742,
+      "baseline_threshold": 4.5,
+      "unit": "m/s",
+      "consecutive_violations": 6
+    },
+    "mitigation_hint": "Slow GPS drift detected: displacement does not match aircraft groundspeed."
+  },
+  {
+    "alert_id": "ALT-E57AE496",
+    "timestamp": 1795635108.7409787,
+    "flight_time_s": 159.59,
     "state": "ACTIVE",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "WARNING",
-    "confidence": 0.84,
-    "description": "(Heartbeat) Implied GPS velocity 36.2 m/s exceeds limit (moved 9.1m in 0.25s).",
+    "rule_id": "R6_DRIFT",
+    "rule_name": "GPS_Velocity_Trend_Discrepancy",
+    "severity": "CRITICAL",
+    "confidence": 0.9,
+    "description": "(Heartbeat) GPS windowed velocity (46.3 m/s) differs from groundspeed (22.6 m/s) by 23.65 m/s.",
+    "telemetry_context": {
+      "flight_mode": "CIRCLE",
+      "is_armed": 1,
+      "lat": -35.3624779,
+      "lon": 149.165958,
+      "alt_rel_m": 59.33,
+      "groundspeed_mps": 22.67
+    },
+    "metrics": {
+      "observed_value": 23.651,
+      "baseline_threshold": 4.5,
+      "unit": "m/s",
+      "consecutive_violations": 18
+    },
+    "mitigation_hint": "Slow GPS drift detected: displacement does not match aircraft groundspeed."
+  },
+  {
+    "alert_id": "ALT-E57AE496",
+    "timestamp": 1795635108.741059,
+    "flight_time_s": 161.34,
+    "state": "RESOLVED",
+    "rule_id": "R6_DRIFT",
+    "rule_name": "GPS_Velocity_Trend_Discrepancy",
+    "severity": "INFO",
+    "confidence": 1.0,
+    "description": "Condition returned to normal baseline (0.13 m/s <= 4.50 m/s).",
     "telemetry_context": {
       "flight_mode": "CIRCLE",
       "is_armed": 1,
@@ -694,1880 +382,8 @@
       "groundspeed_mps": 22.63
     },
     "metrics": {
-      "observed_value": 36.218,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 8
-    },
-    "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
-  },
-  {
-    "alert_id": "ALT-B1D1BC8F",
-    "timestamp": 1795629745.8791816,
-    "flight_time_s": 164.6,
-    "state": "RESOLVED",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "INFO",
-    "confidence": 1.0,
-    "description": "Condition returned to normal baseline (16.80 m/s <= 35.00 m/s).",
-    "telemetry_context": {
-      "flight_mode": "CIRCLE",
-      "is_armed": 1,
-      "lat": -35.3621323,
-      "lon": 149.1648056,
-      "alt_rel_m": 59.37,
-      "groundspeed_mps": 22.66
-    },
-    "metrics": {
-      "observed_value": 16.801,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 0
-    },
-    "mitigation_hint": "Resume nominal mission monitoring."
-  },
-  {
-    "alert_id": "ALT-E2983781",
-    "timestamp": 1795629745.8793664,
-    "flight_time_s": 167.34,
-    "state": "TRIGGERED",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "WARNING",
-    "confidence": 0.84,
-    "description": "Implied GPS velocity 36.2 m/s exceeds limit (moved 9.1m in 0.25s).",
-    "telemetry_context": {
-      "flight_mode": "CIRCLE",
-      "is_armed": 1,
-      "lat": -35.3617174,
-      "lon": 149.1643546,
-      "alt_rel_m": 59.33,
-      "groundspeed_mps": 22.64
-    },
-    "metrics": {
-      "observed_value": 36.235,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 2
-    },
-    "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
-  },
-  {
-    "alert_id": "ALT-E2983781",
-    "timestamp": 1795629745.8794336,
-    "flight_time_s": 168.6,
-    "state": "RESOLVED",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "INFO",
-    "confidence": 1.0,
-    "description": "Condition returned to normal baseline (17.47 m/s <= 35.00 m/s).",
-    "telemetry_context": {
-      "flight_mode": "CIRCLE",
-      "is_armed": 1,
-      "lat": -35.3614876,
-      "lon": 149.1642108,
-      "alt_rel_m": 59.34,
-      "groundspeed_mps": 22.68
-    },
-    "metrics": {
-      "observed_value": 17.472,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 0
-    },
-    "mitigation_hint": "Resume nominal mission monitoring."
-  },
-  {
-    "alert_id": "ALT-CBDF7B09",
-    "timestamp": 1795629745.8795667,
-    "flight_time_s": 171.33,
-    "state": "TRIGGERED",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "WARNING",
-    "confidence": 0.84,
-    "description": "Implied GPS velocity 37.7 m/s exceeds limit (moved 9.1m in 0.24s).",
-    "telemetry_context": {
-      "flight_mode": "CIRCLE",
-      "is_armed": 1,
-      "lat": -35.3609464,
-      "lon": 149.1640633,
-      "alt_rel_m": 59.3,
-      "groundspeed_mps": 22.64
-    },
-    "metrics": {
-      "observed_value": 37.718,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 2
-    },
-    "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
-  },
-  {
-    "alert_id": "ALT-CBDF7B09",
-    "timestamp": 1795629745.8797324,
-    "flight_time_s": 172.6,
-    "state": "RESOLVED",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "INFO",
-    "confidence": 1.0,
-    "description": "Condition returned to normal baseline (16.78 m/s <= 35.00 m/s).",
-    "telemetry_context": {
-      "flight_mode": "CIRCLE",
-      "is_armed": 1,
-      "lat": -35.3606887,
-      "lon": 149.1640744,
-      "alt_rel_m": 59.29,
-      "groundspeed_mps": 22.73
-    },
-    "metrics": {
-      "observed_value": 16.775,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 0
-    },
-    "mitigation_hint": "Resume nominal mission monitoring."
-  },
-  {
-    "alert_id": "ALT-DF54ADC2",
-    "timestamp": 1795629745.879917,
-    "flight_time_s": 175.34,
-    "state": "TRIGGERED",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "WARNING",
-    "confidence": 0.84,
-    "description": "Implied GPS velocity 37.8 m/s exceeds limit (moved 9.1m in 0.24s).",
-    "telemetry_context": {
-      "flight_mode": "Mode(0x00000000)",
-      "is_armed": 0,
-      "lat": -35.3601563,
-      "lon": 149.1642678,
-      "alt_rel_m": 59.3,
-      "groundspeed_mps": 22.66
-    },
-    "metrics": {
-      "observed_value": 37.798,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 2
-    },
-    "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
-  },
-  {
-    "alert_id": "ALT-DF54ADC2",
-    "timestamp": 1795629745.8799884,
-    "flight_time_s": 176.6,
-    "state": "RESOLVED",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "INFO",
-    "confidence": 1.0,
-    "description": "Condition returned to normal baseline (17.43 m/s <= 35.00 m/s).",
-    "telemetry_context": {
-      "flight_mode": "Mode(0x00000000)",
-      "is_armed": 0,
-      "lat": -35.3599362,
-      "lon": 149.1644305,
-      "alt_rel_m": 59.29,
-      "groundspeed_mps": 22.69
-    },
-    "metrics": {
-      "observed_value": 17.428,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 0
-    },
-    "mitigation_hint": "Resume nominal mission monitoring."
-  },
-  {
-    "alert_id": "ALT-3FD12587",
-    "timestamp": 1795629745.8801289,
-    "flight_time_s": 179.33,
-    "state": "TRIGGERED",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "WARNING",
-    "confidence": 0.85,
-    "description": "Implied GPS velocity 39.5 m/s exceeds limit (moved 9.1m in 0.23s).",
-    "telemetry_context": {
-      "flight_mode": "Mode(0x00000000)",
-      "is_armed": 0,
-      "lat": -35.3595475,
-      "lon": 149.164918,
-      "alt_rel_m": 59.31,
-      "groundspeed_mps": 22.67
-    },
-    "metrics": {
-      "observed_value": 39.508,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 2
-    },
-    "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
-  },
-  {
-    "alert_id": "ALT-3FD12587",
-    "timestamp": 1795629745.880194,
-    "flight_time_s": 180.6,
-    "state": "RESOLVED",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "INFO",
-    "confidence": 1.0,
-    "description": "Condition returned to normal baseline (17.44 m/s <= 35.00 m/s).",
-    "telemetry_context": {
-      "flight_mode": "Mode(0x00000000)",
-      "is_armed": 0,
-      "lat": -35.3594192,
-      "lon": 149.1651914,
-      "alt_rel_m": 59.27,
-      "groundspeed_mps": 22.73
-    },
-    "metrics": {
-      "observed_value": 17.438,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 0
-    },
-    "mitigation_hint": "Resume nominal mission monitoring."
-  },
-  {
-    "alert_id": "ALT-E0DC6F8E",
-    "timestamp": 1795629745.8803425,
-    "flight_time_s": 182.34,
-    "state": "TRIGGERED",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "WARNING",
-    "confidence": 0.84,
-    "description": "Implied GPS velocity 37.8 m/s exceeds limit (moved 9.1m in 0.24s).",
-    "telemetry_context": {
-      "flight_mode": "Mode(0x00000000)",
-      "is_armed": 0,
-      "lat": -35.359304,
-      "lon": 149.1656013,
-      "alt_rel_m": 59.29,
-      "groundspeed_mps": 22.66
-    },
-    "metrics": {
-      "observed_value": 37.8,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 2
-    },
-    "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
-  },
-  {
-    "alert_id": "ALT-E0DC6F8E",
-    "timestamp": 1795629745.8804889,
-    "flight_time_s": 185.34,
-    "state": "ACTIVE",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "WARNING",
-    "confidence": 0.84,
-    "description": "(Heartbeat) Implied GPS velocity 37.8 m/s exceeds limit (moved 9.1m in 0.24s).",
-    "telemetry_context": {
-      "flight_mode": "Mode(0x00000000)",
-      "is_armed": 0,
-      "lat": -35.3592845,
-      "lon": 149.1663466,
-      "alt_rel_m": 59.3,
-      "groundspeed_mps": 22.65
-    },
-    "metrics": {
-      "observed_value": 37.792,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 5
-    },
-    "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
-  },
-  {
-    "alert_id": "ALT-E0DC6F8E",
-    "timestamp": 1795629745.8806791,
-    "flight_time_s": 188.34,
-    "state": "ACTIVE",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "WARNING",
-    "confidence": 0.84,
-    "description": "(Heartbeat) Implied GPS velocity 37.8 m/s exceeds limit (moved 9.1m in 0.24s).",
-    "telemetry_context": {
-      "flight_mode": "Mode(0x00000000)",
-      "is_armed": 0,
-      "lat": -35.3594917,
-      "lon": 149.1670451,
-      "alt_rel_m": 59.3,
-      "groundspeed_mps": 22.65
-    },
-    "metrics": {
-      "observed_value": 37.782,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 8
-    },
-    "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
-  },
-  {
-    "alert_id": "ALT-E0DC6F8E",
-    "timestamp": 1795629745.8807437,
-    "flight_time_s": 189.6,
-    "state": "RESOLVED",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "INFO",
-    "confidence": 1.0,
-    "description": "Condition returned to normal baseline (17.41 m/s <= 35.00 m/s).",
-    "telemetry_context": {
-      "flight_mode": "Mode(0x00000000)",
-      "is_armed": 0,
-      "lat": -35.3596411,
-      "lon": 149.1673022,
-      "alt_rel_m": 59.34,
-      "groundspeed_mps": 22.65
-    },
-    "metrics": {
-      "observed_value": 17.411,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 0
-    },
-    "mitigation_hint": "Resume nominal mission monitoring."
-  },
-  {
-    "alert_id": "ALT-27BA380D",
-    "timestamp": 1795629745.880907,
-    "flight_time_s": 192.34,
-    "state": "TRIGGERED",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "WARNING",
-    "confidence": 0.84,
-    "description": "Implied GPS velocity 38.0 m/s exceeds limit (moved 9.1m in 0.24s).",
-    "telemetry_context": {
-      "flight_mode": "Mode(0x00000000)",
-      "is_armed": 0,
-      "lat": -35.3600786,
-      "lon": 149.1677144,
-      "alt_rel_m": 59.64,
-      "groundspeed_mps": 23.67
-    },
-    "metrics": {
-      "observed_value": 37.958,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 2
-    },
-    "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
-  },
-  {
-    "alert_id": "ALT-27BA380D",
-    "timestamp": 1795629745.8810947,
-    "flight_time_s": 195.6,
-    "state": "RESOLVED",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "INFO",
-    "confidence": 1.0,
-    "description": "Condition returned to normal baseline (16.70 m/s <= 35.00 m/s).",
-    "telemetry_context": {
-      "flight_mode": "Mode(0x00000000)",
-      "is_armed": 0,
-      "lat": -35.3607035,
-      "lon": 149.1674957,
-      "alt_rel_m": 69.0,
-      "groundspeed_mps": 21.69
-    },
-    "metrics": {
-      "observed_value": 16.695,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 0
-    },
-    "mitigation_hint": "Resume nominal mission monitoring."
-  },
-  {
-    "alert_id": "ALT-1C1A5573",
-    "timestamp": 1795629745.881241,
-    "flight_time_s": 198.34,
-    "state": "TRIGGERED",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "WARNING",
-    "confidence": 0.84,
-    "description": "Implied GPS velocity 36.2 m/s exceeds limit (moved 8.7m in 0.24s).",
-    "telemetry_context": {
-      "flight_mode": "Mode(0x00000000)",
-      "is_armed": 0,
-      "lat": -35.3611519,
-      "lon": 149.167142,
-      "alt_rel_m": 80.25,
-      "groundspeed_mps": 21.78
-    },
-    "metrics": {
-      "observed_value": 36.244,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 2
-    },
-    "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
-  },
-  {
-    "alert_id": "ALT-1C1A5573",
-    "timestamp": 1795629745.8813598,
-    "flight_time_s": 199.6,
-    "state": "RESOLVED",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "INFO",
-    "confidence": 1.0,
-    "description": "Condition returned to normal baseline (16.76 m/s <= 35.00 m/s).",
-    "telemetry_context": {
-      "flight_mode": "Mode(0x00000000)",
-      "is_armed": 0,
-      "lat": -35.3613544,
-      "lon": 149.1669655,
-      "alt_rel_m": 86.27,
-      "groundspeed_mps": 21.92
-    },
-    "metrics": {
-      "observed_value": 16.758,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 0
-    },
-    "mitigation_hint": "Resume nominal mission monitoring."
-  },
-  {
-    "alert_id": "ALT-31E71E33",
-    "timestamp": 1795629745.8815017,
-    "flight_time_s": 202.34,
-    "state": "TRIGGERED",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "WARNING",
-    "confidence": 0.84,
-    "description": "Implied GPS velocity 37.8 m/s exceeds limit (moved 9.1m in 0.24s).",
-    "telemetry_context": {
-      "flight_mode": "Mode(0x00000000)",
-      "is_armed": 0,
-      "lat": -35.3617988,
-      "lon": 149.1665675,
-      "alt_rel_m": 94.94,
-      "groundspeed_mps": 22.8
-    },
-    "metrics": {
-      "observed_value": 37.789,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 2
-    },
-    "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
-  },
-  {
-    "alert_id": "ALT-31E71E33",
-    "timestamp": 1795629745.881692,
-    "flight_time_s": 206.34,
-    "state": "ACTIVE",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "WARNING",
-    "confidence": 0.85,
-    "description": "(Heartbeat) Implied GPS velocity 38.5 m/s exceeds limit (moved 9.2m in 0.24s).",
-    "telemetry_context": {
-      "flight_mode": "Mode(0x00000000)",
-      "is_armed": 0,
-      "lat": -35.362488,
-      "lon": 149.1660097,
-      "alt_rel_m": 99.42,
-      "groundspeed_mps": 23.31
-    },
-    "metrics": {
-      "observed_value": 38.482,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 6
-    },
-    "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
-  },
-  {
-    "alert_id": "ALT-31E71E33",
-    "timestamp": 1795629745.8818488,
-    "flight_time_s": 209.34,
-    "state": "ACTIVE",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "WARNING",
-    "confidence": 0.85,
-    "description": "(Heartbeat) Implied GPS velocity 39.7 m/s exceeds limit (moved 9.1m in 0.23s).",
-    "telemetry_context": {
-      "flight_mode": "Mode(0x00000000)",
-      "is_armed": 0,
-      "lat": -35.3631055,
-      "lon": 149.1660054,
-      "alt_rel_m": 100.54,
-      "groundspeed_mps": 22.46
-    },
-    "metrics": {
-      "observed_value": 39.658,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 9
-    },
-    "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
-  },
-  {
-    "alert_id": "ALT-31E71E33",
-    "timestamp": 1795629745.8820083,
-    "flight_time_s": 212.34,
-    "state": "ACTIVE",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "WARNING",
-    "confidence": 0.85,
-    "description": "(Heartbeat) Implied GPS velocity 38.3 m/s exceeds limit (moved 9.2m in 0.24s).",
-    "telemetry_context": {
-      "flight_mode": "Mode(0x00000000)",
-      "is_armed": 0,
-      "lat": -35.3637067,
-      "lon": 149.1659376,
-      "alt_rel_m": 100.5,
-      "groundspeed_mps": 23.07
-    },
-    "metrics": {
-      "observed_value": 38.314,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 12
-    },
-    "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
-  },
-  {
-    "alert_id": "ALT-31E71E33",
-    "timestamp": 1795629745.8821852,
-    "flight_time_s": 215.34,
-    "state": "ACTIVE",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "WARNING",
-    "confidence": 0.85,
-    "description": "(Heartbeat) Implied GPS velocity 38.3 m/s exceeds limit (moved 9.2m in 0.24s).",
-    "telemetry_context": {
-      "flight_mode": "Mode(0x00000000)",
-      "is_armed": 0,
-      "lat": -35.3641053,
-      "lon": 149.1653826,
-      "alt_rel_m": 101.02,
-      "groundspeed_mps": 23.0
-    },
-    "metrics": {
-      "observed_value": 38.291,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 15
-    },
-    "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
-  },
-  {
-    "alert_id": "ALT-31E71E33",
-    "timestamp": 1795629745.8823698,
-    "flight_time_s": 218.61,
-    "state": "RESOLVED",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "INFO",
-    "confidence": 1.0,
-    "description": "Condition returned to normal baseline (16.92 m/s <= 35.00 m/s).",
-    "telemetry_context": {
-      "flight_mode": "Mode(0x00000000)",
-      "is_armed": 0,
-      "lat": -35.3639912,
-      "lon": 149.1646011,
-      "alt_rel_m": 100.23,
-      "groundspeed_mps": 22.77
-    },
-    "metrics": {
-      "observed_value": 16.925,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 0
-    },
-    "mitigation_hint": "Resume nominal mission monitoring."
-  },
-  {
-    "alert_id": "ALT-1F5B441E",
-    "timestamp": 1795629745.8824708,
-    "flight_time_s": 220.1,
-    "state": "TRIGGERED",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "WARNING",
-    "confidence": 0.84,
-    "description": "Implied GPS velocity 36.4 m/s exceeds limit (moved 9.1m in 0.25s).",
-    "telemetry_context": {
-      "flight_mode": "RTL",
-      "is_armed": 1,
-      "lat": -35.3637702,
-      "lon": 149.1643438,
-      "alt_rel_m": 99.94,
-      "groundspeed_mps": 22.72
-    },
-    "metrics": {
-      "observed_value": 36.374,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 2
-    },
-    "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
-  },
-  {
-    "alert_id": "ALT-1F5B441E",
-    "timestamp": 1795629745.8827136,
-    "flight_time_s": 222.61,
-    "state": "RESOLVED",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "INFO",
-    "confidence": 1.0,
-    "description": "Condition returned to normal baseline (17.48 m/s <= 35.00 m/s).",
-    "telemetry_context": {
-      "flight_mode": "Mode(0x00000000)",
-      "is_armed": 0,
-      "lat": -35.3632867,
-      "lon": 149.1641698,
-      "alt_rel_m": 99.69,
-      "groundspeed_mps": 22.72
-    },
-    "metrics": {
-      "observed_value": 17.482,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 0
-    },
-    "mitigation_hint": "Resume nominal mission monitoring."
-  },
-  {
-    "alert_id": "ALT-3C5D4797",
-    "timestamp": 1795629745.8829093,
-    "flight_time_s": 225.34,
-    "state": "TRIGGERED",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "WARNING",
-    "confidence": 0.84,
-    "description": "Implied GPS velocity 37.8 m/s exceeds limit (moved 9.1m in 0.24s).",
-    "telemetry_context": {
-      "flight_mode": "RTL",
-      "is_armed": 1,
-      "lat": -35.3627635,
-      "lon": 149.1643777,
-      "alt_rel_m": 99.8,
-      "groundspeed_mps": 22.68
-    },
-    "metrics": {
-      "observed_value": 37.849,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 2
-    },
-    "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
-  },
-  {
-    "alert_id": "ALT-3C5D4797",
-    "timestamp": 1795629745.882978,
-    "flight_time_s": 226.61,
-    "state": "RESOLVED",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "INFO",
-    "confidence": 1.0,
-    "description": "Condition returned to normal baseline (16.83 m/s <= 35.00 m/s).",
-    "telemetry_context": {
-      "flight_mode": "Mode(0x00000000)",
-      "is_armed": 0,
-      "lat": -35.3625798,
-      "lon": 149.1645981,
-      "alt_rel_m": 99.83,
-      "groundspeed_mps": 22.71
-    },
-    "metrics": {
-      "observed_value": 16.828,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 0
-    },
-    "mitigation_hint": "Resume nominal mission monitoring."
-  },
-  {
-    "alert_id": "ALT-921A37EB",
-    "timestamp": 1795629745.8830786,
-    "flight_time_s": 228.1,
-    "state": "TRIGGERED",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "WARNING",
-    "confidence": 0.84,
-    "description": "Implied GPS velocity 36.4 m/s exceeds limit (moved 9.1m in 0.25s).",
-    "telemetry_context": {
-      "flight_mode": "RTL",
-      "is_armed": 1,
-      "lat": -35.3624407,
-      "lon": 149.1649298,
-      "alt_rel_m": 99.92,
-      "groundspeed_mps": 22.67
-    },
-    "metrics": {
-      "observed_value": 36.353,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 2
-    },
-    "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
-  },
-  {
-    "alert_id": "ALT-921A37EB",
-    "timestamp": 1795629745.8832126,
-    "flight_time_s": 230.61,
-    "state": "RESOLVED",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "INFO",
-    "confidence": 1.0,
-    "description": "Condition returned to normal baseline (16.82 m/s <= 35.00 m/s).",
-    "telemetry_context": {
-      "flight_mode": "Mode(0x00000000)",
-      "is_armed": 0,
-      "lat": -35.3624386,
-      "lon": 149.1655485,
-      "alt_rel_m": 99.92,
-      "groundspeed_mps": 22.78
-    },
-    "metrics": {
-      "observed_value": 16.82,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 0
-    },
-    "mitigation_hint": "Resume nominal mission monitoring."
-  },
-  {
-    "alert_id": "ALT-017F6AA0",
-    "timestamp": 1795629745.883334,
-    "flight_time_s": 232.35,
-    "state": "TRIGGERED",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "WARNING",
-    "confidence": 0.84,
-    "description": "Implied GPS velocity 37.9 m/s exceeds limit (moved 9.1m in 0.24s).",
-    "telemetry_context": {
-      "flight_mode": "RTL",
-      "is_armed": 1,
-      "lat": -35.3626081,
-      "lon": 149.1659275,
-      "alt_rel_m": 99.99,
-      "groundspeed_mps": 22.71
-    },
-    "metrics": {
-      "observed_value": 37.867,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 2
-    },
-    "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
-  },
-  {
-    "alert_id": "ALT-017F6AA0",
-    "timestamp": 1795629745.883501,
-    "flight_time_s": 235.35,
-    "state": "ACTIVE",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "WARNING",
-    "confidence": 0.84,
-    "description": "(Heartbeat) Implied GPS velocity 37.9 m/s exceeds limit (moved 9.1m in 0.24s).",
-    "telemetry_context": {
-      "flight_mode": "RTL",
-      "is_armed": 1,
-      "lat": -35.3631334,
-      "lon": 149.1662848,
-      "alt_rel_m": 99.97,
-      "groundspeed_mps": 22.76
-    },
-    "metrics": {
-      "observed_value": 37.907,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 5
-    },
-    "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
-  },
-  {
-    "alert_id": "ALT-017F6AA0",
-    "timestamp": 1795629745.8836746,
-    "flight_time_s": 238.35,
-    "state": "ACTIVE",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "WARNING",
-    "confidence": 0.84,
-    "description": "(Heartbeat) Implied GPS velocity 37.9 m/s exceeds limit (moved 9.1m in 0.24s).",
-    "telemetry_context": {
-      "flight_mode": "RTL",
-      "is_armed": 1,
-      "lat": -35.36372,
-      "lon": 149.1661368,
-      "alt_rel_m": 99.97,
-      "groundspeed_mps": 22.68
-    },
-    "metrics": {
-      "observed_value": 37.85,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 8
-    },
-    "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
-  },
-  {
-    "alert_id": "ALT-017F6AA0",
-    "timestamp": 1795629745.8837395,
-    "flight_time_s": 239.61,
-    "state": "RESOLVED",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "INFO",
-    "confidence": 1.0,
-    "description": "Condition returned to normal baseline (17.52 m/s <= 35.00 m/s).",
-    "telemetry_context": {
-      "flight_mode": "Mode(0x00000000)",
-      "is_armed": 0,
-      "lat": -35.3639156,
-      "lon": 149.1659321,
-      "alt_rel_m": 100.0,
-      "groundspeed_mps": 22.69
-    },
-    "metrics": {
-      "observed_value": 17.515,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 0
-    },
-    "mitigation_hint": "Resume nominal mission monitoring."
-  },
-  {
-    "alert_id": "ALT-B28E2775",
-    "timestamp": 1795629745.8838873,
-    "flight_time_s": 242.35,
-    "state": "TRIGGERED",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "WARNING",
-    "confidence": 0.84,
-    "description": "Implied GPS velocity 37.8 m/s exceeds limit (moved 9.1m in 0.24s).",
-    "telemetry_context": {
-      "flight_mode": "RTL",
-      "is_armed": 1,
-      "lat": -35.3641245,
-      "lon": 149.1653106,
-      "alt_rel_m": 100.04,
-      "groundspeed_mps": 22.66
-    },
-    "metrics": {
-      "observed_value": 37.811,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 2
-    },
-    "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
-  },
-  {
-    "alert_id": "ALT-B28E2775",
-    "timestamp": 1795629745.8839924,
-    "flight_time_s": 243.61,
-    "state": "RESOLVED",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "INFO",
-    "confidence": 1.0,
-    "description": "Condition returned to normal baseline (17.48 m/s <= 35.00 m/s).",
-    "telemetry_context": {
-      "flight_mode": "Mode(0x00000000)",
-      "is_armed": 0,
-      "lat": -35.3641039,
-      "lon": 149.1649963,
-      "alt_rel_m": 100.0,
-      "groundspeed_mps": 22.71
-    },
-    "metrics": {
-      "observed_value": 17.475,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 0
-    },
-    "mitigation_hint": "Resume nominal mission monitoring."
-  },
-  {
-    "alert_id": "ALT-E2EF4EE5",
-    "timestamp": 1795629745.8841293,
-    "flight_time_s": 246.35,
-    "state": "TRIGGERED",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "WARNING",
-    "confidence": 0.84,
-    "description": "Implied GPS velocity 37.8 m/s exceeds limit (moved 9.1m in 0.24s).",
-    "telemetry_context": {
-      "flight_mode": "RTL",
-      "is_armed": 1,
-      "lat": -35.3638151,
-      "lon": 149.1644249,
-      "alt_rel_m": 100.02,
-      "groundspeed_mps": 22.63
-    },
-    "metrics": {
-      "observed_value": 37.814,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 2
-    },
-    "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
-  },
-  {
-    "alert_id": "ALT-E2EF4EE5",
-    "timestamp": 1795629745.884195,
-    "flight_time_s": 247.61,
-    "state": "RESOLVED",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "INFO",
-    "confidence": 1.0,
-    "description": "Condition returned to normal baseline (17.48 m/s <= 35.00 m/s).",
-    "telemetry_context": {
-      "flight_mode": "Mode(0x00000000)",
-      "is_armed": 0,
-      "lat": -35.3635956,
-      "lon": 149.1642618,
-      "alt_rel_m": 99.99,
-      "groundspeed_mps": 22.69
-    },
-    "metrics": {
-      "observed_value": 17.484,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 0
-    },
-    "mitigation_hint": "Resume nominal mission monitoring."
-  },
-  {
-    "alert_id": "ALT-F6BE22F2",
-    "timestamp": 1795629745.8843257,
-    "flight_time_s": 250.35,
-    "state": "TRIGGERED",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "WARNING",
-    "confidence": 0.84,
-    "description": "Implied GPS velocity 37.7 m/s exceeds limit (moved 9.1m in 0.24s).",
-    "telemetry_context": {
-      "flight_mode": "RTL",
-      "is_armed": 1,
-      "lat": -35.3630485,
-      "lon": 149.1642129,
-      "alt_rel_m": 100.02,
-      "groundspeed_mps": 22.66
-    },
-    "metrics": {
-      "observed_value": 37.737,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 2
-    },
-    "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
-  },
-  {
-    "alert_id": "ALT-F6BE22F2",
-    "timestamp": 1795629745.8843908,
-    "flight_time_s": 251.61,
-    "state": "RESOLVED",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "INFO",
-    "confidence": 1.0,
-    "description": "Condition returned to normal baseline (17.46 m/s <= 35.00 m/s).",
-    "telemetry_context": {
-      "flight_mode": "Mode(0x00000000)",
-      "is_armed": 0,
-      "lat": -35.362812,
-      "lon": 149.1643353,
-      "alt_rel_m": 99.98,
-      "groundspeed_mps": 22.72
-    },
-    "metrics": {
-      "observed_value": 17.461,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 0
-    },
-    "mitigation_hint": "Resume nominal mission monitoring."
-  },
-  {
-    "alert_id": "ALT-BB4B2F6D",
-    "timestamp": 1795629745.8845625,
-    "flight_time_s": 254.35,
-    "state": "TRIGGERED",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "WARNING",
-    "confidence": 0.84,
-    "description": "Implied GPS velocity 37.9 m/s exceeds limit (moved 9.1m in 0.24s).",
-    "telemetry_context": {
-      "flight_mode": "RTL",
-      "is_armed": 1,
-      "lat": -35.3624589,
-      "lon": 149.1648523,
-      "alt_rel_m": 99.95,
-      "groundspeed_mps": 22.73
-    },
-    "metrics": {
-      "observed_value": 37.85,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 2
-    },
-    "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
-  },
-  {
-    "alert_id": "ALT-BB4B2F6D",
-    "timestamp": 1795629745.8846526,
-    "flight_time_s": 255.61,
-    "state": "RESOLVED",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "INFO",
-    "confidence": 1.0,
-    "description": "Condition returned to normal baseline (17.49 m/s <= 35.00 m/s).",
-    "telemetry_context": {
-      "flight_mode": "Mode(0x00000000)",
-      "is_armed": 0,
-      "lat": -35.3624022,
-      "lon": 149.16516,
-      "alt_rel_m": 99.94,
-      "groundspeed_mps": 22.77
-    },
-    "metrics": {
-      "observed_value": 17.49,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 0
-    },
-    "mitigation_hint": "Resume nominal mission monitoring."
-  },
-  {
-    "alert_id": "ALT-D636F605",
-    "timestamp": 1795629745.884777,
-    "flight_time_s": 257.35,
-    "state": "TRIGGERED",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "WARNING",
-    "confidence": 0.84,
-    "description": "Implied GPS velocity 37.9 m/s exceeds limit (moved 9.1m in 0.24s).",
-    "telemetry_context": {
-      "flight_mode": "RTL",
-      "is_armed": 1,
-      "lat": -35.3624481,
-      "lon": 149.1655881,
-      "alt_rel_m": 100.02,
-      "groundspeed_mps": 22.67
-    },
-    "metrics": {
-      "observed_value": 37.857,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 2
-    },
-    "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
-  },
-  {
-    "alert_id": "ALT-D636F605",
-    "timestamp": 1795629745.8849669,
-    "flight_time_s": 260.35,
-    "state": "ACTIVE",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "WARNING",
-    "confidence": 0.84,
-    "description": "(Heartbeat) Implied GPS velocity 37.9 m/s exceeds limit (moved 9.1m in 0.24s).",
-    "telemetry_context": {
-      "flight_mode": "RTL",
-      "is_armed": 1,
-      "lat": -35.3628299,
-      "lon": 149.166156,
-      "alt_rel_m": 100.0,
-      "groundspeed_mps": 22.73
-    },
-    "metrics": {
-      "observed_value": 37.917,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 5
-    },
-    "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
-  },
-  {
-    "alert_id": "ALT-D636F605",
-    "timestamp": 1795629745.885163,
-    "flight_time_s": 263.36,
-    "state": "ACTIVE",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "WARNING",
-    "confidence": 0.84,
-    "description": "(Heartbeat) Implied GPS velocity 36.3 m/s exceeds limit (moved 9.1m in 0.25s).",
-    "telemetry_context": {
-      "flight_mode": "RTL",
-      "is_armed": 1,
-      "lat": -35.3634194,
-      "lon": 149.1662811,
-      "alt_rel_m": 100.03,
-      "groundspeed_mps": 22.64
-    },
-    "metrics": {
-      "observed_value": 36.271,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 8
-    },
-    "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
-  },
-  {
-    "alert_id": "ALT-D636F605",
-    "timestamp": 1795629745.885228,
-    "flight_time_s": 264.61,
-    "state": "RESOLVED",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "INFO",
-    "confidence": 1.0,
-    "description": "Condition returned to normal baseline (17.45 m/s <= 35.00 m/s).",
-    "telemetry_context": {
-      "flight_mode": "Mode(0x00000000)",
-      "is_armed": 0,
-      "lat": -35.3636624,
-      "lon": 149.1661785,
-      "alt_rel_m": 100.0,
-      "groundspeed_mps": 22.71
-    },
-    "metrics": {
-      "observed_value": 17.448,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 0
-    },
-    "mitigation_hint": "Resume nominal mission monitoring."
-  },
-  {
-    "alert_id": "ALT-1B9307E5",
-    "timestamp": 1795629745.8853877,
-    "flight_time_s": 267.35,
-    "state": "TRIGGERED",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "WARNING",
-    "confidence": 0.84,
-    "description": "Implied GPS velocity 37.8 m/s exceeds limit (moved 9.1m in 0.24s).",
-    "telemetry_context": {
-      "flight_mode": "RTL",
-      "is_armed": 1,
-      "lat": -35.3640425,
-      "lon": 149.1656931,
-      "alt_rel_m": 100.05,
-      "groundspeed_mps": 22.65
-    },
-    "metrics": {
-      "observed_value": 37.829,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 2
-    },
-    "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
-  },
-  {
-    "alert_id": "ALT-1B9307E5",
-    "timestamp": 1795629745.8854544,
-    "flight_time_s": 268.61,
-    "state": "RESOLVED",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "INFO",
-    "confidence": 1.0,
-    "description": "Condition returned to normal baseline (17.45 m/s <= 35.00 m/s).",
-    "telemetry_context": {
-      "flight_mode": "Mode(0x00000000)",
-      "is_armed": 0,
-      "lat": -35.3641163,
-      "lon": 149.1653913,
-      "alt_rel_m": 100.01,
-      "groundspeed_mps": 22.69
-    },
-    "metrics": {
-      "observed_value": 17.446,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 0
-    },
-    "mitigation_hint": "Resume nominal mission monitoring."
-  },
-  {
-    "alert_id": "ALT-87628731",
-    "timestamp": 1795629745.8856018,
-    "flight_time_s": 271.35,
-    "state": "TRIGGERED",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "WARNING",
-    "confidence": 0.84,
-    "description": "Implied GPS velocity 37.8 m/s exceeds limit (moved 9.1m in 0.24s).",
-    "telemetry_context": {
-      "flight_mode": "RTL",
-      "is_armed": 1,
-      "lat": -35.3640189,
-      "lon": 149.1647299,
-      "alt_rel_m": 100.05,
-      "groundspeed_mps": 22.66
-    },
-    "metrics": {
-      "observed_value": 37.788,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 2
-    },
-    "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
-  },
-  {
-    "alert_id": "ALT-87628731",
-    "timestamp": 1795629745.8857913,
-    "flight_time_s": 275.35,
-    "state": "ACTIVE",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "WARNING",
-    "confidence": 0.84,
-    "description": "(Heartbeat) Implied GPS velocity 37.8 m/s exceeds limit (moved 9.1m in 0.24s).",
-    "telemetry_context": {
-      "flight_mode": "RTL",
-      "is_armed": 1,
-      "lat": -35.3633686,
-      "lon": 149.1641885,
-      "alt_rel_m": 100.03,
-      "groundspeed_mps": 22.67
-    },
-    "metrics": {
-      "observed_value": 37.753,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 6
-    },
-    "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
-  },
-  {
-    "alert_id": "ALT-87628731",
-    "timestamp": 1795629745.885876,
-    "flight_time_s": 276.61,
-    "state": "RESOLVED",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "INFO",
-    "confidence": 1.0,
-    "description": "Condition returned to normal baseline (17.42 m/s <= 35.00 m/s).",
-    "telemetry_context": {
-      "flight_mode": "RTL",
-      "is_armed": 1,
-      "lat": -35.3631116,
-      "lon": 149.164196,
-      "alt_rel_m": 99.97,
-      "groundspeed_mps": 22.74
-    },
-    "metrics": {
-      "observed_value": 17.415,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 0
-    },
-    "mitigation_hint": "Resume nominal mission monitoring."
-  },
-  {
-    "alert_id": "ALT-86D4A033",
-    "timestamp": 1795629745.8860369,
-    "flight_time_s": 279.35,
-    "state": "TRIGGERED",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "WARNING",
-    "confidence": 0.85,
-    "description": "Implied GPS velocity 39.6 m/s exceeds limit (moved 9.1m in 0.23s).",
-    "telemetry_context": {
-      "flight_mode": "RTL",
-      "is_armed": 1,
-      "lat": -35.3626292,
-      "lon": 149.1645189,
-      "alt_rel_m": 99.96,
-      "groundspeed_mps": 22.71
-    },
-    "metrics": {
-      "observed_value": 39.59,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 2
-    },
-    "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
-  },
-  {
-    "alert_id": "ALT-86D4A033",
-    "timestamp": 1795629745.8861275,
-    "flight_time_s": 280.61,
-    "state": "RESOLVED",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "INFO",
-    "confidence": 1.0,
-    "description": "Condition returned to normal baseline (18.16 m/s <= 35.00 m/s).",
-    "telemetry_context": {
-      "flight_mode": "RTL",
-      "is_armed": 1,
-      "lat": -35.362485,
-      "lon": 149.1647795,
-      "alt_rel_m": 99.94,
-      "groundspeed_mps": 22.73
-    },
-    "metrics": {
-      "observed_value": 18.161,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 0
-    },
-    "mitigation_hint": "Resume nominal mission monitoring."
-  },
-  {
-    "alert_id": "ALT-91BD059A",
-    "timestamp": 1795629745.8862188,
-    "flight_time_s": 282.35,
-    "state": "TRIGGERED",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "WARNING",
-    "confidence": 0.85,
-    "description": "Implied GPS velocity 39.5 m/s exceeds limit (moved 9.1m in 0.23s).",
-    "telemetry_context": {
-      "flight_mode": "RTL",
-      "is_armed": 1,
-      "lat": -35.3623999,
-      "lon": 149.1651986,
-      "alt_rel_m": 99.97,
-      "groundspeed_mps": 22.69
-    },
-    "metrics": {
-      "observed_value": 39.533,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 2
-    },
-    "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
-  },
-  {
-    "alert_id": "ALT-91BD059A",
-    "timestamp": 1795629745.8863907,
-    "flight_time_s": 285.36,
-    "state": "ACTIVE",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "WARNING",
-    "confidence": 0.84,
-    "description": "(Heartbeat) Implied GPS velocity 36.4 m/s exceeds limit (moved 9.1m in 0.25s).",
-    "telemetry_context": {
-      "flight_mode": "RTL",
-      "is_armed": 1,
-      "lat": -35.3625868,
-      "lon": 149.165899,
-      "alt_rel_m": 99.97,
-      "groundspeed_mps": 22.76
-    },
-    "metrics": {
-      "observed_value": 36.425,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 5
-    },
-    "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
-  },
-  {
-    "alert_id": "ALT-91BD059A",
-    "timestamp": 1795629745.8865712,
-    "flight_time_s": 288.36,
-    "state": "ACTIVE",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "WARNING",
-    "confidence": 0.84,
-    "description": "(Heartbeat) Implied GPS velocity 37.9 m/s exceeds limit (moved 9.1m in 0.24s).",
-    "telemetry_context": {
-      "flight_mode": "RTL",
-      "is_armed": 1,
-      "lat": -35.3630998,
-      "lon": 149.1662792,
-      "alt_rel_m": 99.99,
-      "groundspeed_mps": 22.7
-    },
-    "metrics": {
-      "observed_value": 37.891,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 8
-    },
-    "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
-  },
-  {
-    "alert_id": "ALT-91BD059A",
-    "timestamp": 1795629745.8866348,
-    "flight_time_s": 289.62,
-    "state": "RESOLVED",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "INFO",
-    "confidence": 1.0,
-    "description": "Condition returned to normal baseline (17.50 m/s <= 35.00 m/s).",
-    "telemetry_context": {
-      "flight_mode": "RTL",
-      "is_armed": 1,
-      "lat": -35.363357,
-      "lon": 149.1662916,
-      "alt_rel_m": 100.03,
-      "groundspeed_mps": 22.71
-    },
-    "metrics": {
-      "observed_value": 17.5,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 0
-    },
-    "mitigation_hint": "Resume nominal mission monitoring."
-  },
-  {
-    "alert_id": "ALT-88AB9C65",
-    "timestamp": 1795629745.886716,
-    "flight_time_s": 291.11,
-    "state": "TRIGGERED",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "WARNING",
-    "confidence": 0.84,
-    "description": "Implied GPS velocity 36.3 m/s exceeds limit (moved 9.1m in 0.25s).",
-    "telemetry_context": {
-      "flight_mode": "RTL",
-      "is_armed": 1,
-      "lat": -35.3636491,
-      "lon": 149.1661852,
-      "alt_rel_m": 100.0,
-      "groundspeed_mps": 22.72
-    },
-    "metrics": {
-      "observed_value": 36.288,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 2
-    },
-    "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
-  },
-  {
-    "alert_id": "ALT-88AB9C65",
-    "timestamp": 1795629745.8868377,
-    "flight_time_s": 293.62,
-    "state": "RESOLVED",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "INFO",
-    "confidence": 1.0,
-    "description": "Condition returned to normal baseline (17.47 m/s <= 35.00 m/s).",
-    "telemetry_context": {
-      "flight_mode": "RTL",
-      "is_armed": 1,
-      "lat": -35.3640122,
-      "lon": 149.16576,
-      "alt_rel_m": 100.02,
-      "groundspeed_mps": 22.69
-    },
-    "metrics": {
-      "observed_value": 17.471,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 0
-    },
-    "mitigation_hint": "Resume nominal mission monitoring."
-  },
-  {
-    "alert_id": "ALT-8C908A93",
-    "timestamp": 1795629745.8869925,
-    "flight_time_s": 296.36,
-    "state": "TRIGGERED",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "WARNING",
-    "confidence": 0.84,
-    "description": "Implied GPS velocity 37.8 m/s exceeds limit (moved 9.1m in 0.24s).",
-    "telemetry_context": {
-      "flight_mode": "RTL",
-      "is_armed": 1,
-      "lat": -35.3641179,
-      "lon": 149.1651006,
-      "alt_rel_m": 100.03,
-      "groundspeed_mps": 22.67
-    },
-    "metrics": {
-      "observed_value": 37.753,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 2
-    },
-    "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
-  },
-  {
-    "alert_id": "ALT-8C908A93",
-    "timestamp": 1795629745.8870904,
-    "flight_time_s": 297.61,
-    "state": "RESOLVED",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "INFO",
-    "confidence": 1.0,
-    "description": "Condition returned to normal baseline (18.18 m/s <= 35.00 m/s).",
-    "telemetry_context": {
-      "flight_mode": "RTL",
-      "is_armed": 1,
-      "lat": -35.3640477,
-      "lon": 149.1647979,
-      "alt_rel_m": 100.01,
-      "groundspeed_mps": 22.7
-    },
-    "metrics": {
-      "observed_value": 18.181,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 0
-    },
-    "mitigation_hint": "Resume nominal mission monitoring."
-  },
-  {
-    "alert_id": "ALT-2B373567",
-    "timestamp": 1795629745.8872333,
-    "flight_time_s": 300.36,
-    "state": "TRIGGERED",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "WARNING",
-    "confidence": 0.84,
-    "description": "Implied GPS velocity 37.8 m/s exceeds limit (moved 9.1m in 0.24s).",
-    "telemetry_context": {
-      "flight_mode": "RTL",
-      "is_armed": 1,
-      "lat": -35.3636735,
-      "lon": 149.1643062,
-      "alt_rel_m": 100.05,
-      "groundspeed_mps": 22.66
-    },
-    "metrics": {
-      "observed_value": 37.805,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 2
-    },
-    "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
-  },
-  {
-    "alert_id": "ALT-2B373567",
-    "timestamp": 1795629745.8873496,
-    "flight_time_s": 301.62,
-    "state": "RESOLVED",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "INFO",
-    "confidence": 1.0,
-    "description": "Condition returned to normal baseline (17.41 m/s <= 35.00 m/s).",
-    "telemetry_context": {
-      "flight_mode": "RTL",
-      "is_armed": 1,
-      "lat": -35.3634318,
-      "lon": 149.1641992,
-      "alt_rel_m": 100.02,
-      "groundspeed_mps": 22.7
-    },
-    "metrics": {
-      "observed_value": 17.413,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 0
-    },
-    "mitigation_hint": "Resume nominal mission monitoring."
-  },
-  {
-    "alert_id": "ALT-F35AAD57",
-    "timestamp": 1795629745.8874865,
-    "flight_time_s": 304.36,
-    "state": "TRIGGERED",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "WARNING",
-    "confidence": 0.84,
-    "description": "Implied GPS velocity 37.8 m/s exceeds limit (moved 9.1m in 0.24s).",
-    "telemetry_context": {
-      "flight_mode": "RTL",
-      "is_armed": 1,
-      "lat": -35.3628872,
-      "lon": 149.164284,
-      "alt_rel_m": 100.0,
-      "groundspeed_mps": 22.71
-    },
-    "metrics": {
-      "observed_value": 37.841,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 2
-    },
-    "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
-  },
-  {
-    "alert_id": "ALT-F35AAD57",
-    "timestamp": 1795629745.8875659,
-    "flight_time_s": 305.62,
-    "state": "RESOLVED",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "INFO",
-    "confidence": 1.0,
-    "description": "Condition returned to normal baseline (17.44 m/s <= 35.00 m/s).",
-    "telemetry_context": {
-      "flight_mode": "RTL",
-      "is_armed": 1,
-      "lat": -35.3626752,
-      "lon": 149.1644616,
-      "alt_rel_m": 99.96,
-      "groundspeed_mps": 22.72
-    },
-    "metrics": {
-      "observed_value": 17.442,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 0
-    },
-    "mitigation_hint": "Resume nominal mission monitoring."
-  },
-  {
-    "alert_id": "ALT-E8C1ACF9",
-    "timestamp": 1795629745.8876555,
-    "flight_time_s": 307.36,
-    "state": "TRIGGERED",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "WARNING",
-    "confidence": 0.84,
-    "description": "Implied GPS velocity 37.8 m/s exceeds limit (moved 9.1m in 0.24s).",
-    "telemetry_context": {
-      "flight_mode": "RTL",
-      "is_armed": 1,
-      "lat": -35.3624716,
-      "lon": 149.1648134,
-      "alt_rel_m": 99.97,
-      "groundspeed_mps": 22.68
-    },
-    "metrics": {
-      "observed_value": 37.827,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 2
-    },
-    "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
-  },
-  {
-    "alert_id": "ALT-E8C1ACF9",
-    "timestamp": 1795629745.8877993,
-    "flight_time_s": 310.36,
-    "state": "ACTIVE",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "WARNING",
-    "confidence": 0.84,
-    "description": "(Heartbeat) Implied GPS velocity 37.9 m/s exceeds limit (moved 9.1m in 0.24s).",
-    "telemetry_context": {
-      "flight_mode": "RTL",
-      "is_armed": 1,
-      "lat": -35.3624378,
-      "lon": 149.1655494,
-      "alt_rel_m": 99.94,
-      "groundspeed_mps": 22.74
-    },
-    "metrics": {
-      "observed_value": 37.935,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 5
-    },
-    "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
-  },
-  {
-    "alert_id": "ALT-E8C1ACF9",
-    "timestamp": 1795629745.8879483,
-    "flight_time_s": 313.36,
-    "state": "ACTIVE",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "WARNING",
-    "confidence": 0.84,
-    "description": "(Heartbeat) Implied GPS velocity 37.8 m/s exceeds limit (moved 9.1m in 0.24s).",
-    "telemetry_context": {
-      "flight_mode": "RTL",
-      "is_armed": 1,
-      "lat": -35.3628017,
-      "lon": 149.1661328,
-      "alt_rel_m": 99.99,
-      "groundspeed_mps": 22.67
-    },
-    "metrics": {
-      "observed_value": 37.817,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 8
-    },
-    "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
-  },
-  {
-    "alert_id": "ALT-E8C1ACF9",
-    "timestamp": 1795629745.8880472,
-    "flight_time_s": 314.62,
-    "state": "RESOLVED",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "INFO",
-    "confidence": 1.0,
-    "description": "Condition returned to normal baseline (17.49 m/s <= 35.00 m/s).",
-    "telemetry_context": {
-      "flight_mode": "RTL",
-      "is_armed": 1,
-      "lat": -35.3630373,
-      "lon": 149.1662596,
-      "alt_rel_m": 99.97,
-      "groundspeed_mps": 22.74
-    },
-    "metrics": {
-      "observed_value": 17.487,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 0
-    },
-    "mitigation_hint": "Resume nominal mission monitoring."
-  },
-  {
-    "alert_id": "ALT-27ACC3B7",
-    "timestamp": 1795629745.888183,
-    "flight_time_s": 317.36,
-    "state": "TRIGGERED",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "WARNING",
-    "confidence": 0.84,
-    "description": "Implied GPS velocity 37.7 m/s exceeds limit (moved 9.1m in 0.24s).",
-    "telemetry_context": {
-      "flight_mode": "RTL",
-      "is_armed": 1,
-      "lat": -35.3635851,
-      "lon": 149.1662194,
-      "alt_rel_m": 99.99,
-      "groundspeed_mps": 22.68
-    },
-    "metrics": {
-      "observed_value": 37.727,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 2
-    },
-    "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
-  },
-  {
-    "alert_id": "ALT-27ACC3B7",
-    "timestamp": 1795629745.88825,
-    "flight_time_s": 318.62,
-    "state": "RESOLVED",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "INFO",
-    "confidence": 1.0,
-    "description": "Condition returned to normal baseline (17.45 m/s <= 35.00 m/s).",
-    "telemetry_context": {
-      "flight_mode": "RTL",
-      "is_armed": 1,
-      "lat": -35.3638061,
-      "lon": 149.1660594,
-      "alt_rel_m": 99.99,
-      "groundspeed_mps": 22.73
-    },
-    "metrics": {
-      "observed_value": 17.446,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 0
-    },
-    "mitigation_hint": "Resume nominal mission monitoring."
-  },
-  {
-    "alert_id": "ALT-761FCE8F",
-    "timestamp": 1795629745.8883815,
-    "flight_time_s": 321.36,
-    "state": "TRIGGERED",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "WARNING",
-    "confidence": 0.84,
-    "description": "Implied GPS velocity 37.8 m/s exceeds limit (moved 9.1m in 0.24s).",
-    "telemetry_context": {
-      "flight_mode": "RTL",
-      "is_armed": 1,
-      "lat": -35.3640997,
-      "lon": 149.1654899,
-      "alt_rel_m": 100.0,
-      "groundspeed_mps": 22.72
-    },
-    "metrics": {
-      "observed_value": 37.82,
-      "baseline_threshold": 35.0,
-      "unit": "m/s",
-      "consecutive_violations": 2
-    },
-    "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing/teleportation."
-  },
-  {
-    "alert_id": "ALT-761FCE8F",
-    "timestamp": 1795629745.8885753,
-    "flight_time_s": 324.62,
-    "state": "RESOLVED",
-    "rule_id": "R1_KINEMATIC",
-    "rule_name": "GPS_Kinematic_Implied_Velocity",
-    "severity": "INFO",
-    "confidence": 1.0,
-    "description": "Condition returned to normal baseline (17.47 m/s <= 35.00 m/s).",
-    "telemetry_context": {
-      "flight_mode": "RTL",
-      "is_armed": 1,
-      "lat": -35.3640053,
-      "lon": 149.1647013,
-      "alt_rel_m": 99.93,
-      "groundspeed_mps": 22.76
-    },
-    "metrics": {
-      "observed_value": 17.472,
-      "baseline_threshold": 35.0,
+      "observed_value": 0.128,
+      "baseline_threshold": 4.5,
       "unit": "m/s",
       "consecutive_violations": 0
     },

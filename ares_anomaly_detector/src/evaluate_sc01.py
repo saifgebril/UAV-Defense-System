@@ -1,7 +1,7 @@
 """
 ARES Disruptor - Scenario Evaluation Harness
 Evaluates event-level detection, strict TTD, and false alarms per flight-hour across SC-01, SC-01b, and SC-02.
-Alerts triggered after attack termination are rejected.
+Alerts triggered after attack termination are rejected, and per-scenario alert JSONs are exported for downstream consumers.
 """
 
 import csv
@@ -16,6 +16,12 @@ SCENARIOS = [
     ("SC-01b (Slow Drift)", BASE_DIR / "data" / "processed" / "attack_flight_sc01b_drift.csv"),
     ("SC-02 (GPS Jamming)", BASE_DIR / "data" / "processed" / "attack_flight_sc02_health.csv"),
 ]
+
+ALERT_OUTPUT_MAP = {
+    "attack_flight_sc01.csv": BASE_DIR / "data" / "processed" / "alerts_sc01.json",
+    "attack_flight_sc01b_drift.csv": BASE_DIR / "data" / "processed" / "alerts_sc01b.json",
+    "attack_flight_sc02_health.csv": BASE_DIR / "data" / "processed" / "alerts_sc02.json",
+}
 
 
 def evaluate_dataset(scenario_name: str, csv_path: Path):
@@ -78,6 +84,12 @@ def evaluate_dataset(scenario_name: str, csv_path: Path):
 
     far_per_hour = false_alerts_outside / flight_duration_h
 
+    out_json_path = ALERT_OUTPUT_MAP.get(csv_path.name)
+    if out_json_path is not None:
+        out_json_path.parent.mkdir(parents=True, exist_ok=True)
+        with open(out_json_path, mode="w", encoding="utf-8") as jf:
+            json.dump([a.to_dict() for a in emitted_alerts], jf, indent=2)
+
     print("-" * 75)
     print(f"Scenario:                   {scenario_name}")
     print(f"Attack Window:              {attack_start_time:.2f}s to {attack_end_time:.2f}s" if attack_start_time else "Attack Window: N/A")
@@ -87,6 +99,8 @@ def evaluate_dataset(scenario_name: str, csv_path: Path):
     else:
         print("Time-to-Detect (TTD):       N/A (Not Detected during attack)")
     print(f"Total Emitted Alerts:       {len(emitted_alerts)}")
+    if out_json_path is not None:
+        print(f"Exported Alerts JSON:       {out_json_path.name} ({len(emitted_alerts)} events)")
     print(f"Rule Trigger Breakdown:     {rule_detections if rule_detections else 'None'}")
     print(f"False Alerts Outside:       {false_alerts_outside}")
     print(f"False Alarm Rate (FAR):     {far_per_hour:.2f} alerts/flight-hour")

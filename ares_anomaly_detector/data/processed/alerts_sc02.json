@@ -1,0 +1,132 @@
+[
+  {
+    "alert_id": "ALT-D324BF70",
+    "timestamp": 1795635108.7650797,
+    "flight_time_s": 140.59,
+    "state": "TRIGGERED",
+    "rule_id": "R3_GPS_HEALTH",
+    "rule_name": "GPS_Signal_Degradation",
+    "severity": "CRITICAL",
+    "confidence": 0.92,
+    "description": "GPS health degraded (Fix: 1, Sats: 3, EPH: 5.50m).",
+    "telemetry_context": {
+      "flight_mode": "CIRCLE",
+      "is_armed": 1,
+      "lat": -35.3597121,
+      "lon": 149.16739,
+      "alt_rel_m": 59.14,
+      "groundspeed_mps": 22.69
+    },
+    "metrics": {
+      "observed_value": 3.0,
+      "baseline_threshold": 6.0,
+      "unit": "satellites",
+      "consecutive_violations": 3
+    },
+    "mitigation_hint": "Potential GPS jamming or RF degradation detected."
+  },
+  {
+    "alert_id": "ALT-D324BF70",
+    "timestamp": 1795635108.765229,
+    "flight_time_s": 143.59,
+    "state": "ACTIVE",
+    "rule_id": "R3_GPS_HEALTH",
+    "rule_name": "GPS_Signal_Degradation",
+    "severity": "CRITICAL",
+    "confidence": 0.92,
+    "description": "(Heartbeat) GPS health degraded (Fix: 1, Sats: 3, EPH: 5.50m).",
+    "telemetry_context": {
+      "flight_mode": "CIRCLE",
+      "is_armed": 1,
+      "lat": -35.3602113,
+      "lon": 149.1678194,
+      "alt_rel_m": 59.26,
+      "groundspeed_mps": 22.69
+    },
+    "metrics": {
+      "observed_value": 3.0,
+      "baseline_threshold": 6.0,
+      "unit": "satellites",
+      "consecutive_violations": 15
+    },
+    "mitigation_hint": "Potential GPS jamming or RF degradation detected."
+  },
+  {
+    "alert_id": "ALT-D324BF70",
+    "timestamp": 1795635108.765367,
+    "flight_time_s": 146.59,
+    "state": "ACTIVE",
+    "rule_id": "R3_GPS_HEALTH",
+    "rule_name": "GPS_Signal_Degradation",
+    "severity": "CRITICAL",
+    "confidence": 0.92,
+    "description": "(Heartbeat) GPS health degraded (Fix: 1, Sats: 3, EPH: 5.50m).",
+    "telemetry_context": {
+      "flight_mode": "CIRCLE",
+      "is_armed": 1,
+      "lat": -35.3608013,
+      "lon": 149.167991,
+      "alt_rel_m": 59.33,
+      "groundspeed_mps": 22.63
+    },
+    "metrics": {
+      "observed_value": 3.0,
+      "baseline_threshold": 6.0,
+      "unit": "satellites",
+      "consecutive_violations": 27
+    },
+    "mitigation_hint": "Potential GPS jamming or RF degradation detected."
+  },
+  {
+    "alert_id": "ALT-D324BF70",
+    "timestamp": 1795635108.7654924,
+    "flight_time_s": 149.59,
+    "state": "ACTIVE",
+    "rule_id": "R3_GPS_HEALTH",
+    "rule_name": "GPS_Signal_Degradation",
+    "severity": "CRITICAL",
+    "confidence": 0.92,
+    "description": "(Heartbeat) GPS health degraded (Fix: 1, Sats: 3, EPH: 5.50m).",
+    "telemetry_context": {
+      "flight_mode": "CIRCLE",
+      "is_armed": 1,
+      "lat": -35.3614032,
+      "lon": 149.1678825,
+      "alt_rel_m": 59.34,
+      "groundspeed_mps": 22.67
+    },
+    "metrics": {
+      "observed_value": 3.0,
+      "baseline_threshold": 6.0,
+      "unit": "satellites",
+      "consecutive_violations": 39
+    },
+    "mitigation_hint": "Potential GPS jamming or RF degradation detected."
+  },
+  {
+    "alert_id": "ALT-D324BF70",
+    "timestamp": 1795635108.7655683,
+    "flight_time_s": 151.33,
+    "state": "RESOLVED",
+    "rule_id": "R3_GPS_HEALTH",
+    "rule_name": "GPS_Signal_Degradation",
+    "severity": "INFO",
+    "confidence": 1.0,
+    "description": "Condition returned to normal baseline (10.00 satellites <= 6.00 satellites).",
+    "telemetry_context": {
+      "flight_mode": "CIRCLE",
+      "is_armed": 1,
+      "lat": -35.3617211,
+      "lon": 149.1676955,
+      "alt_rel_m": 59.35,
+      "groundspeed_mps": 22.66
+    },
+    "metrics": {
+      "observed_value": 10.0,
+      "baseline_threshold": 6.0,
+      "unit": "satellites",
+      "consecutive_violations": 0
+    },
+    "mitigation_hint": "Resume nominal mission monitoring."
+  }
+]
