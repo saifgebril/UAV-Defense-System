@@ -209,3 +209,40 @@ def test_real_scenario_detections(csv_name: str, expected_rule: str):
                         pre_attack_triggers.append(a)
     assert pre_attack_triggers == []
     assert expected_rule in in_attack_rules
+
+
+
+def test_r3_sentinel_suppression():
+    det = AnomalyDetector("plane")
+    t, lat = warm_up_detector(det)
+    f = make_frame(t=t, raw_lat=lat, satellites=255, eph=655.35)
+    alerts = det.process_frame(f)
+    assert not any(a.rule_id == "R3_GPS_HEALTH" for a in alerts)
+
+
+def test_r4_vertical_triggers():
+    det = AnomalyDetector("plane")
+    t, lat = warm_up_detector(det)
+    # raw_alt vs alt_msl disagreement > 25.0m (persistence 2)
+    f1 = make_frame(t=t, raw_lat=lat)
+    f1["raw_alt"] = "640.0"
+    f1["alt_msl"] = "600.0"
+    f2 = make_frame(t=t + 0.25, raw_lat=lat)
+    f2["raw_alt"] = "640.0"
+    f2["alt_msl"] = "600.0"
+    a1 = det.process_frame(f1)
+    a2 = det.process_frame(f2)
+    assert any(a.rule_id == "R4_VERTICAL" and a.state == "TRIGGERED" for a in (a1 + a2))
+
+
+def test_r7_attitude_breach():
+    det = AnomalyDetector("plane")
+    t, lat = warm_up_detector(det)
+    # roll breach > 65.0 deg (persistence 2)
+    f1 = make_frame(t=t, raw_lat=lat)
+    f1["roll_deg"] = "70.0"
+    f2 = make_frame(t=t + 0.25, raw_lat=lat)
+    f2["roll_deg"] = "70.0"
+    a1 = det.process_frame(f1)
+    a2 = det.process_frame(f2)
+    assert any(a.rule_id == "R7_ATTITUDE" and a.state == "TRIGGERED" for a in (a1 + a2))
