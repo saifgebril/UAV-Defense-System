@@ -1,0 +1,9 @@
+fastapi>=0.110
+uvicorn[standard]>=0.29   # [standard] brings the WebSocket library the /ws endpoint needs
+pyyaml>=6.0
+# replay demo and the course monitor
+pymavlink>=2.4.40
+folium>=0.15
+# tests
+pytest>=8.0
+httpx>=0.27

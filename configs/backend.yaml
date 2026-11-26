@@ -1,0 +1,31 @@
+# ARES backend: feed -> detector -> mission impact -> API.
+# Run:  PYTHONPATH=src python -m ares_backend --config configs/backend.yaml
+# Paths are relative to this file. Read-only: nothing here sends a command to the aircraft.
+
+# Folder the course monitor writes to (telemetry.log_dir in its config, e.g. examples/monitor.vm.yaml).
+feed_dir: "../simulation/test1Gather/results/vm/logs"
+
+# The mission the aircraft flies (.waypoints or course YAML); used for "affected waypoint".
+# Use the same file as the course monitor.
+mission_file: "../simulation/test1Gather/examples/demo_course.waypoints"
+
+detector:
+  enabled: true
+  src_path: "../ares_anomaly_detector/src"   # folder with detection.py (Yassin)
+  vehicle_type: plane                         # picks thresholds/<vehicle_type>.yaml
+
+mission_impact:
+  enabled: true
+  src_path: "../src/shared"                   # folder that contains the mission_impact package (Belal)
+
+api:
+  host: "0.0.0.0"          # reachable from the Windows host / other laptops
+  port: 8000
+  cors_origins: ["*"]      # the dashboard may run on another origin
+  ws_interval_s: 0.25
+
+pipeline:
+  poll_interval_s: 0.2
+  max_alerts: 500
+  max_track_points: 2000
+  reset_on_new_run: true   # a new feed file (new monitor run) clears the dashboard
