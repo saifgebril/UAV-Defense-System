@@ -218,3 +218,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ARES backend demo outputs and local helpers
+results/demo/
+.external/
