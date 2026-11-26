@@ -1,2 +1,0 @@
-timestamp_utc,monotonic_time,status,status_detail,lat,lon,relative_altitude_m,ground_speed_mps,course_over_ground_deg,fix_type,fix_label,satellites,cross_track_m,threshold_m,alert_active,alert_text,mode,armed
-2026-11-11T19:57:57Z,1000.000000,OK,GPS fix valid,0.0,0.001,100.0,8.0,45.0,3,3D,12,0.0,30.0,False,,,False

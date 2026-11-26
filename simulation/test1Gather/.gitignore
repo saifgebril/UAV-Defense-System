@@ -3,3 +3,9 @@ __pycache__/
 .pytest_cache/
 results/*.html
 results/*.tmp
+
+# Run outputs (logs, feed, alerts, maps) are generated, never committed
+results/
+*.new
+*.orig
+*.bak
