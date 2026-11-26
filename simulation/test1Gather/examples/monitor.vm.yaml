@@ -1,0 +1,51 @@
+# Demo, two-VM setup:  VM1 = ArduPlane SITL, VM2 = ground system (this monitor).
+#
+# VM1 sends MAVLink to VM2 on UDP 14550 (set the address in config, not in code):
+#   sim_vehicle.py -v ArduPlane --out udp:<VM2_IP>:14550 --out udp:<VM2_IP>:14552
+# This monitor listens on 14550. Only ONE program can bind a UDP port, so the
+# MAVProxy GCS on VM2 listens on the second output instead:
+#   mavproxy.py --master udpin:0.0.0.0:14552
+# Later, on three laptops: change <VM2_IP> only.
+#
+# ARES stays read-only: this monitor never sends anything to the aircraft.
+telemetry:
+  connection: "udpin:0.0.0.0:14550"
+  system_id: 1                      # the aircraft; ignores the GCS (sysid 255)
+  log_dir: "../results/vm/logs"     # feed + alerts for the detector / API are written here
+  stale_after_s: 5.0
+  min_fix_type: 3
+
+course:
+  file: "demo_course.waypoints"     # replace with the mission that is actually flown
+
+thresholds:
+  cross_track_m: 30.0
+  hysteresis_m: 2.0
+  alert_repeat_s: 30.0
+  alert_on_stale: true
+  alert_on_invalid_fix: true
+  # Fixed-wing corner cutting. ArduPlane turns ~WP_RADIUS (50 m) before a waypoint and
+  # loiters on a WP_LOITER_RAD (80 m) circle; a 90-degree turn of radius R misses the
+  # corner by about 0.29 * R (23 m at R = 80 m, 41 m at R = 140 m). Near a waypoint the
+  # limit is therefore raised by corner_allowance_m. Set both to 0 to disable.
+  corner_radius_m: 150.0
+  corner_allowance_m: 35.0
+  link_loss_after_s: 3.0
+
+track:
+  max_points: 2000
+  min_spacing_m: 0.5
+
+map:
+  output: "../results/vm/map/course_map.html"
+  refresh_s: 1.0
+  auto_open: false
+  tiles: "OpenStreetMap"
+  zoom_start: 16
+
+status:
+  interval_s: 1.0
+
+feed:
+  enabled: true
+  alert_history: 50

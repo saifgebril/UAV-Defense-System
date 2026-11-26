@@ -27,6 +27,15 @@ CSV_HEADERS = [
     "alert_text",
     "mode",
     "armed",
+    # Appended columns (never rename or reorder the ones above: the dashboard reads them).
+    "time_boot_ms",
+    "vehicle_type",
+    "altitude_msl_m",
+    "eph_m",
+    "epv_m",
+    "position_source",
+    "speed_source",
+    "cog_source",
 ]
 
 
@@ -105,6 +114,14 @@ class TelemetryLogger:
             "alert_text": view.alert_text,
             "mode": view.mode,
             "armed": view.armed,
+            "time_boot_ms": view.time_boot_ms,
+            "vehicle_type": view.vehicle_type,
+            "altitude_msl_m": view.altitude_msl_m,
+            "eph_m": view.eph_m,
+            "epv_m": view.epv_m,
+            "position_source": "GLOBAL_POSITION_INT",
+            "speed_source": "GLOBAL_POSITION_INT",
+            "cog_source": view.cog_source,
         }
 
         # Write CSV row

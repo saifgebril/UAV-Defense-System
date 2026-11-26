@@ -75,12 +75,15 @@ def build_phases(scenario: str, duration_s: float, deviation_m: float) -> list[P
     raise ValueError(f"unknown scenario: {scenario}")
 
 
-def _send_heartbeat(mav, armed: bool) -> None:
+def _send_heartbeat(mav, armed: bool, vehicle: str = "copter") -> None:
     from pymavlink import mavutil
 
     base_mode = mavutil.mavlink.MAV_MODE_FLAG_SAFETY_ARMED if armed else 0
+    mav_type = (
+        mavutil.mavlink.MAV_TYPE_FIXED_WING if vehicle == "plane" else mavutil.mavlink.MAV_TYPE_QUADROTOR
+    )
     mav.mav.heartbeat_send(
-        mavutil.mavlink.MAV_TYPE_QUADROTOR,
+        mav_type,
         mavutil.mavlink.MAV_AUTOPILOT_ARDUPILOTMEGA,
         base_mode,
         0,
@@ -163,6 +166,12 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--deviation-m", type=float, default=45.0)
     parser.add_argument("--system-id", type=int, default=2)
     parser.add_argument("--component-id", type=int, default=1)
+    parser.add_argument(
+        "--vehicle",
+        choices=("copter", "plane"),
+        default="copter",
+        help="vehicle type announced in the heartbeat (the demo uses a plane)",
+    )
     return parser
 
 
@@ -248,7 +257,7 @@ def main(argv: list[str] | None = None) -> int:
                 if phase.lateral_offset_m:
                     lat, lon = destination_point(lat, lon, bearing + 90.0, phase.lateral_offset_m)
                 boot_ms = int((now - start) * 1000.0) & 0xFFFFFFFF
-                _send_heartbeat(mav, armed=True)
+                _send_heartbeat(mav, armed=True, vehicle=args.vehicle)
                 if not phase.silent:
                     _send_telemetry(
                         mav,

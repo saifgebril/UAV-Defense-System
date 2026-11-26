@@ -32,6 +32,20 @@ class ThresholdConfig:
     alert_repeat_s: float = 30.0
     alert_on_stale: bool = True
     alert_on_invalid_fix: bool = True
+    # Fixed-wing aircraft cut corners: within `corner_radius_m` of a waypoint the
+    # cross-track limit is raised by `corner_allowance_m` (0 = disabled).
+    corner_radius_m: float = 0.0
+    corner_allowance_m: float = 0.0
+    # No MAVLink message of any kind for this long = telemetry link lost.
+    link_loss_after_s: float = 3.0
+
+
+@dataclass(frozen=True)
+class FeedConfig:
+    """Machine-readable outputs for the detector / API (see course_monitor.feed)."""
+
+    enabled: bool = True
+    alert_history: int = 50
 
 
 @dataclass(frozen=True)
@@ -63,6 +77,7 @@ class AppConfig:
     status: StatusConfig
     course: Course
     config_path: Path
+    feed: FeedConfig = FeedConfig()
 
 
 def _read_data(path: Path) -> Any:
@@ -163,8 +178,56 @@ def _waypoint(item: Any, where: str) -> Waypoint:
     return Waypoint(lat=lat, lon=lon, name=name.strip())
 
 
+# Navigation commands that carry a position (same set the mission-impact code uses):
+# WAYPOINT, LOITER_UNLIM/TURNS/TIME, RETURN_TO_LAUNCH, LAND, TAKEOFF, LOITER_TO_ALT...
+_QGC_NAV_COMMANDS = {16, 17, 18, 19, 20, 21, 22, 31, 82}
+QGC_SUFFIXES = {".waypoints", ".wp", ".mission"}
+
+
+def load_qgc_waypoints(path: str | Path) -> Course:
+    """Read an ArduPilot / Mission Planner / QGC ``QGC WPL 110`` mission file.
+
+    Only navigation commands that carry a position are kept; line ``seq 0`` is HOME.
+    Names follow ``HOME`` / ``WP<seq>`` so they match the mission-impact module.
+    Consecutive duplicates (typical: HOME followed by a TAKEOFF at the same place)
+    are merged. A final RETURN_TO_LAUNCH has no position and is not part of the
+    course; end the mission with a waypoint at home if the return leg must be
+    monitored.
+    """
+    course_path = Path(path).expanduser().resolve()
+    if not course_path.exists():
+        raise ConfigError(f"file not found: {course_path}")
+    lines = course_path.read_text(encoding="utf-8").splitlines()
+    if not lines or not lines[0].strip().startswith("QGC WPL"):
+        raise ConfigError(f"{course_path}: not a QGC WPL file (first line must be 'QGC WPL 110')")
+    waypoints: list[Waypoint] = []
+    for number, line in enumerate(lines[1:], start=2):
+        if not line.strip():
+            continue
+        fields = line.split("\t") if "\t" in line else line.split()
+        if len(fields) < 12:
+            raise ConfigError(f"{course_path} line {number}: expected 12 fields, got {len(fields)}")
+        try:
+            seq, command = int(fields[0]), int(fields[3])
+            lat, lon = float(fields[8]), float(fields[9])
+        except ValueError as exc:
+            raise ConfigError(f"{course_path} line {number}: {exc}") from None
+        if command not in _QGC_NAV_COMMANDS or (lat == 0.0 and lon == 0.0):
+            continue
+        if not is_valid_coordinate(lat, lon):
+            raise ConfigError(f"{course_path} line {number}: invalid coordinate {lat}, {lon}")
+        if waypoints and haversine_m(waypoints[-1].lat, waypoints[-1].lon, lat, lon) < 0.01:
+            continue
+        waypoints.append(Waypoint(lat=lat, lon=lon, name="HOME" if seq == 0 else f"WP{seq}"))
+    if len(waypoints) < 2:
+        raise ConfigError(f"{course_path}: a course needs at least two navigation waypoints")
+    return Course(waypoints=tuple(waypoints), name=course_path.stem)
+
+
 def load_course(path: str | Path) -> Course:
     course_path = Path(path).expanduser().resolve()
+    if course_path.suffix.lower() in QGC_SUFFIXES:
+        return load_qgc_waypoints(course_path)
     data = _read_data(course_path)
     if isinstance(data, list):
         name = course_path.stem
@@ -227,7 +290,7 @@ def _course_from_config(course_data: dict[str, Any], config_path: Path,
 def load_config(path: str | Path, course_override: str | Path | None = None) -> AppConfig:
     config_path = Path(path).expanduser().resolve()
     data = _mapping(_read_data(config_path), "config")
-    _check_keys(data, {"telemetry", "course", "thresholds", "track", "map", "status"}, "config")
+    _check_keys(data, {"telemetry", "course", "thresholds", "track", "map", "status", "feed"}, "config")
 
     telemetry_data = _mapping(data.get("telemetry"), "telemetry")
     _check_keys(
@@ -274,7 +337,10 @@ def load_config(path: str | Path, course_override: str | Path | None = None) -> 
     threshold_data = _mapping(data.get("thresholds"), "thresholds")
     _check_keys(
         threshold_data,
-        {"cross_track_m", "hysteresis_m", "alert_repeat_s", "alert_on_stale", "alert_on_invalid_fix"},
+        {
+            "cross_track_m", "hysteresis_m", "alert_repeat_s", "alert_on_stale",
+            "alert_on_invalid_fix", "corner_radius_m", "corner_allowance_m", "link_loss_after_s",
+        },
         "thresholds",
     )
     thresholds = ThresholdConfig(
@@ -307,6 +373,19 @@ def load_config(path: str | Path, course_override: str | Path | None = None) -> 
             threshold_data.get("alert_on_invalid_fix"),
             "thresholds.alert_on_invalid_fix",
             default=True,
+        ),
+        corner_radius_m=_number(
+            threshold_data.get("corner_radius_m"), "thresholds.corner_radius_m", default=0.0, minimum=0.0
+        ),
+        corner_allowance_m=_number(
+            threshold_data.get("corner_allowance_m"), "thresholds.corner_allowance_m", default=0.0, minimum=0.0
+        ),
+        link_loss_after_s=_number(
+            threshold_data.get("link_loss_after_s"),
+            "thresholds.link_loss_after_s",
+            default=3.0,
+            minimum=0.0,
+            strict_minimum=True,
         ),
     )
     if thresholds.hysteresis_m >= thresholds.cross_track_m:
@@ -363,6 +442,13 @@ def load_config(path: str | Path, course_override: str | Path | None = None) -> 
         )
     )
 
+    feed_data = _mapping(data.get("feed"), "feed")
+    _check_keys(feed_data, {"enabled", "alert_history"}, "feed")
+    feed = FeedConfig(
+        enabled=_boolean(feed_data.get("enabled"), "feed.enabled", default=True),
+        alert_history=_integer(feed_data.get("alert_history"), "feed.alert_history", default=50, minimum=1),
+    )
+
     course_data = _mapping(data.get("course"), "course")
     course = _course_from_config(course_data, config_path, course_override)
 
@@ -374,4 +460,5 @@ def load_config(path: str | Path, course_override: str | Path | None = None) -> 
         status=status,
         course=course,
         config_path=config_path,
+        feed=feed,
     )

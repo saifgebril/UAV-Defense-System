@@ -9,7 +9,7 @@ from pathlib import Path
 
 from .config import ConfigError, load_config
 from .monitor import CourseMonitor
-from .sources import SourceError
+from .sources import ReplaySource, SourceError
 
 
 def _positive_level(value: str) -> str:
@@ -17,6 +17,18 @@ def _positive_level(value: str) -> str:
     if level not in {"DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"}:
         raise argparse.ArgumentTypeError("log level must be DEBUG, INFO, WARNING, ERROR, or CRITICAL")
     return level
+
+
+def _speed(value: str) -> float | None:
+    if value.lower() in {"max", "fast", "0"}:
+        return None
+    try:
+        speed = float(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError("speed must be a positive number or 'max'") from None
+    if not speed > 0:
+        raise argparse.ArgumentTypeError("speed must be a positive number or 'max'")
+    return speed
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -28,6 +40,17 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--course", help="override the course YAML/JSON file")
     parser.add_argument("--connection", help="override telemetry.connection")
     parser.add_argument("--map-output", help="override map.output (relative to the current directory)")
+    parser.add_argument(
+        "--replay",
+        metavar="TLOG",
+        help="replay a saved MAVLink .tlog instead of listening on the network",
+    )
+    parser.add_argument(
+        "--speed",
+        type=_speed,
+        default=1.0,
+        help="replay speed: 1 = real time, 5 = five times faster, 'max' = as fast as possible",
+    )
     parser.add_argument("--no-open", action="store_true", help="do not open the map in a browser")
     parser.add_argument("--log-level", type=_positive_level, default="INFO")
     return parser
@@ -69,9 +92,14 @@ def main(argv: list[str] | None = None) -> int:
     if args.no_open:
         config = replace(config, map=replace(config.map, auto_open=False))
 
-    monitor = CourseMonitor(config)
     try:
-        monitor.run()
+        if args.replay:
+            source = ReplaySource(args.replay, speed=args.speed)
+            log.info("Replaying %s (speed %s)", args.replay, "max" if args.speed is None else f"x{args.speed:g}")
+            monitor = CourseMonitor(config, clock=source.clock, wall_clock=source.wall_clock)
+            monitor.run_source(source)
+        else:
+            CourseMonitor(config).run()
     except SourceError as exc:
         log.error("%s", exc)
         return 1

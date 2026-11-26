@@ -33,6 +33,23 @@ MIN_FIX_TYPE_LABELS = {
 }
 
 
+# MAV_TYPE -> coarse vehicle class used by thresholds and the dashboard.
+_MAV_TYPE_CLASS = {
+    1: "plane",
+    2: "copter", 3: "copter", 4: "copter", 13: "copter", 14: "copter", 15: "copter",
+    10: "rover", 11: "boat", 12: "sub",
+    19: "vtol", 20: "vtol", 21: "vtol", 22: "vtol", 23: "vtol", 24: "vtol", 25: "vtol",
+}
+MAV_TYPE_GCS = 6
+MAV_AUTOPILOT_INVALID = 8
+
+
+def vehicle_class(mav_type: int | None) -> str | None:
+    if mav_type is None:
+        return None
+    return _MAV_TYPE_CLASS.get(int(mav_type), f"type_{int(mav_type)}")
+
+
 def fix_label(fix_type: int | None) -> str:
     if fix_type is None:
         return "UNKNOWN"
@@ -71,6 +88,8 @@ class TelemetryUpdate:
     epv_m: float | None = None
     mode: str | None = None
     armed: bool | None = None
+    time_boot_ms: int | None = None
+    vehicle_type: str | None = None
 
 
 @dataclass(frozen=True)
@@ -116,3 +135,8 @@ class MonitorView:
     mode: str | None
     armed: bool | None
     timestamp_utc: datetime
+    # Appended later (defaults keep older constructors working).
+    time_boot_ms: int | None = None
+    vehicle_type: str | None = None
+    altitude_msl_m: float | None = None
+    cog_source: str | None = None

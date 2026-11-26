@@ -3,7 +3,7 @@ from __future__ import annotations
 import math
 from typing import Any
 
-from .models import TelemetryUpdate
+from .models import MAV_AUTOPILOT_INVALID, MAV_TYPE_GCS, TelemetryUpdate, vehicle_class
 
 MAV_MODE_FLAG_SAFETY_ARMED = 128
 
@@ -43,6 +43,13 @@ def _mode_string(msg: Any) -> str | None:
     return None
 
 
+def _boot_ms(value: Any) -> int | None:
+    result = _number(value)
+    if result is None:
+        return None
+    return int(result)
+
+
 def parse_update(msg: Any) -> TelemetryUpdate | None:
     try:
         message_type = msg.get_type()
@@ -64,6 +71,7 @@ def parse_update(msg: Any) -> TelemetryUpdate | None:
             altitude_m=_accessor(getattr(msg, "alt", None), 1000.0),
             relative_altitude_m=_accessor(getattr(msg, "relative_alt", None), 1000.0),
             ground_speed_mps=speed,
+            time_boot_ms=_boot_ms(getattr(msg, "time_boot_ms", None)),
         )
 
     if message_type == "GPS_RAW_INT":
@@ -104,6 +112,12 @@ def parse_update(msg: Any) -> TelemetryUpdate | None:
         )
 
     if message_type == "HEARTBEAT":
+        # Ground stations (e.g. MAVProxy, sysid 255, MAV_TYPE_GCS) also send
+        # heartbeats. They say nothing about the aircraft's mode or armed state.
+        hb_type = getattr(msg, "type", None)
+        hb_autopilot = getattr(msg, "autopilot", None)
+        if hb_type == MAV_TYPE_GCS or hb_autopilot == MAV_AUTOPILOT_INVALID:
+            return None
         base_mode = getattr(msg, "base_mode", None)
         armed = None
         if base_mode is not None:
@@ -115,6 +129,7 @@ def parse_update(msg: Any) -> TelemetryUpdate | None:
             msg_type=message_type,
             mode=_mode_string(msg),
             armed=armed,
+            vehicle_type=vehicle_class(hb_type),
         )
 
     return None

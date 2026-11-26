@@ -9,7 +9,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
 
+from .alerts import AlertEmitter, Condition
 from .config import AppConfig
+from .feed import TelemetryFeed
 from .geo import haversine_m, initial_bearing_deg, is_usable_position, project_point_to_route
 from .models import (
     MIN_FIX_TYPE_LABELS,
@@ -97,7 +99,35 @@ class CourseMonitor:
         self._rendered_once = False
         self._render_error_logged = False
 
-        self._storage = TelemetryLogger(self.config.telemetry.log_dir or Path("results/logs"), clock)
+        log_dir = self.config.telemetry.log_dir or (self.config.config_path.parent / "results" / "logs")
+        self._storage = TelemetryLogger(log_dir, clock)
+
+        # Machine-readable outputs for the detector / API / dashboard.
+        self._feed: TelemetryFeed | None = None
+        self._alerts: AlertEmitter | None = None
+        if self.config.feed.enabled:
+            self._feed = TelemetryFeed(
+                log_dir,
+                wall_clock=wall_clock,
+                system_id=self.config.telemetry.system_id,
+            )
+            self._alerts = AlertEmitter(
+                log_dir,
+                repeat_s=self.config.thresholds.alert_repeat_s,
+                history=self.config.feed.alert_history,
+            )
+
+        self._t0_mono: float | None = None
+        self._last_msg_mono: float | None = None
+        self._vehicle_type: str | None = None
+        self._time_boot_ms: int | None = None
+        self._altitude_msl_m: float | None = None
+        self._position_age_s: float | None = None
+        self._near_waypoint_m: float | None = None
+        self._effective_threshold_m = self.config.thresholds.cross_track_m
+        self._new_position = False
+        self._last_row_signature: tuple[str, bool] | None = None
+        self._last_row_mono: float | None = None
 
     def _accepts_system(self, msg: Any) -> bool:
         configured = self.config.telemetry.system_id
@@ -116,6 +146,10 @@ class CourseMonitor:
             return
         now = self._clock()
         wall = self._wall_clock()
+        self._last_msg_mono = now
+        if self._t0_mono is None:
+            self._t0_mono = now
+        record_ready = self._feed.update(msg) if self._feed is not None else False
         update = parse_update(msg)
         if update is None:
             return
@@ -146,6 +180,14 @@ class CourseMonitor:
             self._mode = update.mode
         if update.armed is not None:
             self._armed = update.armed
+        if update.vehicle_type is not None:
+            self._vehicle_type = update.vehicle_type
+        if is_fused_position:
+            self._new_position = True
+            if update.time_boot_ms is not None:
+                self._time_boot_ms = update.time_boot_ms
+            if update.altitude_m is not None:
+                self._altitude_msl_m = update.altitude_m
 
         if is_fused_position and (update.lat is not None or update.lon is not None):
             if is_usable_position(update.lat, update.lon):
@@ -157,6 +199,20 @@ class CourseMonitor:
                 self._invalid_coords_mono = now
 
         self._evaluate(now, wall)
+
+        if record_ready and self._feed is not None:
+            record = self._feed.build_record(self._course_fields())
+            if record is not None:
+                self._feed.write(record)
+
+    def _course_fields(self) -> dict[str, Any]:
+        """Course-monitor results appended to every telemetry feed record."""
+        return {
+            "course_status": self._status.value,
+            "cross_track_m": None if self._cross_track_m is None else round(self._cross_track_m, 2),
+            "course_limit_m": round(self._effective_threshold_m, 2),
+            "course_alert_active": self._alert_active,
+        }
 
     def _fix_is_usable(self, now: float) -> tuple[bool, str]:
         stale_after = self.config.telemetry.stale_after_s
@@ -174,6 +230,9 @@ class CourseMonitor:
         previous_status = self._status
         stale_after = self.config.telemetry.stale_after_s
         position_age = now - self._position_mono if self._position_mono is not None else None
+        self._position_age_s = position_age
+        self._effective_threshold_m = self.config.thresholds.cross_track_m
+        self._near_waypoint_m = None
         invalid_recent = (
             self._invalid_coords_mono is not None
             and now - self._invalid_coords_mono <= stale_after
@@ -229,6 +288,14 @@ class CourseMonitor:
                         self._cog_source = "derived"
             projection = project_point_to_route(self.course, self._position.lat, self._position.lon)
             cross_track = projection.distance_m
+            limits = self.config.thresholds
+            if limits.corner_radius_m > 0.0 and limits.corner_allowance_m > 0.0:
+                self._near_waypoint_m = min(
+                    haversine_m(w.lat, w.lon, self._position.lat, self._position.lon)
+                    for w in self.course.waypoints
+                )
+                if self._near_waypoint_m <= limits.corner_radius_m:
+                    self._effective_threshold_m = limits.cross_track_m + limits.corner_allowance_m
             self._last_known = TrackPoint(
                 lat=self._position.lat,
                 lon=self._position.lon,
@@ -264,16 +331,17 @@ class CourseMonitor:
 
         self._update_deviation_alert(now, status, cross_track)
         self._log_status_transition(now, previous_status, status, position_age)
+        self._emit_alerts(now, wall)
 
     def _update_deviation_alert(self, now: float, status: MonitorStatus, cross_track: float | None) -> None:
-        threshold = self.config.thresholds.cross_track_m
+        threshold = self._effective_threshold_m
         hysteresis = self.config.thresholds.hysteresis_m
         if status == MonitorStatus.OK and cross_track is not None and cross_track > threshold:
+            self._alert_text = (
+                f"cross-track error {cross_track:.1f} m exceeds threshold {threshold:.1f} m"
+            )
             if not self._alert_active:
                 self._alert_active = True
-                self._alert_text = (
-                    f"cross-track error {cross_track:.1f} m exceeds threshold {threshold:.1f} m"
-                )
                 self._last_deviation_alert_mono = now
                 self._log.warning("ALERT: %s", self._alert_text)
             elif (
@@ -298,6 +366,86 @@ class CourseMonitor:
                     cross_track,
                     threshold - hysteresis,
                 )
+
+    def _emit_alerts(self, now: float, wall: datetime) -> None:
+        if self._alerts is None:
+            return
+        thresholds = self.config.thresholds
+        stale_after = self.config.telemetry.stale_after_s
+        conditions: dict[str, Condition | None] = {}
+
+        cross_track = self._cross_track_m
+        if self._alert_active and cross_track is not None:
+            limit = self._effective_threshold_m
+            conditions["M1_COURSE_DEVIATION"] = Condition(
+                severity="CRITICAL" if cross_track > 2.0 * limit else "WARNING",
+                description=f"Aircraft is {cross_track:.1f} m off the planned course (limit {limit:.1f} m).",
+                observed=cross_track,
+                threshold=limit,
+                unit="meters",
+                hint="Aircraft left the planned route. Check navigation integrity and the flight mode.",
+            )
+
+        if self._status == MonitorStatus.STALE and thresholds.alert_on_stale:
+            age = self._position_age_s or 0.0
+            conditions["M2_GPS_STALE"] = Condition(
+                severity="CRITICAL",
+                description=f"GPS position is stale ({age:.1f} s old; limit {stale_after:.1f} s). Position data is not current.",
+                observed=age,
+                threshold=stale_after,
+                unit="seconds",
+                hint="Position updates stopped. Possible GPS loss, jamming or telemetry interruption.",
+                confidence=0.95,
+            )
+
+        # Not an alert while the very first GPS_RAW_INT has simply not arrived yet.
+        fix_known = self._fix_type is not None or self._invalid_coords_mono is not None
+        if self._status == MonitorStatus.INVALID_FIX and thresholds.alert_on_invalid_fix and fix_known:
+            fix = self._fix_type if self._fix_type is not None else -1
+            conditions["M3_GPS_INVALID_FIX"] = Condition(
+                severity="CRITICAL" if 0 <= fix < 2 else "WARNING",
+                description=(
+                    f"GPS fix is invalid or below the required quality: {self._status_detail} "
+                    f"(fix {fix_label(self._fix_type)}, satellites {self._satellites if self._satellites is not None else '--'})."
+                ),
+                observed=float(fix),
+                threshold=float(self.config.telemetry.min_fix_type),
+                unit="fix_type",
+                hint="Position may be unreliable. Possible GPS jamming or poor reception.",
+            )
+
+        if self._last_msg_mono is not None:
+            silent = now - self._last_msg_mono
+            if silent > thresholds.link_loss_after_s:
+                conditions["M4_LINK_LOSS"] = Condition(
+                    severity="CRITICAL",
+                    description=(
+                        f"Heartbeat lost: no MAVLink telemetry for {silent:.1f} s "
+                        f"(link timeout {thresholds.link_loss_after_s:.1f} s)."
+                    ),
+                    observed=silent,
+                    threshold=thresholds.link_loss_after_s,
+                    unit="seconds",
+                    hint="Telemetry link is down. The aircraft state is unknown until it recovers.",
+                    confidence=0.95,
+                )
+
+        known = self._last_known or self._position
+        context = {
+            "flight_mode": self._mode,
+            "is_armed": self._armed,
+            "lat": None if known is None else round(known.lat, 7),
+            "lon": None if known is None else round(known.lon, 7),
+            "alt_rel_m": None if self._relative_altitude_m is None else round(self._relative_altitude_m, 2),
+            "groundspeed_mps": None if self._speed_mps is None else round(self._speed_mps, 2),
+        }
+        t0 = self._t0_mono if self._t0_mono is not None else now
+        events = self._alerts.observe(now, now - t0, wall.timestamp(), conditions, context)
+        for event in events:
+            self._log.info(
+                "ALERT EVENT %s %s %s: %s",
+                event["alert_id"], event["state"], event["rule_id"], event["description"],
+            )
 
     def _log_status_transition(
         self,
@@ -352,7 +500,7 @@ class CourseMonitor:
             last_update_utc=self._position.timestamp_utc if self._position is not None else None,
             age_s=age,
             cross_track_m=self._cross_track_m if current else None,
-            threshold_m=self.config.thresholds.cross_track_m,
+            threshold_m=self._effective_threshold_m,
             hysteresis_m=self.config.thresholds.hysteresis_m,
             projection=self._projection if current else None,
             alert_active=self._alert_active,
@@ -362,6 +510,10 @@ class CourseMonitor:
             mode=self._mode,
             armed=self._armed,
             timestamp_utc=wall,
+            time_boot_ms=self._time_boot_ms,
+            vehicle_type=self._vehicle_type,
+            altitude_msl_m=self._altitude_msl_m if current else None,
+            cog_source=self._cog_source if current else None,
         )
 
     def snapshot(self) -> MonitorView:
@@ -432,7 +584,20 @@ class CourseMonitor:
                     self._render_error_logged = True
 
         if self._status != MonitorStatus.NO_DATA:
-            self._storage.log(view)
+            row_signature = (self._status.value, self._alert_active)
+            write_row = (
+                self._new_position
+                or row_signature != self._last_row_signature
+                or (
+                    self._status != MonitorStatus.OK
+                    and (self._last_row_mono is None or now - self._last_row_mono >= 1.0)
+                )
+            )
+            if write_row:
+                self._storage.log(view)
+                self._last_row_signature = row_signature
+                self._last_row_mono = now
+        self._new_position = False
 
         return view
 
@@ -465,10 +630,17 @@ class CourseMonitor:
                 if message is not None:
                     self.ingest(message)
                 self.tick()
+                if message is None and getattr(source, "exhausted", False):
+                    self._log.info("Replay finished: %s messages", getattr(source, "messages_read", "?"))
+                    break
         except KeyboardInterrupt:
             self._log.info("Stopped by operator")
         finally:
             self._storage.close()
+            if self._feed is not None:
+                self._feed.close()
+            if self._alerts is not None:
+                self._alerts.close()
             close = getattr(source, "close", None)
             if close is not None:
                 close()
