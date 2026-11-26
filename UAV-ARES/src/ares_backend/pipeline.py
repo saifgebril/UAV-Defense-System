@@ -1,0 +1,155 @@
+from __future__ import annotations
+
+import logging
+import threading
+import time
+from typing import Any, Protocol
+
+from .adapters import DetectorAdapter, ImpactAdapter
+from .config import BackendConfig
+from .store import RESOLVED, StateStore
+from .tail import JsonlTailer
+
+LOGGER = logging.getLogger("ares_backend")
+
+MONITOR_SOURCE = "course_monitor"
+
+
+class _Detector(Protocol):
+    def process(self, record: dict[str, Any]) -> list[dict[str, Any]]: ...
+    def reset(self) -> None: ...
+    def status(self) -> dict[str, Any]: ...
+
+
+class Pipeline:
+    """Feed record -> detector -> mission impact -> store.
+
+    ``step()`` does one poll cycle (used directly by the tests); ``start()`` runs it in a
+    background thread every ``poll_interval_s``.
+    """
+
+    def __init__(
+        self,
+        config: BackendConfig,
+        *,
+        detector: _Detector | None = None,
+        impact: ImpactAdapter | None = None,
+        store: StateStore | None = None,
+    ) -> None:
+        self.config = config
+        self.store = store or StateStore(config.pipeline.max_alerts, config.pipeline.max_track_points)
+        self.detector = detector
+        if self.detector is None and config.detector.enabled:
+            self.detector = DetectorAdapter(config.detector.src_path, config.detector.vehicle_type)
+        self.impact = impact
+        if self.impact is None and config.mission_impact.enabled:
+            self.impact = ImpactAdapter(config.mission_impact.src_path, config.mission_file)
+        self._feed = JsonlTailer(config.feed_dir, "telemetry_feed_*.jsonl")
+        self._alerts = JsonlTailer(config.feed_dir, "alerts_*.jsonl")
+        self._seen_run = False
+        self._thread: threading.Thread | None = None
+        self._stop = threading.Event()
+        self.started_at = time.time()
+        self.cycles = 0
+        self.last_error: str | None = None
+
+    # -- one cycle -----------------------------------------------------------------
+    def step(self) -> int:
+        self.cycles += 1
+        records, new_run = self._feed.poll()
+        if new_run:
+            if self._seen_run and self.config.pipeline.reset_on_new_run:
+                LOGGER.info("New feed file %s: starting a fresh run", self._feed.current)
+                self.store.reset()
+                if self.detector is not None:
+                    self.detector.reset()
+            self._seen_run = True
+        for record in records:
+            self._handle_record(record)
+        monitor_events, _ = self._alerts.poll()
+        for event in monitor_events:
+            self._handle_alert(event)
+        return len(records) + len(monitor_events)
+
+    def _handle_record(self, record: dict[str, Any]) -> None:
+        self.store.set_telemetry(record)
+        if self.detector is None:
+            return
+        for alert in self.detector.process(record):
+            self._handle_alert(alert)
+
+    def _handle_alert(self, alert: dict[str, Any]) -> None:
+        event = dict(alert)
+        event.setdefault("source", MONITOR_SOURCE)
+        if self.impact is not None:
+            # The impact is worked out once, when the alert first appears. Repeats (ACTIVE) and the
+            # resolution inherit it: the type of an alert does not change, and the detector's
+            # repeat texts start with "(Heartbeat)", which the classifier would read as link loss.
+            previous = self.store.episode(str(event.get("alert_id")))
+            if previous is not None and "impact" in previous:
+                for key in ("affected_waypoint", "affected_waypoint_reason", "impact"):
+                    if key in previous:
+                        event[key] = previous[key]
+            elif event.get("state") != RESOLVED:
+                telemetry, _, _ = self.store.telemetry()
+                last_known = None
+                if (
+                    telemetry
+                    and telemetry.get("lat") is not None
+                    and telemetry.get("lon") is not None
+                    and not (telemetry["lat"] == 0 and telemetry["lon"] == 0)  # (0, 0) = no position yet
+                ):
+                    last_known = {"lat": telemetry["lat"], "lon": telemetry["lon"]}
+                event.update(self.impact.enrich(event, last_known))
+        self.store.add_event(event)
+
+    # -- thread --------------------------------------------------------------------
+    def start(self) -> None:
+        if self._thread is not None and self._thread.is_alive():
+            return
+        self._stop.clear()
+        self._thread = threading.Thread(target=self._run, name="ares-pipeline", daemon=True)
+        self._thread.start()
+
+    def _run(self) -> None:
+        while not self._stop.is_set():
+            try:
+                self.step()
+                self.last_error = None
+            except Exception as exc:  # keep the demo alive; the error shows in /api/status
+                self.last_error = f"{type(exc).__name__}: {exc}"
+                LOGGER.exception("Pipeline cycle failed")
+            self._stop.wait(self.config.pipeline.poll_interval_s)
+
+    def stop(self) -> None:
+        self._stop.set()
+        if self._thread is not None:
+            self._thread.join(timeout=2.0)
+
+    def reset(self) -> None:
+        """Clear the dashboard state (does not touch the aircraft or the files)."""
+        self.store.reset()
+        if self.detector is not None:
+            self.detector.reset()
+
+    # -- status --------------------------------------------------------------------
+    def status(self) -> dict[str, Any]:
+        telemetry, age, _ = self.store.telemetry()
+        return {
+            "running": bool(self._thread and self._thread.is_alive()),
+            "uptime_s": round(time.time() - self.started_at, 1),
+            "cycles": self.cycles,
+            "last_error": self.last_error,
+            "feed_dir": str(self.config.feed_dir),
+            "feed_file": str(self._feed.current) if self._feed.current else None,
+            "alerts_file": str(self._alerts.current) if self._alerts.current else None,
+            "records_total": self.store.records_total,
+            "telemetry_age_s": None if age is None else round(age, 2),
+            "vehicle_type": (telemetry or {}).get("vehicle_type"),
+            "bad_lines": self._feed.bad_lines + self._alerts.bad_lines,
+            "alerts_total": len(self.store.alerts()),
+            "alerts_active": self.store.active_count(),
+            "run_id": self.store.run_id,
+            "detector": self.detector.status() if self.detector is not None else {"enabled": False},
+            "mission_impact": self.impact.status() if self.impact is not None else {"enabled": False},
+        }

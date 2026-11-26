@@ -1,0 +1,85 @@
+# ARES Disruptor - Vehicle Threshold Configuration
+# Vehicle Profile: ArduPlane (Fixed-Wing SITL)
+# Empirical Reference: data/processed/baseline_profile.json
+
+vehicle_type: "plane"
+
+# Flight State & Safety Guards
+guards:
+  cold_start_s: 10.0          # Suppress alerts during EKF/sensor boot stabilization
+  min_airborne_alt_m: 5.0     # Require relative altitude >= 5m for aerodynamic rules
+  require_armed: true         # Require aircraft to be armed (is_armed == 1)
+  min_gps_displacement_m: 0.3 # Filter sub-meter GPS noise jitter
+  min_gps_dt_s: 0.05          # Suppress zero/duplicate timestamp updates
+
+# Rule 1: Kinematic Implied Velocity (GPS Step Jumps)
+# Justification: Cruise airspeed is 22.2 m/s (max 28.4 m/s). 
+# Due to 4-5 Hz GPS packet arrival bunching over asynchronous UDP, 
+# discrete dx/dt peaks at 46.1 m/s during nominal flight. 
+# Warning is set at 48.0 m/s and Critical at 55.0 m/s to prevent false alarms.
+R1_KINEMATIC:
+  warning_mps: 48.0
+  critical_mps: 55.0
+  persistence: 2
+  clearance: 5
+
+# Rule 2: Airspeed vs Groundspeed Discrepancy
+# Justification: Baseline normal flight max discrepancy was 2.43 m/s.
+# Warning at 8.0 m/s (sensor icing/wind gradient), Critical at 14.0 m/s (spoofing/stall risk).
+R2_SPEED_DELTA:
+  warning_mps: 8.0
+  critical_mps: 14.0
+  persistence: 5
+  clearance: 5
+
+# Rule 3: GPS Signal Health & Jamming
+# Justification: Nominal flight maintains 3D Fix (fix=3), 10 satellites, EPH 0.6-1.2m.
+# Critical alert if fix drops below 2 (NO_FIX) or satellites < 4.
+R3_GPS_HEALTH:
+  min_fix_type: 3
+  min_satellites: 6
+  max_eph_m: 3.0
+  critical_max_sats: 3
+  critical_min_fix: 1
+  persistence: 3
+  clearance: 5
+
+# Rule 5: Raw GPS vs Fused EKF Position Divergence
+# Justification: Nominal flight raw GPS vs EKF divergence max was 16.2m (ZOH lag + antenna offset).
+# Warning at 25.0m, Critical at 35.0m.
+R5_GPS_EKF_DIV:
+  warning_m: 25.0
+  critical_m: 35.0
+  persistence: 3
+  clearance: 5
+
+# Rule 6: GPS Velocity Trend vs Reported Groundspeed (Slow Drift SC-01b)
+# Justification: Compares 5s windowed GPS displacement speed against reported groundspeed.
+# Baseline discrepancy was mean 0.66 m/s, max 2.43 m/s.
+# Warning at 4.5 m/s cleanly catches 5.2 m/s slow drift without false alarms.
+R6_DRIFT:
+  window_duration_s: 5.0
+  min_window_samples: 8
+  min_window_dt_s: 3.0
+  warning_mps: 4.5
+  critical_mps: 7.0
+  persistence: 6
+  clearance: 5
+
+# Rule 4: Vertical Navigation & Altitude Consistency (SC-03)
+# Justification: Empirical airborne max |raw_alt - alt_msl| was 5.78m and max |d(alt_rel)/dt| was 10.57 m/s.
+R4_VERTICAL:
+  max_alt_rate_mps: 12.0
+  max_alt_disagreement_m: 25.0
+  persistence: 2
+  clearance: 5
+
+# Rule 7: Attitude Limit Breach (Maps to SC-03 v3.0 attitude check while preserving R6_DRIFT)
+# Justification: Empirical airborne max |roll| was 56.34 deg (p99=53.71) and max |pitch| was 19.31 deg.
+R7_ATTITUDE:
+  roll_warning_deg: 65.0
+  roll_critical_deg: 75.0
+  pitch_warning_deg: 45.0
+  pitch_critical_deg: 60.0
+  persistence: 2
+  clearance: 5

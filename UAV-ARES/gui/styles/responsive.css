@@ -1,0 +1,126 @@
+/**
+ * UAV Defense Platform Ground Dashboard
+ * Responsive Media Queries
+ *
+ * Targets breakpoints: >=1920px, 1440px, 1024px, 768px, 390px
+ */
+
+/* 1440px adjustments */
+@media (max-width: 1440px) {
+  :root {
+    --details-width: 400px;
+  }
+  .summary-cards-grid {
+    gap: 12px;
+  }
+}
+
+/* 1024px adjustments (Small Desktop / Tablet Landscape) */
+@media (max-width: 1024px) {
+  :root {
+    --sidebar-width: 72px;
+    --details-width: 380px;
+  }
+  .sidebar-brand,
+  .sidebar-nav li a span:not(.nav-badge),
+  .sidebar-footer {
+    display: none;
+  }
+  .sidebar-nav li a {
+    justify-content: center;
+    padding: 12px 0;
+  }
+  .nav-badge {
+    position: absolute;
+    top: 4px;
+    right: 8px;
+    margin-left: 0;
+  }
+  .summary-cards-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .overview-layout-container {
+    grid-template-columns: 1fr;
+  }
+  .overview-middle-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* 768px adjustments (Tablet Portrait) */
+@media (max-width: 768px) {
+  #app {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "topbar"
+      "main";
+  }
+  aside#sidebar-container {
+    position: fixed;
+    top: var(--topbar-height);
+    left: -220px;
+    bottom: 0;
+    width: 220px;
+    transition: left 0.25s ease-in-out;
+    box-shadow: 4px 0 16px rgba(0, 0, 0, 0.6);
+  }
+  aside#sidebar-container.open {
+    left: 0;
+  }
+  .sidebar-brand,
+  .sidebar-nav li a span:not(.nav-badge),
+  .sidebar-footer {
+    display: block;
+  }
+  .sidebar-nav li a {
+    justify-content: flex-start;
+    padding: 10px 12px;
+  }
+  .nav-badge {
+    position: static;
+    margin-left: auto;
+  }
+
+  main#main-container {
+    padding: 12px;
+  }
+  .topbar-branding h2 {
+    font-size: 13px;
+  }
+  .topbar-branding span {
+    display: none;
+  }
+  .clock-display {
+    display: none;
+  }
+  .incident-details-panel {
+    width: 100vw;
+  }
+  .queue-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .queue-search-box {
+    width: 100%;
+  }
+}
+
+/* 390px adjustments (Mobile phones e.g. iPhone) */
+@media (max-width: 390px) {
+  .summary-cards-grid {
+    grid-template-columns: 1fr;
+  }
+  .card-main-value {
+    font-size: 22px;
+  }
+  .topbar-statuses {
+    display: none;
+  }
+  .map-card {
+    min-height: 280px;
+  }
+  .map-legend-overlay {
+    font-size: 10px;
+    padding: 6px 8px;
+  }
+}

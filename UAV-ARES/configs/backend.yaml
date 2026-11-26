@@ -1,0 +1,31 @@
+# ARES backend: feed -> detector -> mission impact -> API.
+# Run:  PYTHONPATH=src python -m ares_backend --config configs/backend.yaml
+# Paths are relative to this file. Read-only: nothing here sends a command to the aircraft.
+
+# Folder the course monitor writes to (telemetry.log_dir in its config, e.g. examples/monitor.vm.yaml).
+feed_dir: "../results/vm/logs"   # must equal telemetry.log_dir in examples/monitor.vm.yaml (relative to examples/)
+
+# The mission the aircraft flies (.waypoints or course YAML); used for "affected waypoint".
+# Use the same file as the course monitor.
+mission_file: "../examples/demo_course.waypoints"
+
+detector:
+  enabled: true
+  src_path: "../vendor/ares_anomaly_detector/src"   # Yassin's detector (willix_7 @ 90e4f43), vendored unchanged: see vendor/VENDOR.md
+  vehicle_type: plane                                # picks vendor/ares_anomaly_detector/thresholds/<vehicle_type>.yaml
+
+mission_impact:
+  enabled: true
+  src_path: "../vendor/mission_impact/src/shared"    # Belal's mission impact (Belal-Ashraf @ ec83508): folder that contains the mission_impact package
+
+api:
+  host: "127.0.0.1"        # this machine only. For the VM / three-laptop demo start with:  python main.py --host 0.0.0.0
+  port: 8000               # (there is no login yet: only expose it on a trusted, closed network)
+  cors_origins: []         # the dashboard is served by this backend (/ui/), so it needs no cross-origin access
+  ws_interval_s: 0.25
+
+pipeline:
+  poll_interval_s: 0.2
+  max_alerts: 500
+  max_track_points: 2000
+  reset_on_new_run: true   # a new feed file (new monitor run) clears the dashboard

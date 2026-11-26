@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="ie=edge">
+  <title>UAV Defense Platform — Ground Control &amp; Monitoring Dashboard</title>
+
+  <!-- Strict Air-Gapped Network Design: Zero External Font/CDN Links -->
+  <link rel="stylesheet" href="styles/main.css">
+  <link rel="stylesheet" href="styles/dashboard.css">
+  <link rel="stylesheet" href="styles/responsive.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar-container" role="navigation" aria-label="Main Sidebar Navigation"></aside>
+
+    <!-- Topbar Header -->
+    <header id="topbar-container" role="banner"></header>
+
+    <!-- Main Operational Workspace -->
+    <main id="main-container" role="main"></main>
+  </div>
+
+  <!-- Pure ES Modules Application Bootstrap -->
+  <script type="module" src="src/dashboard/app.js"></script>
+</body>
+</html>
