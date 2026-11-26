@@ -31,6 +31,8 @@ thresholds:
   corner_radius_m: 150.0
   corner_allowance_m: 35.0
   link_loss_after_s: 3.0
+  # A GPS that has not locked yet on the ground is normal: only alert while armed.
+  alert_only_when_armed: true
 
 track:
   max_points: 2000

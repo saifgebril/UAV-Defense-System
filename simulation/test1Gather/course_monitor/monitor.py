@@ -374,8 +374,11 @@ class CourseMonitor:
         stale_after = self.config.telemetry.stale_after_s
         conditions: dict[str, Condition | None] = {}
 
+        # On the ground, before arming, a GPS without a lock is normal: no course/GPS alerts.
+        armed_ok = (not thresholds.alert_only_when_armed) or self._armed is True
+
         cross_track = self._cross_track_m
-        if self._alert_active and cross_track is not None:
+        if armed_ok and self._alert_active and cross_track is not None:
             limit = self._effective_threshold_m
             conditions["M1_COURSE_DEVIATION"] = Condition(
                 severity="CRITICAL" if cross_track > 2.0 * limit else "WARNING",
@@ -386,7 +389,7 @@ class CourseMonitor:
                 hint="Aircraft left the planned route. Check navigation integrity and the flight mode.",
             )
 
-        if self._status == MonitorStatus.STALE and thresholds.alert_on_stale:
+        if armed_ok and self._status == MonitorStatus.STALE and thresholds.alert_on_stale:
             age = self._position_age_s or 0.0
             conditions["M2_GPS_STALE"] = Condition(
                 severity="CRITICAL",
@@ -400,7 +403,7 @@ class CourseMonitor:
 
         # Not an alert while the very first GPS_RAW_INT has simply not arrived yet.
         fix_known = self._fix_type is not None or self._invalid_coords_mono is not None
-        if self._status == MonitorStatus.INVALID_FIX and thresholds.alert_on_invalid_fix and fix_known:
+        if armed_ok and self._status == MonitorStatus.INVALID_FIX and thresholds.alert_on_invalid_fix and fix_known:
             fix = self._fix_type if self._fix_type is not None else -1
             conditions["M3_GPS_INVALID_FIX"] = Condition(
                 severity="CRITICAL" if 0 <= fix < 2 else "WARNING",

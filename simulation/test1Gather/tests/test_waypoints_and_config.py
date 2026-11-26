@@ -67,13 +67,14 @@ def test_new_threshold_and_feed_settings(tmp_path) -> None:
     write_mission(tmp_path / "m.waypoints", [wpl_line(0, 16, 1.0, 2.0), wpl_line(1, 16, 1.001, 2.0)])
     (tmp_path / "monitor.yaml").write_text(
         "course:\n  file: m.waypoints\n"
-        "thresholds:\n  corner_radius_m: 120\n  corner_allowance_m: 35\n  link_loss_after_s: 4\n"
+        "thresholds:\n  corner_radius_m: 120\n  corner_allowance_m: 35\n  link_loss_after_s: 4\n  alert_only_when_armed: true\n"
         "feed:\n  enabled: false\n  alert_history: 10\n",
         encoding="utf-8")
     config = load_config(tmp_path / "monitor.yaml")
     assert config.thresholds.corner_radius_m == 120.0
     assert config.thresholds.corner_allowance_m == 35.0
     assert config.thresholds.link_loss_after_s == 4.0
+    assert config.thresholds.alert_only_when_armed is True
     assert config.feed.enabled is False and config.feed.alert_history == 10
 
 

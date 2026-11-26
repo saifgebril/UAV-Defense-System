@@ -370,3 +370,23 @@ def test_no_invalid_fix_alert_before_the_first_gps_message(tmp_path) -> None:
     clock.advance(0.2)
     monitor.ingest(gps_raw(0.0, 0.005))
     assert not [e for e in events_of(tmp_path) if e["rule_id"] == "M3_GPS_INVALID_FIX"]
+
+
+def test_alert_only_when_armed_silences_ground_gps_alerts_but_not_link_loss(tmp_path) -> None:
+    clock = FakeClock()
+    monitor = make_monitor(tmp_path, clock, thresholds={"alert_only_when_armed": True})
+    monitor.ingest(plane_heartbeat(base_mode=0))  # disarmed
+    feed(monitor, 0.0, 0.005, fix_type=1)  # no GPS lock yet
+    assert monitor.snapshot().status == MonitorStatus.INVALID_FIX
+    clock.advance(6.0)  # and then silence
+    monitor.snapshot()
+    rules = {e["rule_id"] for e in events_of(tmp_path)}
+    assert rules == {"M4_LINK_LOSS"}
+
+
+def test_alert_only_when_armed_still_alerts_when_armed(tmp_path) -> None:
+    clock = FakeClock()
+    monitor = make_monitor(tmp_path, clock, thresholds={"alert_only_when_armed": True})
+    monitor.ingest(plane_heartbeat(base_mode=128))
+    feed(monitor, 0.0, 0.005, fix_type=1)
+    assert "M3_GPS_INVALID_FIX" in {e["rule_id"] for e in events_of(tmp_path)}

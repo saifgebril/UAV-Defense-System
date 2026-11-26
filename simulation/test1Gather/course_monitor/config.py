@@ -38,6 +38,9 @@ class ThresholdConfig:
     corner_allowance_m: float = 0.0
     # No MAVLink message of any kind for this long = telemetry link lost.
     link_loss_after_s: float = 3.0
+    # Only raise course / GPS alerts while the aircraft is armed (a GPS that has not locked
+    # yet on the ground is normal). Link loss is always reported.
+    alert_only_when_armed: bool = False
 
 
 @dataclass(frozen=True)
@@ -339,7 +342,7 @@ def load_config(path: str | Path, course_override: str | Path | None = None) -> 
         threshold_data,
         {
             "cross_track_m", "hysteresis_m", "alert_repeat_s", "alert_on_stale",
-            "alert_on_invalid_fix", "corner_radius_m", "corner_allowance_m", "link_loss_after_s",
+            "alert_on_invalid_fix", "corner_radius_m", "corner_allowance_m", "link_loss_after_s", "alert_only_when_armed",
         },
         "thresholds",
     )
@@ -379,6 +382,9 @@ def load_config(path: str | Path, course_override: str | Path | None = None) -> 
         ),
         corner_allowance_m=_number(
             threshold_data.get("corner_allowance_m"), "thresholds.corner_allowance_m", default=0.0, minimum=0.0
+        ),
+        alert_only_when_armed=_boolean(
+            threshold_data.get("alert_only_when_armed"), "thresholds.alert_only_when_armed", default=False
         ),
         link_loss_after_s=_number(
             threshold_data.get("link_loss_after_s"),
