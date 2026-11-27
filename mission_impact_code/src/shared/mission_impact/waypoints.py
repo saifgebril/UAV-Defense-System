@@ -58,7 +58,7 @@ def load_course_yaml(path) -> list[Waypoint]:
         except (KeyError, TypeError, ValueError):
             raise ValueError(f"{path} waypoint {i}: needs numeric lat and lon") from None
         _check(lat, lon, f"{path} waypoint {i}")
-        alt = float(w.get("alt_m", w.get("alt", 0.0)))
+        alt = float(w.get("alt_m", w.get("alt", 0.0)) or 0.0)  # altitude is optional
         out.append(Waypoint(i, str(w.get("name") or f"WP{i}"), lat, lon, alt))
     return out
 

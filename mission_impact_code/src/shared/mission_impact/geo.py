@@ -1,6 +1,6 @@
 import math
 
-R = 6371000.0
+R = 6371008.8  # same as course_monitor/geo.py
 _DIRS = ["NORTH", "NORTHEAST", "EAST", "SOUTHEAST", "SOUTH", "SOUTHWEST", "WEST", "NORTHWEST"]
 
 
