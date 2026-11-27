@@ -82,3 +82,75 @@ def test_loader_bad(tmp_path):
 def test_adapter():
     a = adapt_yassin_alert({"rule_name": "gps_jump", "description": "d", "telemetry_context": {"lat": 1, "lon": 2}})
     assert a["rule"] == "gps_jump" and a["lat"] == 1 and a["message"] == "d"
+
+
+# ---- tests against the real team files (copied into tests/mission_impact/data) ----
+DATA = pathlib.Path(__file__).resolve().parent / "data"
+
+
+def test_real_course_yaml_loads():
+    w = load_mission_waypoints(DATA / "course.yaml")
+    assert [x.name for x in w][:3] == ["HOME", "NORTHWEST", "NORTHEAST"] and len(w) == 6
+    assert all(x.alt_m == 0.0 for x in w)  # no altitude in the real file
+
+
+@pytest.mark.parametrize("rule_id,frag", [
+    ("R1_KINEMATIC", "may be spoofed"), ("R5_GPS_EKF_DIV", "disagrees with GPS"),
+    ("R6_DRIFT", "Slow position drift"), ("R7_DRIFT", "Slow position drift"),
+    ("R3_GPS_HEALTH", "GPS degraded"), ("R2_SPEED_DELTA", "Airspeed and groundspeed"),
+    ("R4_VERTICAL", "may affect the mission"), ("R99_NEW", "may affect the mission")])
+def test_rule_id_table(rule_id, frag):
+    r = assess_mission_impact(alert("whatever", rule_id=rule_id), WPS)
+    # rule_id decides; unknown rules with no keyword hint get the generic text
+    assert frag in r["impact"]
+
+
+def test_alert_type_field_wins():
+    r = assess_mission_impact(alert("x", rule_id="R1_KINEMATIC", alert_type="gps_health"), WPS)
+    assert "GPS degraded" in r["impact"]
+
+
+def test_zero_zero_position_is_no_position():
+    a = alert("x", rule_id="R1_KINEMATIC"); a["lat"] = a["lon"] = 0.0
+    assert assess_mission_impact(a, WPS)["affected_waypoint"] is None
+    assert assess_mission_impact(a, WPS, last_known=POS)["affected_waypoint"]["name"] == "WP2"
+
+
+def _real_alerts(name):
+    import json
+    return json.loads((DATA / f"alerts_{name}.json").read_text())
+
+
+@pytest.mark.parametrize("name", ["sc01", "sc01b", "sc02"])
+def test_real_alerts_through_adapter(name, capsys):
+    wps = load_mission_waypoints(DATA / "course.yaml")
+    raw = _real_alerts(name)
+    with capsys.disabled():
+        print(f"\n--- {name} ({len(raw)} alerts) ---")
+    for a in raw:
+        before = copy.deepcopy(a)
+        r = assess_mission_impact(adapt_yassin_alert(a), wps)
+        assert a == before
+        assert r["affected_waypoint"] and "may affect the mission" not in r["impact"]
+        assert r["severity"] == a["severity"]
+    for a in raw[:5]:
+        r = assess_mission_impact(adapt_yassin_alert(a), wps)
+        with capsys.disabled():
+            print(f"{a['rule_id']:15} {a['state']:9} -> {r['affected_waypoint']['name']:14} "
+                  f"({r['affected_waypoint']['distance_m']:.0f} m) | {r['impact']}")
+
+
+def test_geo_matches_course_monitor():
+    cm = pytest.importorskip("course_monitor.geo")
+    from course_monitor.models import Course, Waypoint as W
+    from shared.mission_impact.geo import distance_to_segment_m
+    pts = [(-35.3596, 149.1673), (-35.3612, 149.1681), (-35.3640, 149.1660),
+           (-35.3625, 149.1700), (-35.3600, 149.1650)]
+    wps = load_mission_waypoints(DATA / "course.yaml")
+    course = Course(tuple(W(w.lat, w.lon, w.name) for w in wps))
+    for lat, lon in pts:
+        for w in wps:
+            assert haversine_m(lat, lon, w.lat, w.lon) == pytest.approx(cm.haversine_m(lat, lon, w.lat, w.lon), abs=0.5)
+        proj = cm.project_point_to_route(course, lat, lon)
+        mine = min(distance_to_segment_m(lat, lon, a, b) for a, b in zip(wps, wps[1:]))
+        assert mine == pytest.approx(proj.distance_m, abs=0.5)
