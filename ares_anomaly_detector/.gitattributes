@@ -1,0 +1,14 @@
+# Normalize text to LF so the vendored copies and the team's SHA-256 integrity
+# check (UAV-ARES/run_tests.py) match the willix_7 originals.
+* text=auto eol=lf
+*.csv  text eol=lf
+*.json text eol=lf
+*.py   text eol=lf
+*.yaml text eol=lf
+*.yml  text eol=lf
+*.md   text eol=lf
+*.txt  text eol=lf
+# Binary payloads must never be line-ending normalized.
+*.tlog      binary
+*.tlog.raw  binary
+*.png       binary

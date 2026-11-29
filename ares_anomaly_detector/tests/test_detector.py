@@ -1,4 +1,5 @@
 import csv
+import math
 import sys
 from pathlib import Path
 import pytest
@@ -28,8 +29,10 @@ def make_frame(
     fix_type: int = 3,
     satellites: int = 10,
     eph: float = 1.1,
+    vx: float | None = None,
+    vy: float | None = None,
 ):
-    return {
+    row = {
         "relative_time_sec": str(t),
         "flight_mode": flight_mode,
         "is_armed": is_armed,
@@ -44,6 +47,13 @@ def make_frame(
         "satellites_visible": str(satellites),
         "eph": str(eph),
     }
+    # EKF velocity (north, east). Only written when provided so existing tests
+    # keep their vx=vy=0 default behaviour.
+    if vx is not None:
+        row["vx"] = str(vx)
+    if vy is not None:
+        row["vy"] = str(vy)
+    return row
 
 
 def warm_up_detector(det: AnomalyDetector, start_t: float = 0.0, end_t: float = 11.0, dt: float = 0.25):
@@ -246,3 +256,96 @@ def test_r7_attitude_breach():
     a1 = det.process_frame(f1)
     a2 = det.process_frame(f2)
     assert any(a.rule_id == "R7_ATTITUDE" and a.state == "TRIGGERED" for a in (a1 + a2))
+
+
+# ---------------------------------------------------------------------------
+# R6 held-offset latch (week-10 task 1): a GPS offset that is ramped and then
+# HELD must keep R6 active until the offset is removed, and turning on its own
+# must not raise it (the gap is computed as a vector vs the EKF velocity).
+# ---------------------------------------------------------------------------
+MPD_LAT = 111139.0
+LAT0 = -35.3632622
+LON0 = 149.1652374
+
+
+def _fly_north_with_offset(det, offset_m=120.0, warm_s=12.0, ramp_s=15.0,
+                           hold_s=50.0, clear_s=0.0, v=22.0, dt=0.25):
+    """Fly due north at v m/s (vx=v, vy=0). After warm-up, ramp a GPS position
+    offset 0 -> offset_m over ramp_s, hold it for hold_s, then (if clear_s > 0)
+    return it to 0 over clear_s followed by a 10 s clean tail. Returns alerts."""
+    emitted = []
+    t = 0.0
+    true_n = 0.0
+    t_ramp_end = warm_s + ramp_s
+    t_hold_end = t_ramp_end + hold_s
+    t_clear_end = t_hold_end + clear_s
+    end = t_clear_end + (10.0 if clear_s > 0.0 else 0.0)
+    while t <= end + 1e-9:
+        true_n += v * dt
+        if t < warm_s:
+            off = 0.0
+        elif t < t_ramp_end:
+            off = offset_m * (t - warm_s) / ramp_s
+        elif t < t_hold_end:
+            off = offset_m
+        elif clear_s > 0.0 and t < t_clear_end:
+            off = offset_m * (1.0 - (t - t_hold_end) / clear_s)
+        else:
+            off = offset_m if clear_s <= 0.0 else 0.0
+        raw_lat = LAT0 + (true_n + off) / MPD_LAT
+        emitted += det.process_frame(
+            make_frame(t=t, raw_lat=raw_lat, fused_lat=raw_lat, alt_rel=50.0,
+                       groundspeed=v, airspeed=v, vx=v, vy=0.0)
+        )
+        t += dt
+    return emitted
+
+
+def test_r6_held_offset_latches_through_hold():
+    det = AnomalyDetector("plane")
+    events = _fly_north_with_offset(det, offset_m=120.0, ramp_s=15.0, hold_s=50.0)
+    r6 = [a for a in events if a.rule_id == "R6_DRIFT"]
+    assert any(a.state == "TRIGGERED" for a in r6)
+    # The spoof never ends -> R6 must never resolve and must stay ACTIVE at the end.
+    assert all(a.state != "RESOLVED" for a in r6)
+    assert r6[-1].state == "ACTIVE"
+
+
+def test_r6_held_offset_resolves_after_spoof_cleared():
+    det = AnomalyDetector("plane")
+    events = _fly_north_with_offset(det, offset_m=120.0, ramp_s=15.0, hold_s=30.0, clear_s=20.0)
+    r6 = [a for a in events if a.rule_id == "R6_DRIFT"]
+    assert any(a.state == "TRIGGERED" for a in r6)
+    # Once the offset returns to zero the latch must release.
+    assert any(a.state == "RESOLVED" for a in r6)
+
+
+def _fly_circle_no_spoof(det, v=22.0, dt=0.25, warm_s=12.0, turn_s=60.0, radius_m=200.0):
+    """Fly a constant-rate circle with GPS perfectly consistent with EKF velocity
+    (no spoof). Turning alone must not accumulate a held-offset gap."""
+    emitted = []
+    omega = v / radius_m
+    mpd_lon = MPD_LAT * math.cos(math.radians(LAT0))
+    n_m = e_m = 0.0
+    t = 0.0
+    end = warm_s + turn_s
+    while t <= end + 1e-9:
+        heading = omega * t
+        vx = v * math.cos(heading)
+        vy = v * math.sin(heading)
+        n_m += vx * dt
+        e_m += vy * dt
+        lat = LAT0 + n_m / MPD_LAT
+        lon = LON0 + e_m / mpd_lon
+        emitted += det.process_frame(
+            make_frame(t=t, raw_lat=lat, raw_lon=lon, fused_lat=lat, fused_lon=lon,
+                       alt_rel=50.0, groundspeed=v, airspeed=v, vx=vx, vy=vy)
+        )
+        t += dt
+    return emitted
+
+
+def test_r6_turning_without_spoof_no_alarm():
+    det = AnomalyDetector("plane")
+    events = _fly_circle_no_spoof(det)
+    assert not any(a.rule_id == "R6_DRIFT" for a in events)
