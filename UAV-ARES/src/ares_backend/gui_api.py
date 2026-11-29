@@ -262,8 +262,10 @@ class GuiAdapter:
                 "acknowledged_at_utc": ack.get("timestamp_utc") if ack else None,
                 "new_activity_since_ack": bool(ack_seq is not None and any((e.get("seq") or 0) > ack_seq for e in events)),
                 "member_events": [self._member_event(e) for e in events],
+                "detection_source": detection_source(events),
                 "evidence": {
                     "rule_id": rule,
+                    "logs": ml_feature_lines(evidence_ev),
                     "observed_value": (evidence_ev.get("metrics") or {}).get("observed_value"),
                     "threshold": (evidence_ev.get("metrics") or {}).get("baseline_threshold"),
                     "unit": (evidence_ev.get("metrics") or {}).get("unit") or "",
@@ -389,6 +391,40 @@ class GuiAdapter:
             "note": "Operator decision recorded as advice. No command is sent to the aircraft."})
         self.ops.decisions[key] = record
         return self._find(incident_id)
+
+
+SOURCE_LABELS = {
+    "ares_detector": "Rule detector (R1-R7)",
+    "ares_ml": "ML model",
+    "course_monitor": "Course monitor (M1-M4)",
+}
+
+
+def detection_source(events: list[dict[str, Any]]) -> str:
+    """Who raised this incident, for the operator: rules, the ML model or the course monitor."""
+    sources = sorted({str(e.get("source") or "course_monitor") for e in events})
+    return " + ".join(SOURCE_LABELS.get(src, src) for src in sources)
+
+
+def ml_feature_lines(event: dict[str, Any]) -> list[str]:
+    """For an ML alert: the features the score came from, the most abnormal first.
+
+    Ranked by deviation from normal flight (in units of the feature's normal spread), not by raw value:
+    raw values have different units (metres, m/s, satellites) and cannot be compared.
+    """
+    metrics = event.get("metrics") or {}
+    features = metrics.get("features")
+    if not isinstance(features, dict):
+        return []
+    dev = metrics.get("feature_deviation") if isinstance(metrics.get("feature_deviation"), dict) else {}
+    def key(name: str) -> float:
+        v = dev.get(name)
+        return -abs(v) if isinstance(v, (int, float)) else 0.0
+    lines = []
+    for name in sorted(features, key=key):
+        d = dev.get(name)
+        lines.append(f"{name} = {features[name]}" + (f"  (deviation from normal: {d:+.2f})" if isinstance(d, (int, float)) else ""))
+    return lines
 
 
 def event_severity(event: dict[str, Any]) -> str:
