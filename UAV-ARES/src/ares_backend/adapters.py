@@ -2,6 +2,7 @@
 
 * ``DetectorAdapter``  - ``ares_anomaly_detector/src/detection.py`` (Yassin)
 * ``ImpactAdapter``    - ``src/shared/mission_impact`` (Belal)
+* ``MLAdapter``        - ``src/ares_ml`` (ML anomaly detector, runs next to the rules)
 
 Both are imported from a configurable folder, so each person's code stays in their own
 branch until the branches are merged. If a module cannot be loaded the pipeline keeps
@@ -35,6 +36,25 @@ RULE_TYPE_HINT = {
 def _prepend_path(path: Path | None) -> None:
     if path is not None and str(path) not in sys.path:
         sys.path.insert(0, str(path))
+
+
+def restamp_alerts(alerts: list[Any], record: dict[str, Any], source: str) -> list[dict[str, Any]]:
+    """Alert objects/dicts -> dicts on the telemetry clock.
+
+    The detectors stamp alerts with the wall clock (time.time()). Everything else here (telemetry, the
+    monitor's alerts) uses the record's own clock, which in a replay is a different year. Re-stamp each
+    alert with the record that produced it, and keep the detector's own value for the audit.
+    """
+    record_ts = record.get("timestamp")
+    out = []
+    for alert in alerts:
+        data = alert.to_dict() if hasattr(alert, "to_dict") else dict(alert)
+        data.setdefault("source", source)
+        if isinstance(record_ts, (int, float)) and not isinstance(record_ts, bool):
+            data["detector_wall_timestamp"] = data.get("timestamp")
+            data["timestamp"] = float(record_ts)
+        out.append(data)
+    return out
 
 
 class DetectorAdapter:
@@ -98,18 +118,7 @@ class DetectorAdapter:
                 LOGGER.warning("Detector rejected a record: %s", self.last_frame_error)
             return []
         self._last_record = record
-        # The detector stamps alerts with the wall clock (time.time()). Everything else here (telemetry, the
-        # monitor's alerts) uses the record's own clock, which in a replay is a different year. Re-stamp each
-        # alert with the record that produced it, and keep the detector's own value for the audit.
-        record_ts = record.get("timestamp")
-        out = []
-        for alert in alerts:
-            data = alert.to_dict() if hasattr(alert, "to_dict") else dict(alert)
-            data.setdefault("source", "ares_detector")
-            if isinstance(record_ts, (int, float)) and not isinstance(record_ts, bool):
-                data["detector_wall_timestamp"] = data.get("timestamp")
-                data["timestamp"] = float(record_ts)
-            out.append(data)
+        out = restamp_alerts(alerts, record, "ares_detector")
         self.alerts_emitted += len(out)
         return out
 
@@ -218,4 +227,107 @@ class ImpactAdapter:
             "mission_file": str(self.mission_file) if self.mission_file else None,
             "waypoints": len(self.waypoints),
             "errors": self.errors,
+        }
+
+
+class MLAdapter:
+    """Runs the ML anomaly detector (``ares_ml.MLDetector``) on feed records, next to the rule detector.
+
+    The model is trained at start-up from normal-flight CSVs (about a second) or loaded from a model file.
+    If numpy/scikit-learn are missing or training fails, the pipeline keeps running and ``/api/status``
+    says why. Read-only, like everything here: it only returns alert dicts.
+    """
+
+    def __init__(
+        self,
+        method: str = "knn",
+        normal_csvs: tuple[Path, ...] = (),
+        model_file: Path | None = None,
+        factory: Callable[[], Any] | None = None,
+    ) -> None:
+        self.method = method
+        self.normal_csvs = tuple(normal_csvs)
+        self.model_file = model_file
+        self._factory = factory
+        self._detector: Any = None
+        self.loaded = False
+        self.error: str | None = None
+        self.frame_errors = 0
+        self.last_frame_error: str | None = None
+        self.alerts_emitted = 0
+        self.train_info: dict[str, Any] = {}
+        self._load()
+
+    def _load(self) -> None:
+        try:
+            if self._factory is None:
+                from ares_ml.model import MLDetector, load_model, train_model
+                if self.model_file is not None:
+                    if not self.model_file.is_file():
+                        raise FileNotFoundError(f"ML model file not found: {self.model_file}")
+                    bundle = load_model(str(self.model_file))
+                else:
+                    import numpy as np
+                    from ares_ml.train import airborne_matrix, read_csv
+                    missing = [str(p) for p in self.normal_csvs if not p.is_file()]
+                    if not self.normal_csvs or missing:
+                        raise FileNotFoundError(f"normal-flight CSV(s) not found: {', '.join(missing) or '(none set)'}")
+                    X = np.vstack([airborne_matrix(read_csv(p)) for p in self.normal_csvs])
+                    if len(X) < 200:
+                        raise ValueError(f"only {len(X)} airborne frames in the normal flights: too few to train")
+                    bundle = train_model(X, method=self.method)
+                self.train_info = {
+                    "method": bundle.get("method"), "frames": bundle.get("n_train"),
+                    "flights": len(self.normal_csvs) if self.model_file is None else None,
+                    "warn": round(float(bundle.get("warn", 0.0)), 4), "crit": round(float(bundle.get("crit", 0.0)), 4),
+                }
+                self._factory = lambda: MLDetector(bundle)
+            self._detector = self._factory()
+            self.loaded = True
+            self.error = None
+        except Exception as exc:  # report, do not crash the API
+            self.loaded = False
+            self.error = f"{type(exc).__name__}: {exc}"
+            LOGGER.error("ML detector not available: %s", self.error)
+
+    def reset(self) -> None:
+        if self._factory is not None and self.loaded:
+            try:
+                self._detector = self._factory()
+            except Exception as exc:
+                self.loaded = False
+                self.error = f"{type(exc).__name__}: {exc}"
+
+    def process(self, record: dict[str, Any]) -> list[dict[str, Any]]:
+        if not self.loaded or self._detector is None:
+            return []
+        try:
+            alerts = self._detector.process_frame(dict(record))
+        except Exception as exc:  # one bad record must not stop the demo
+            self.frame_errors += 1
+            self.last_frame_error = f"{type(exc).__name__}: {exc}"
+            if self.frame_errors <= 3:
+                LOGGER.warning("ML detector rejected a record: %s", self.last_frame_error)
+            return []
+        out = restamp_alerts(alerts, record, "ares_ml")
+        for data in out:
+            # Same context fields the rule detector records, so the dashboard can show them.
+            ctx = data.setdefault("telemetry_context", {})
+            ctx.setdefault("alt_rel_m", record.get("alt_relative", record.get("alt")))
+            ctx.setdefault("groundspeed_mps", record.get("groundspeed_fused", record.get("groundspeed")))
+        self.alerts_emitted += len(out)
+        return out
+
+    def status(self) -> dict[str, Any]:
+        return {
+            "enabled": True,
+            "loaded": self.loaded,
+            "error": self.error,
+            "method": self.method,
+            "model_file": str(self.model_file) if self.model_file else None,
+            "normal_csvs": [p.name for p in self.normal_csvs],
+            "trained": self.train_info,
+            "frame_errors": self.frame_errors,
+            "last_frame_error": self.last_frame_error,
+            "events_emitted": self.alerts_emitted,
         }

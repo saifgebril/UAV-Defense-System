@@ -41,6 +41,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--feed-dir", help="folder the course monitor writes to")
     p.add_argument("--mission", help="mission file (.waypoints or course YAML)")
     p.add_argument("--no-detector", action="store_true", help="do not run the anomaly detector")
+    p.add_argument("--no-ml", action="store_true", help="do not run the ML anomaly detector")
     p.add_argument("--detector-src", help="folder with detection.py (the detector's source)")
     p.add_argument("--impact-src", help="folder with the mission_impact package")
     p.add_argument("--host", help="API bind address (default from config)")
@@ -71,7 +72,9 @@ def main(argv: list[str] | None = None) -> int:
     print(f"  status    : http://127.0.0.1:{config.api.port}/   (backend status page)")
     print(f"  feed dir  : {config.feed_dir}")
     print(f"  detector  : {'enabled' if config.detector.enabled else 'disabled'}"
+          f"   ML: {'enabled (' + config.ml.method + ')' if config.ml.enabled else 'disabled'}"
           f"   mission impact: {'enabled' if config.mission_impact.enabled else 'disabled'}")
+    print("  (enabled = configured; whether each module actually loaded is in /api/status)")
     print("  read-only: no commands are sent to the aircraft")
     uvicorn.run(app, host=config.api.host, port=config.api.port, log_level=args.log_level)
     return 0
