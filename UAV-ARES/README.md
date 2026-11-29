@@ -24,7 +24,7 @@ Open the dashboard: <http://127.0.0.1:8000/ui/?mode=live> . Backend status page:
 The detector and mission impact load by default from `vendor/`. Check `http://127.0.0.1:8000/api/status`:
 `detector.loaded` and `mission_impact.loaded` must be `true`, and `detector.input_gaps` lists rules the feed cannot feed.
 
-Options: `--feed-dir`, `--mission`, `--host`, `--port`, `--detector-src`, `--impact-src`, `--no-detector`, `--provenance demo|live`.
+Options: `--feed-dir`, `--mission`, `--host`, `--port`, `--detector-src`, `--impact-src`, `--no-detector`, `--no-ml`, `--provenance demo|live`.
 Live simulator telemetry uses the monitor's output folder (`results/vm/logs`, see `examples/monitor.vm.yaml`).
 
 ## Replay a recording (no simulator needed)
@@ -53,6 +53,7 @@ course monitor 145 pass; dashboard 22 pass; vendored files unchanged (SHA-256). 
 |---|---|---|
 | Course monitor (`src/course_monitor`) | M1 course deviation, M2 stale GPS, M3 invalid fix, M4 link loss | Always runs |
 | Detector (`vendor/ares_anomaly_detector`) | R1 GPS jump, R2 speed delta, R3 GPS health, R4 vertical, R5 GPS/EKF divergence, R6 drift, R7 attitude | Runs when loaded. These are two separate components |
+| ML model (`src/ares_ml`) | `ML_ANOMALY` (kNN novelty score on 8 GPS-consistency features) | Optional: `pip install -r requirements-ml.txt`, `ml:` in `configs/backend.yaml`. Trained at start-up on the normal flight(s) listed there. Dashboard shows "Detected by: ML model" and the most abnormal features in the Logs tab |
 
 ## Operator actions
 

@@ -34,6 +34,7 @@ SUITES = [
     ("Course monitor", pytest_cmd(*sorted(str(p.relative_to(ROOT)) for p in (ROOT / "tests").glob("test_*.py"))),
      {"PYTHONPATH": SRC}),
 ]
+ML_SUITE = ("ML anomaly detector (src/ares_ml)", pytest_cmd("tests/ares_ml"), {"PYTHONPATH": SRC})
 NODE_SUITE = ("Dashboard (Node)", ["node", "--test", "tests/dashboard_logic.test.js", "tests/live_snapshot.test.js"], {})
 
 
@@ -55,6 +56,11 @@ def vendor_intact() -> str:
 def main() -> int:
     quick = "--quick" in sys.argv
     suites = list(SUITES)
+    try:
+        import sklearn  # noqa: F401  (ML is optional: pip install -r requirements-ml.txt)
+        suites.append(ML_SUITE)
+    except ImportError:
+        print("note: scikit-learn not installed, ML tests skipped (pip install -r requirements-ml.txt)")
     if not quick:
         if shutil.which("node"):
             suites.append(NODE_SUITE)

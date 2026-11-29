@@ -5,7 +5,7 @@ import threading
 import time
 from typing import Any, Protocol
 
-from .adapters import DetectorAdapter, ImpactAdapter
+from .adapters import DetectorAdapter, ImpactAdapter, MLAdapter
 from .config import BackendConfig
 from .store import RESOLVED, StateStore
 from .tail import JsonlTailer
@@ -22,7 +22,7 @@ class _Detector(Protocol):
 
 
 class Pipeline:
-    """Feed record -> detector -> mission impact -> store.
+    """Feed record -> rule detector + ML detector -> mission impact -> store.
 
     ``step()`` does one poll cycle (used directly by the tests); ``start()`` runs it in a
     background thread every ``poll_interval_s``.
@@ -34,6 +34,7 @@ class Pipeline:
         *,
         detector: _Detector | None = None,
         impact: ImpactAdapter | None = None,
+        ml: _Detector | None = None,
         store: StateStore | None = None,
     ) -> None:
         self.config = config
@@ -41,6 +42,9 @@ class Pipeline:
         self.detector = detector
         if self.detector is None and config.detector.enabled:
             self.detector = DetectorAdapter(config.detector.src_path, config.detector.vehicle_type)
+        self.ml = ml
+        if self.ml is None and config.ml.enabled:
+            self.ml = MLAdapter(config.ml.method, config.ml.normal_csvs, config.ml.model_file)
         self.impact = impact
         if self.impact is None and config.mission_impact.enabled:
             self.impact = ImpactAdapter(config.mission_impact.src_path, config.mission_file)
@@ -61,8 +65,7 @@ class Pipeline:
             if self._seen_run and self.config.pipeline.reset_on_new_run:
                 LOGGER.info("New feed file %s: starting a fresh run", self._feed.current)
                 self.store.reset()
-                if self.detector is not None:
-                    self.detector.reset()
+                self._reset_detectors()
             self._seen_run = True
         for record in records:
             self._handle_record(record)
@@ -73,10 +76,16 @@ class Pipeline:
 
     def _handle_record(self, record: dict[str, Any]) -> None:
         self.store.set_telemetry(record)
-        if self.detector is None:
-            return
-        for alert in self.detector.process(record):
-            self._handle_alert(alert)
+        for det in (self.detector, self.ml):
+            if det is None:
+                continue
+            for alert in det.process(record):
+                self._handle_alert(alert)
+
+    def _reset_detectors(self) -> None:
+        for det in (self.detector, self.ml):
+            if det is not None:
+                det.reset()
 
     def _handle_alert(self, alert: dict[str, Any]) -> None:
         event = dict(alert)
@@ -129,8 +138,7 @@ class Pipeline:
     def reset(self) -> None:
         """Clear the dashboard state (does not touch the aircraft or the files)."""
         self.store.reset()
-        if self.detector is not None:
-            self.detector.reset()
+        self._reset_detectors()
 
     # -- status --------------------------------------------------------------------
     def status(self) -> dict[str, Any]:
@@ -151,5 +159,6 @@ class Pipeline:
             "alerts_active": self.store.active_count(),
             "run_id": self.store.run_id,
             "detector": self.detector.status() if self.detector is not None else {"enabled": False},
+            "ml": self.ml.status() if self.ml is not None else {"enabled": False},
             "mission_impact": self.impact.status() if self.impact is not None else {"enabled": False},
         }

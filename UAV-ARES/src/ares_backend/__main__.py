@@ -20,6 +20,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--detector-src", help="override detector.src_path (folder with detection.py)")
     parser.add_argument("--impact-src", help="override mission_impact.src_path (folder with mission_impact/)")
     parser.add_argument("--no-detector", action="store_true", help="do not run the anomaly detector")
+    parser.add_argument("--no-ml", action="store_true", help="do not run the ML anomaly detector")
     parser.add_argument("--host", help="override api.host")
     parser.add_argument("--port", type=int, help="override api.port")
     parser.add_argument("--log-level", default="INFO")
@@ -37,6 +38,8 @@ def apply_overrides(config, args):
         config = replace(config, mission_impact=replace(config.mission_impact, src_path=Path(args.impact_src).expanduser().resolve()))
     if args.no_detector:
         config = replace(config, detector=replace(config.detector, enabled=False))
+    if getattr(args, "no_ml", False):
+        config = replace(config, ml=replace(config.ml, enabled=False))
     if args.host or args.port:
         config = replace(config, api=replace(config.api, host=args.host or config.api.host, port=args.port or config.api.port))
     return config
