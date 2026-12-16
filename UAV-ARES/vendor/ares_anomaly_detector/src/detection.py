@@ -27,6 +27,18 @@ def haversine_distance_m(lat1: float, lon1: float, lat2: float, lon2: float) -> 
     return R * c
 
 
+def ne_offset_m(lat1: float, lon1: float, lat2: float, lon2: float) -> tuple:
+    """North/East displacement (metres) from point 1 to point 2 (equirectangular).
+
+    Returns (d_north, d_east). Valid for the short, local displacements seen
+    between consecutive telemetry frames. Used by R6 to dead-reckon GPS motion
+    against the EKF velocity vector (vx = north, vy = east)."""
+    R = 6371000.0
+    d_north = math.radians(lat2 - lat1) * R
+    d_east = math.radians(lon2 - lon1) * R * math.cos(math.radians((lat1 + lat2) / 2.0))
+    return d_north, d_east
+
+
 def load_thresholds(vehicle_type: str = "plane", config_dir: Optional[Path] = None) -> Dict[str, Any]:
     cfg_dir = config_dir or (BASE_DIR / "thresholds")
     cfg_file = cfg_dir / f"{vehicle_type}.yaml"
@@ -56,6 +68,8 @@ class SchemaAdapter:
         "baro_alt": ["baro_alt", "baro_alt_m", "alt_msl"],
         "roll_deg": ["roll_deg", "roll"],
         "pitch_deg": ["pitch_deg", "pitch"],
+        "vx": ["vx", "vel_north_mps", "vn"],
+        "vy": ["vy", "vel_east_mps", "ve"],
     }
 
     @classmethod
@@ -78,6 +92,14 @@ class SchemaAdapter:
             if a in row and row[a] != "":
                 return str(row[a]).strip()
         return default
+
+    @classmethod
+    def has_field(cls, row: Dict[str, Any], canonical_name: str) -> bool:
+        """True if any alias for this canonical field is present and non-empty.
+        Used so rules (e.g. R6 held-offset) can stand down when the live feed
+        does not yet carry a required channel, instead of reading a 0 default."""
+        aliases = cls.ALIASES.get(canonical_name, [canonical_name])
+        return any(a in row and row[a] != "" for a in aliases)
 
     @classmethod
     def extract_bool_int(cls, row: Dict[str, Any], canonical_name: str, default: int = 0) -> int:
@@ -112,6 +134,14 @@ class AnomalyDetector:
 
         self.drift_window = deque()
         self.drift_window_s = float(self.cfg["R6_DRIFT"]["window_duration_s"])
+
+        # R6 held-offset latch: cumulative GPS-vs-dead-reckoning position gap (metres,
+        # north/east). The injector shifts GPS position but not the EKF velocity, so a
+        # held spoof keeps this gap large long after the drift *rate* has settled.
+        self.r6_gap_n = 0.0
+        self.r6_gap_e = 0.0
+        self.r6_prev_raw = None
+        self.r6_prev_t = None
 
         # Initialize Rule States from YAML
         self.rule_states = {
@@ -156,6 +186,8 @@ class AnomalyDetector:
         baro_alt = SchemaAdapter.extract_float(row, "baro_alt", default=math.nan)
         roll_deg = SchemaAdapter.extract_float(row, "roll_deg", default=0.0)
         pitch_deg = SchemaAdapter.extract_float(row, "pitch_deg", default=0.0)
+        vx = SchemaAdapter.extract_float(row, "vx", default=0.0)  # EKF north velocity (m/s)
+        vy = SchemaAdapter.extract_float(row, "vy", default=0.0)  # EKF east velocity (m/s)
 
         ctx = {
             "flight_mode": flight_mode,
@@ -333,6 +365,12 @@ class AnomalyDetector:
         # =====================================================================
         if not is_airborne:
             self.drift_window.clear()
+            # Reset the held-offset accumulator so pre-flight taxiing / disarmed
+            # segments never seed a spurious gap into the airborne window.
+            self.r6_gap_n = 0.0
+            self.r6_gap_e = 0.0
+            self.r6_prev_raw = None
+            self.r6_prev_t = None
             return emitted_alerts
 
         # RULE 1: KINEMATIC ANOMALY (Step Jumps)
@@ -424,63 +462,123 @@ class AnomalyDetector:
                 if alert:
                     emitted_alerts.append(alert)
 
-        # RULE 6: GPS VELOCITY TREND vs GROUNDSPEED (Slow Drift)
+        # =====================================================================
+        # RULE 6: SLOW GPS DRIFT + HELD-OFFSET LATCH
+        #   (a) rate signal  : short-window GPS displacement speed vs groundspeed
+        #                      (catches the drift ramp quickly).
+        #   (b) offset signal: cumulative GPS displacement minus the integral of
+        #                      the EKF velocity (vx north, vy east). This gap
+        #                      equals the standing spoof offset, so a *held*
+        #                      offset stays visible after the drift rate settles.
+        #                      Vector form -> turning does not matter.
+        #   The alert stays ACTIVE while either signal fires and only RESOLVES
+        #   once the drift rate is normal AND the held offset has collapsed.
+        # =====================================================================
         r6_cfg = self.cfg["R6_DRIFT"]
-        self.drift_window.append((t_current, raw_lat, raw_lon, groundspeed))
+        r6 = self.rule_states["R6_DRIFT"]
 
+        # (b) accumulate the GPS-vs-dead-reckoning position gap. Requires the EKF
+        # velocity channel (vx, vy). If the feed does not carry it, stand the
+        # held-offset latch down (gap stays 0) so a 0-velocity default cannot make
+        # ordinary GPS motion look like a spoof -- the rate signal still runs.
+        vel_present = SchemaAdapter.has_field(row, "vx") and SchemaAdapter.has_field(row, "vy")
+        if vel_present:
+            if self.r6_prev_raw is not None and self.r6_prev_t is not None:
+                dt_gap = t_current - self.r6_prev_t
+                if dt_gap > float(guards["min_gps_dt_s"]):
+                    dn_gps, de_gps = ne_offset_m(self.r6_prev_raw[0], self.r6_prev_raw[1], raw_lat, raw_lon)
+                    self.r6_gap_n += dn_gps - vx * dt_gap
+                    self.r6_gap_e += de_gps - vy * dt_gap
+            self.r6_prev_raw = (raw_lat, raw_lon)
+            self.r6_prev_t = t_current
+        else:
+            self.r6_gap_n = 0.0
+            self.r6_gap_e = 0.0
+            self.r6_prev_raw = None
+            self.r6_prev_t = None
+        gap_m = math.hypot(self.r6_gap_n, self.r6_gap_e)
+
+        # (a) short-window drift-rate signal
+        self.drift_window.append((t_current, raw_lat, raw_lon, groundspeed))
         while self.drift_window and (t_current - self.drift_window[0][0]) > self.drift_window_s:
             self.drift_window.popleft()
 
-        r6 = self.rule_states["R6_DRIFT"]
         speed_trend_delta = 0.0
-
+        v_gps_win = 0.0
+        avg_groundspeed = 0.0
+        rate_ready = False
         if len(self.drift_window) >= int(r6_cfg["min_window_samples"]):
             t_win_start, lat_start, lon_start, _ = self.drift_window[0]
             dt_win = t_current - t_win_start
             if dt_win >= float(r6_cfg["min_window_dt_s"]):
+                rate_ready = True
                 dist_win = haversine_distance_m(lat_start, lon_start, raw_lat, raw_lon)
                 v_gps_win = dist_win / dt_win
                 avg_groundspeed = sum(f[3] for f in self.drift_window) / len(self.drift_window)
                 speed_trend_delta = abs(v_gps_win - avg_groundspeed)
 
-                if speed_trend_delta > float(r6_cfg["warning_mps"]):
-                    r6.violation_count += 1
-                    r6.normal_count = 0
-                    if r6.violation_count >= r6.persistence_required:
-                        r6.is_active = True
-                        is_crit = speed_trend_delta >= float(r6_cfg["critical_mps"])
-                        severity = AlertSeverity.CRITICAL if is_crit else AlertSeverity.WARNING
-                        alert = self.alert_mgr.process_violation(
-                            rule_id="R6_DRIFT",
-                            rule_name="GPS_Velocity_Trend_Discrepancy",
-                            severity=severity,
-                            confidence=0.90,
-                            description=f"GPS windowed velocity ({v_gps_win:.1f} m/s) differs from groundspeed ({avg_groundspeed:.1f} m/s) by {speed_trend_delta:.2f} m/s.",
-                            observed_value=speed_trend_delta,
-                            baseline_threshold=float(r6_cfg["warning_mps"]),
-                            unit="m/s",
-                            consecutive_violations=r6.violation_count,
-                            flight_time_s=t_current,
-                            flight_context=ctx,
-                            mitigation_hint="Slow GPS drift detected: displacement does not match aircraft groundspeed.",
-                        )
-                        if alert:
-                            emitted_alerts.append(alert)
+        hold_warn_m = float(r6_cfg["hold_warning_m"])
+        hold_crit_m = float(r6_cfg["hold_critical_m"])
+        hold_clear_m = float(r6_cfg["hold_clear_m"])
+
+        rate_hit = rate_ready and (speed_trend_delta > float(r6_cfg["warning_mps"]))
+        hold_hit = gap_m > hold_warn_m
+
+        if rate_hit or hold_hit:
+            r6.violation_count += 1
+            r6.normal_count = 0
+            if r6.violation_count >= r6.persistence_required:
+                r6.is_active = True
+                rate_crit = rate_ready and speed_trend_delta >= float(r6_cfg["critical_mps"])
+                hold_crit = gap_m >= hold_crit_m
+                severity = AlertSeverity.CRITICAL if (rate_crit or hold_crit) else AlertSeverity.WARNING
+                if hold_hit:
+                    observed_value = gap_m
+                    baseline_threshold = hold_warn_m
+                    unit = "meters"
+                    description = (f"Sustained GPS position offset {gap_m:.1f}m vs inertial "
+                                   f"dead-reckoning (drift rate {speed_trend_delta:.2f} m/s).")
+                    mitigation = "Held GPS spoof: position diverges from EKF velocity integral."
                 else:
-                    r6.normal_count += 1
-                    if r6.normal_count >= r6.clearance_required and r6.is_active:
-                        r6.is_active = False
-                        r6.violation_count = 0
-                        alert = self.alert_mgr.process_resolution(
-                            rule_id="R6_DRIFT",
-                            flight_time_s=t_current,
-                            flight_context=ctx,
-                            observed_value=speed_trend_delta,
-                            baseline_threshold=float(r6_cfg["warning_mps"]),
-                            unit="m/s",
-                        )
-                        if alert:
-                            emitted_alerts.append(alert)
+                    observed_value = speed_trend_delta
+                    baseline_threshold = float(r6_cfg["warning_mps"])
+                    unit = "m/s"
+                    description = (f"GPS windowed velocity ({v_gps_win:.1f} m/s) differs from "
+                                   f"groundspeed ({avg_groundspeed:.1f} m/s) by {speed_trend_delta:.2f} m/s.")
+                    mitigation = "Slow GPS drift detected: displacement does not match groundspeed."
+                alert = self.alert_mgr.process_violation(
+                    rule_id="R6_DRIFT",
+                    rule_name="GPS_Velocity_Trend_Discrepancy",
+                    severity=severity,
+                    confidence=0.90,
+                    description=description,
+                    observed_value=observed_value,
+                    baseline_threshold=baseline_threshold,
+                    unit=unit,
+                    consecutive_violations=r6.violation_count,
+                    flight_time_s=t_current,
+                    flight_context=ctx,
+                    mitigation_hint=mitigation,
+                )
+                if alert:
+                    emitted_alerts.append(alert)
+        else:
+            r6.normal_count += 1
+            # Latch: resolve only when the rate has settled AND the held offset collapsed.
+            if (r6.is_active and r6.normal_count >= r6.clearance_required
+                    and gap_m <= hold_clear_m):
+                r6.is_active = False
+                r6.violation_count = 0
+                alert = self.alert_mgr.process_resolution(
+                    rule_id="R6_DRIFT",
+                    flight_time_s=t_current,
+                    flight_context=ctx,
+                    observed_value=gap_m,
+                    baseline_threshold=hold_warn_m,
+                    unit="meters",
+                )
+                if alert:
+                    emitted_alerts.append(alert)
 
 
         # RULE 7: ATTITUDE LIMIT BREACH (SC-03; preserves R6_DRIFT)
