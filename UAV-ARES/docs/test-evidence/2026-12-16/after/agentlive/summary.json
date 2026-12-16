@@ -1,0 +1,282 @@
+{
+  "test": "agentlive",
+  "timeline": [
+    [
+      -20.0,
+      "airborne",
+      ""
+    ],
+    [
+      30.3,
+      "attack_start",
+      "gps_jump"
+    ],
+    [
+      130.5,
+      "attack_end",
+      "gps_jump"
+    ],
+    [
+      160.8,
+      "scenario_end",
+      ""
+    ]
+  ],
+  "alerts_in_flight": [
+    {
+      "t_rel_s": -17.7,
+      "rule": "M1_COURSE_DEVIATION",
+      "sev": "WARNING",
+      "source": "course_monitor",
+      "events": 2,
+      "desc": "Aircraft is 70.4 m off the planned course (limit 65.0 m)."
+    },
+    {
+      "t_rel_s": -10.2,
+      "rule": "ML_ANOMALY",
+      "sev": "WARNING",
+      "source": "ares_ml",
+      "events": 3,
+      "desc": "Telemetry pattern is unlike normal flight (anomaly score 0.672, limit 0.633). Consistent with sensor spoofing "
+    },
+    {
+      "t_rel_s": -8.5,
+      "rule": "R6_DRIFT",
+      "sev": "WARNING",
+      "source": "ares_detector",
+      "events": 2,
+      "desc": "GPS windowed velocity (17.4 m/s) differs from groundspeed (22.1 m/s) by 4.65 m/s."
+    },
+    {
+      "t_rel_s": 30.8,
+      "rule": "R1_KINEMATIC",
+      "sev": "CRITICAL",
+      "source": "ares_detector",
+      "events": 2,
+      "desc": "Implied GPS velocity 446.7 m/s exceeds threshold."
+    },
+    {
+      "t_rel_s": 31.3,
+      "rule": "ML_ANOMALY",
+      "sev": "CRITICAL",
+      "source": "ares_ml",
+      "events": 3,
+      "desc": "Telemetry pattern is unlike normal flight (anomaly score 6.064, limit 0.633). Consistent with sensor spoofing "
+    },
+    {
+      "t_rel_s": 31.3,
+      "rule": "R5_GPS_EKF_DIV",
+      "sev": "CRITICAL",
+      "source": "ares_detector",
+      "events": 2,
+      "desc": "Raw GPS vs fused EKF divergence 108.74m exceeds threshold."
+    },
+    {
+      "t_rel_s": 32.0,
+      "rule": "R6_DRIFT",
+      "sev": "CRITICAL",
+      "source": "ares_detector",
+      "events": 31,
+      "desc": "(Heartbeat) Sustained GPS position offset 1110.4m vs inertial dead-reckoning (drift rate 0.83 m/s)."
+    },
+    {
+      "t_rel_s": 38.5,
+      "rule": "ML_ANOMALY",
+      "sev": "WARNING",
+      "source": "ares_ml",
+      "events": 3,
+      "desc": "Telemetry pattern is unlike normal flight (anomaly score 0.708, limit 0.633). Consistent with sensor spoofing "
+    },
+    {
+      "t_rel_s": 43.8,
+      "rule": "M1_COURSE_DEVIATION",
+      "sev": "WARNING",
+      "source": "course_monitor",
+      "events": 2,
+      "desc": "Aircraft is 68.4 m off the planned course (limit 65.0 m)."
+    },
+    {
+      "t_rel_s": 57.8,
+      "rule": "M1_COURSE_DEVIATION",
+      "sev": "WARNING",
+      "source": "course_monitor",
+      "events": 2,
+      "desc": "Aircraft is 66.9 m off the planned course (limit 65.0 m)."
+    },
+    {
+      "t_rel_s": 64.8,
+      "rule": "M4_LINK_LOSS",
+      "sev": "CRITICAL",
+      "source": "course_monitor",
+      "events": 3,
+      "desc": "Heartbeat lost: no MAVLink telemetry for 33.2 s (link timeout 3.0 s)."
+    },
+    {
+      "t_rel_s": 66.8,
+      "rule": "M2_GPS_STALE",
+      "sev": "CRITICAL",
+      "source": "course_monitor",
+      "events": 3,
+      "desc": "GPS position is stale (35.3 s old; limit 5.0 s). Position data is not current."
+    },
+    {
+      "t_rel_s": 108.5,
+      "rule": "M1_COURSE_DEVIATION",
+      "sev": "CRITICAL",
+      "source": "course_monitor",
+      "events": 2,
+      "desc": "Aircraft is 152.6 m off the planned course (limit 30.0 m)."
+    },
+    {
+      "t_rel_s": 108.5,
+      "rule": "M3_GPS_INVALID_FIX",
+      "sev": "WARNING",
+      "source": "course_monitor",
+      "events": 2,
+      "desc": "GPS fix is invalid or below the required quality: GPS fix quality data is stale (fix RTK_FIXED, satellites 10)"
+    },
+    {
+      "t_rel_s": 108.8,
+      "rule": "R1_KINEMATIC",
+      "sev": "CRITICAL",
+      "source": "ares_detector",
+      "events": 2,
+      "desc": "Implied GPS velocity 250.7 m/s exceeds threshold."
+    },
+    {
+      "t_rel_s": 112.0,
+      "rule": "ML_ANOMALY",
+      "sev": "CRITICAL",
+      "source": "ares_ml",
+      "events": 2,
+      "desc": "Telemetry pattern is unlike normal flight (anomaly score 5.365, limit 0.633). Consistent with sensor spoofing "
+    },
+    {
+      "t_rel_s": 120.5,
+      "rule": "M1_COURSE_DEVIATION",
+      "sev": "WARNING",
+      "source": "course_monitor",
+      "events": 2,
+      "desc": "Aircraft is 66.7 m off the planned course (limit 65.0 m)."
+    },
+    {
+      "t_rel_s": 131.0,
+      "rule": "R1_KINEMATIC",
+      "sev": "CRITICAL",
+      "source": "ares_detector",
+      "events": 2,
+      "desc": "Implied GPS velocity 500.5 m/s exceeds threshold."
+    },
+    {
+      "t_rel_s": 131.3,
+      "rule": "R5_GPS_EKF_DIV",
+      "sev": "CRITICAL",
+      "source": "ares_detector",
+      "events": 3,
+      "desc": "(Heartbeat) Raw GPS vs fused EKF divergence 103.70m exceeds threshold."
+    },
+    {
+      "t_rel_s": 131.5,
+      "rule": "ML_ANOMALY",
+      "sev": "CRITICAL",
+      "source": "ares_ml",
+      "events": 3,
+      "desc": "Telemetry pattern is unlike normal flight (anomaly score 8.314, limit 0.633). Consistent with sensor spoofing "
+    },
+    {
+      "t_rel_s": 132.0,
+      "rule": "M1_COURSE_DEVIATION",
+      "sev": "WARNING",
+      "source": "course_monitor",
+      "events": 3,
+      "desc": "Aircraft is 71.9 m off the planned course (limit 65.0 m)."
+    }
+  ],
+  "counts": {
+    "M1_COURSE_DEVIATION": 6,
+    "M2_GPS_STALE": 1,
+    "M3_GPS_INVALID_FIX": 1,
+    "M4_LINK_LOSS": 1,
+    "ML_ANOMALY": 5,
+    "R1_KINEMATIC": 3,
+    "R5_GPS_EKF_DIV": 2,
+    "R6_DRIFT": 2
+  },
+  "shutdown_artifacts": [
+    "M2_GPS_STALE",
+    "M4_LINK_LOSS"
+  ],
+  "time_to_detect_s": {
+    "M2_GPS_STALE": 36.57,
+    "M4_LINK_LOSS": 34.55,
+    "ML_ANOMALY": 1.0,
+    "R6_DRIFT": 1.74,
+    "R5_GPS_EKF_DIV": 1.0,
+    "R1_KINEMATIC": 0.5
+  },
+  "agent_events": [
+    "detector_alert:ML_ANOMALY",
+    "detector_alert:R6_DRIFT",
+    "attack_suspected:['R6_DRIFT']",
+    "attack_link_ok:['R6_DRIFT']",
+    "detector_alert:R6_DRIFT",
+    "detector_alert:ML_ANOMALY",
+    "detector_alert:R1_KINEMATIC",
+    "detector_alert:R5_GPS_EKF_DIV",
+    "detector_alert:ML_ANOMALY",
+    "detector_alert:R1_KINEMATIC",
+    "detector_alert:R6_DRIFT",
+    "detector_alert:R5_GPS_EKF_DIV",
+    "detector_alert:ML_ANOMALY",
+    "detector_alert:ML_ANOMALY",
+    "detector_alert:ML_ANOMALY",
+    "link_lost:",
+    "decision:",
+    "decision:",
+    "mode_change_confirmed:",
+    "link_restored:",
+    "detector_alert:R1_KINEMATIC",
+    "detector_alert:R5_GPS_EKF_DIV",
+    "detector_alert:ML_ANOMALY",
+    "detector_alert:R1_KINEMATIC",
+    "detector_alert:R5_GPS_EKF_DIV",
+    "detector_alert:R6_DRIFT",
+    "detector_alert:ML_ANOMALY"
+  ],
+  "records_total": 739,
+  "bad_lines": 0,
+  "vm1_resources": {
+    "python": {
+      "cpu_avg_%": 5.3,
+      "cpu_max_%": 100.0,
+      "rss_max_MB": 138.3
+    },
+    "mavproxy.py": {
+      "cpu_avg_%": 10.2,
+      "cpu_max_%": 29.7,
+      "rss_max_MB": 113.2
+    },
+    "arduplane": {
+      "cpu_avg_%": 11.2,
+      "cpu_max_%": 12.2,
+      "rss_max_MB": 8.9
+    }
+  },
+  "vm2_resources": {
+    "4630": {
+      "cpu_avg_%": 2.5,
+      "cpu_max_%": 21.7,
+      "rss_max_MB": 66.6
+    },
+    "4633": {
+      "cpu_avg_%": 0.0,
+      "cpu_max_%": 0.0,
+      "rss_max_MB": 3.8
+    },
+    "4636": {
+      "cpu_avg_%": 4.3,
+      "cpu_max_%": 100.0,
+      "rss_max_MB": 160.5
+    }
+  }
+}

@@ -1,0 +1,167 @@
+{
+  "test": "normal",
+  "timeline": [
+    [
+      -20.0,
+      "airborne",
+      ""
+    ],
+    [
+      150.0,
+      "scenario_end",
+      ""
+    ]
+  ],
+  "alerts_in_flight": [
+    {
+      "t_rel_s": -17.7,
+      "rule": "M1_COURSE_DEVIATION",
+      "sev": "WARNING",
+      "source": "course_monitor",
+      "events": 2,
+      "desc": "Aircraft is 70.4 m off the planned course (limit 65.0 m)."
+    },
+    {
+      "t_rel_s": -10.2,
+      "rule": "ML_ANOMALY",
+      "sev": "WARNING",
+      "source": "ares_ml",
+      "events": 3,
+      "desc": "Telemetry pattern is unlike normal flight (anomaly score 0.672, limit 0.633). Consistent with sensor spoofing "
+    },
+    {
+      "t_rel_s": -8.0,
+      "rule": "R6_DRIFT",
+      "sev": "WARNING",
+      "source": "ares_detector",
+      "events": 2,
+      "desc": "GPS windowed velocity (17.5 m/s) differs from groundspeed (22.2 m/s) by 4.75 m/s."
+    },
+    {
+      "t_rel_s": 43.0,
+      "rule": "M1_COURSE_DEVIATION",
+      "sev": "WARNING",
+      "source": "course_monitor",
+      "events": 2,
+      "desc": "Aircraft is 66.5 m off the planned course (limit 65.0 m)."
+    },
+    {
+      "t_rel_s": 58.0,
+      "rule": "M1_COURSE_DEVIATION",
+      "sev": "WARNING",
+      "source": "course_monitor",
+      "events": 2,
+      "desc": "Aircraft is 67.4 m off the planned course (limit 65.0 m)."
+    },
+    {
+      "t_rel_s": 69.8,
+      "rule": "M1_COURSE_DEVIATION",
+      "sev": "WARNING",
+      "source": "course_monitor",
+      "events": 2,
+      "desc": "Aircraft is 65.7 m off the planned course (limit 65.0 m)."
+    },
+    {
+      "t_rel_s": 84.5,
+      "rule": "M1_COURSE_DEVIATION",
+      "sev": "WARNING",
+      "source": "course_monitor",
+      "events": 2,
+      "desc": "Aircraft is 66.2 m off the planned course (limit 65.0 m)."
+    },
+    {
+      "t_rel_s": 96.5,
+      "rule": "M1_COURSE_DEVIATION",
+      "sev": "WARNING",
+      "source": "course_monitor",
+      "events": 2,
+      "desc": "Aircraft is 67.8 m off the planned course (limit 65.0 m)."
+    },
+    {
+      "t_rel_s": 111.0,
+      "rule": "M1_COURSE_DEVIATION",
+      "sev": "WARNING",
+      "source": "course_monitor",
+      "events": 2,
+      "desc": "Aircraft is 65.1 m off the planned course (limit 65.0 m)."
+    },
+    {
+      "t_rel_s": 123.0,
+      "rule": "M1_COURSE_DEVIATION",
+      "sev": "WARNING",
+      "source": "course_monitor",
+      "events": 2,
+      "desc": "Aircraft is 66.9 m off the planned course (limit 65.0 m)."
+    },
+    {
+      "t_rel_s": 137.8,
+      "rule": "M1_COURSE_DEVIATION",
+      "sev": "WARNING",
+      "source": "course_monitor",
+      "events": 2,
+      "desc": "Aircraft is 68.0 m off the planned course (limit 65.0 m)."
+    },
+    {
+      "t_rel_s": 149.5,
+      "rule": "M1_COURSE_DEVIATION",
+      "sev": "WARNING",
+      "source": "course_monitor",
+      "events": 2,
+      "desc": "Aircraft is 65.7 m off the planned course (limit 65.0 m)."
+    }
+  ],
+  "counts": {
+    "M1_COURSE_DEVIATION": 10,
+    "ML_ANOMALY": 1,
+    "R6_DRIFT": 1
+  },
+  "shutdown_artifacts": [
+    "M2_GPS_STALE",
+    "M4_LINK_LOSS"
+  ],
+  "time_to_detect_s": {},
+  "agent_events": [
+    "detector_alert:ML_ANOMALY",
+    "detector_alert:R6_DRIFT",
+    "attack_suspected:['R6_DRIFT']",
+    "attack_link_ok:['R6_DRIFT']",
+    "detector_alert:R6_DRIFT",
+    "detector_alert:ML_ANOMALY"
+  ],
+  "records_total": 875,
+  "bad_lines": 0,
+  "vm1_resources": {
+    "python": {
+      "cpu_avg_%": 6.8,
+      "cpu_max_%": 92.3,
+      "rss_max_MB": 141.9
+    },
+    "mavproxy.py": {
+      "cpu_avg_%": 12.9,
+      "cpu_max_%": 43.6,
+      "rss_max_MB": 113.2
+    },
+    "arduplane": {
+      "cpu_avg_%": 12.6,
+      "cpu_max_%": 13.5,
+      "rss_max_MB": 9.1
+    }
+  },
+  "vm2_resources": {
+    "16450": {
+      "cpu_avg_%": 2.9,
+      "cpu_max_%": 24.5,
+      "rss_max_MB": 67.1
+    },
+    "16453": {
+      "cpu_avg_%": 0.0,
+      "cpu_max_%": 0.2,
+      "rss_max_MB": 3.8
+    },
+    "16456": {
+      "cpu_avg_%": 5.2,
+      "cpu_max_%": 91.3,
+      "rss_max_MB": 164.6
+    }
+  }
+}

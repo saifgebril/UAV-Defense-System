@@ -1,0 +1,9 @@
+{"t_wall": 1797445981.453, "event": "heartbeat", "sysid": 1}
+{"t_wall": 1797445982.126, "event": "mission_ack", "type": 0, "items": 7}
+{"t_wall": 1797445982.126, "event": "mission_uploaded", "ok": true}
+{"t_wall": 1797446011.428, "event": "armed", "ok": true}
+{"t_wall": 1797446011.428, "event": "mode", "mode": "AUTO"}
+{"t_wall": 1797446019.474, "event": "airborne", "alt": 44.775}
+{"t_wall": 1797446039.475, "event": "scenario_start", "scenario": "normal"}
+{"t_wall": 1797446189.492, "event": "scenario_end", "scenario": "normal"}
+{"t_wall": 1797446189.492, "event": "mode", "mode": "RTL"}

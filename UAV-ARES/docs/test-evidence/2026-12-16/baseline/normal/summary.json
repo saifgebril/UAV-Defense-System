@@ -1,0 +1,177 @@
+{
+  "test": "normal",
+  "timeline": [
+    [
+      -20.0,
+      "airborne",
+      ""
+    ],
+    [
+      150.0,
+      "scenario_end",
+      ""
+    ]
+  ],
+  "alerts_in_flight": [
+    {
+      "t_rel_s": -18.7,
+      "rule": "ML_ANOMALY",
+      "sev": "WARNING",
+      "source": "ares_ml",
+      "events": 2,
+      "desc": "Telemetry pattern is unlike normal flight (anomaly score 0.440, limit 0.633). Consistent with sensor spoofing "
+    },
+    {
+      "t_rel_s": -17.7,
+      "rule": "M1_COURSE_DEVIATION",
+      "sev": "WARNING",
+      "source": "course_monitor",
+      "events": 2,
+      "desc": "Course_Cross_Track_Deviation resolved."
+    },
+    {
+      "t_rel_s": -10.2,
+      "rule": "ML_ANOMALY",
+      "sev": "WARNING",
+      "source": "ares_ml",
+      "events": 2,
+      "desc": "Telemetry pattern is unlike normal flight (anomaly score 0.232, limit 0.633). Consistent with sensor spoofing "
+    },
+    {
+      "t_rel_s": -8.5,
+      "rule": "R6_DRIFT",
+      "sev": "WARNING",
+      "source": "ares_detector",
+      "events": 2,
+      "desc": "Condition returned to normal baseline (24.58 meters <= 50.00 meters)."
+    },
+    {
+      "t_rel_s": 43.0,
+      "rule": "M1_COURSE_DEVIATION",
+      "sev": "WARNING",
+      "source": "course_monitor",
+      "events": 2,
+      "desc": "Course_Cross_Track_Deviation resolved."
+    },
+    {
+      "t_rel_s": 58.0,
+      "rule": "M1_COURSE_DEVIATION",
+      "sev": "WARNING",
+      "source": "course_monitor",
+      "events": 2,
+      "desc": "Course_Cross_Track_Deviation resolved."
+    },
+    {
+      "t_rel_s": 69.8,
+      "rule": "M1_COURSE_DEVIATION",
+      "sev": "WARNING",
+      "source": "course_monitor",
+      "events": 2,
+      "desc": "Course_Cross_Track_Deviation resolved."
+    },
+    {
+      "t_rel_s": 84.5,
+      "rule": "M1_COURSE_DEVIATION",
+      "sev": "WARNING",
+      "source": "course_monitor",
+      "events": 2,
+      "desc": "Course_Cross_Track_Deviation resolved."
+    },
+    {
+      "t_rel_s": 96.5,
+      "rule": "M1_COURSE_DEVIATION",
+      "sev": "WARNING",
+      "source": "course_monitor",
+      "events": 2,
+      "desc": "Course_Cross_Track_Deviation resolved."
+    },
+    {
+      "t_rel_s": 111.0,
+      "rule": "M1_COURSE_DEVIATION",
+      "sev": "WARNING",
+      "source": "course_monitor",
+      "events": 2,
+      "desc": "Course_Cross_Track_Deviation resolved."
+    },
+    {
+      "t_rel_s": 123.0,
+      "rule": "M1_COURSE_DEVIATION",
+      "sev": "WARNING",
+      "source": "course_monitor",
+      "events": 2,
+      "desc": "Course_Cross_Track_Deviation resolved."
+    },
+    {
+      "t_rel_s": 137.8,
+      "rule": "M1_COURSE_DEVIATION",
+      "sev": "WARNING",
+      "source": "course_monitor",
+      "events": 2,
+      "desc": "Course_Cross_Track_Deviation resolved."
+    },
+    {
+      "t_rel_s": 149.5,
+      "rule": "M1_COURSE_DEVIATION",
+      "sev": "WARNING",
+      "source": "course_monitor",
+      "events": 2,
+      "desc": "Course_Cross_Track_Deviation resolved."
+    }
+  ],
+  "counts": {
+    "M1_COURSE_DEVIATION": 10,
+    "ML_ANOMALY": 2,
+    "R6_DRIFT": 1
+  },
+  "shutdown_artifacts": [
+    "M2_GPS_STALE",
+    "M4_LINK_LOSS"
+  ],
+  "time_to_detect_s": {},
+  "agent_events": [
+    "detector_alert:ML_ANOMALY",
+    "detector_alert:ML_ANOMALY",
+    "detector_alert:ML_ANOMALY",
+    "detector_alert:R6_DRIFT",
+    "attack_suspected:['R6_DRIFT']",
+    "attack_link_ok:['R6_DRIFT']",
+    "detector_alert:R6_DRIFT",
+    "detector_alert:ML_ANOMALY"
+  ],
+  "records_total": 875,
+  "bad_lines": 0,
+  "vm1_resources": {
+    "python": {
+      "cpu_avg_%": 5.0,
+      "cpu_max_%": 61.1,
+      "rss_max_MB": 141.6
+    },
+    "mavproxy.py": {
+      "cpu_avg_%": 10.4,
+      "cpu_max_%": 33.5,
+      "rss_max_MB": 113.1
+    },
+    "arduplane": {
+      "cpu_avg_%": 11.0,
+      "cpu_max_%": 11.4,
+      "rss_max_MB": 9.0
+    }
+  },
+  "vm2_resources": {
+    "4890": {
+      "cpu_avg_%": 2.4,
+      "cpu_max_%": 21.5,
+      "rss_max_MB": 67.2
+    },
+    "4893": {
+      "cpu_avg_%": 0.0,
+      "cpu_max_%": 0.0,
+      "rss_max_MB": 3.8
+    },
+    "4895": {
+      "cpu_avg_%": 4.2,
+      "cpu_max_%": 75.0,
+      "rss_max_MB": 154.1
+    }
+  }
+}

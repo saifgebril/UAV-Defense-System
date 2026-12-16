@@ -1,0 +1,13 @@
+{"t_wall": 1797440140.886, "event": "heartbeat", "sysid": 1}
+{"t_wall": 1797440141.559, "event": "mission_ack", "type": 0, "items": 7}
+{"t_wall": 1797440141.559, "event": "mission_uploaded", "ok": true}
+{"t_wall": 1797440170.859, "event": "armed", "ok": true}
+{"t_wall": 1797440170.859, "event": "mode", "mode": "AUTO"}
+{"t_wall": 1797440178.905, "event": "airborne", "alt": 44.775}
+{"t_wall": 1797440198.906, "event": "scenario_start", "scenario": "abnormal"}
+{"t_wall": 1797440229.166, "event": "attack_start", "kind": "gps_jump", "param": "SIM_GPS1_GLTCH_X", "value": 0.001}
+{"t_wall": 1797440229.183, "event": "param_set", "name": "SIM_GPS1_GLTCH_X", "value": 0.001, "ack": ["SIM_GPS1_GLTCH_X", 0.0010000000474974513]}
+{"t_wall": 1797440269.191, "event": "param_set", "name": "SIM_GPS1_GLTCH_X", "value": 0, "ack": ["SIM_GPS1_GLTCH_X", 0.0]}
+{"t_wall": 1797440269.191, "event": "attack_end", "kind": "gps_jump"}
+{"t_wall": 1797440329.414, "event": "scenario_end", "scenario": "abnormal"}
+{"t_wall": 1797440329.414, "event": "mode", "mode": "RTL"}

@@ -1,0 +1,269 @@
+{
+  "test": "abnormal",
+  "timeline": [
+    [
+      -20.0,
+      "airborne",
+      ""
+    ],
+    [
+      30.3,
+      "attack_start",
+      "gps_jump"
+    ],
+    [
+      70.3,
+      "attack_end",
+      "gps_jump"
+    ],
+    [
+      130.5,
+      "scenario_end",
+      ""
+    ]
+  ],
+  "alerts_in_flight": [
+    {
+      "t_rel_s": -18.7,
+      "rule": "ML_ANOMALY",
+      "sev": "WARNING",
+      "source": "ares_ml",
+      "events": 2,
+      "desc": "Telemetry pattern is unlike normal flight (anomaly score 0.440, limit 0.633). Consistent with sensor spoofing "
+    },
+    {
+      "t_rel_s": -17.7,
+      "rule": "M1_COURSE_DEVIATION",
+      "sev": "WARNING",
+      "source": "course_monitor",
+      "events": 2,
+      "desc": "Course_Cross_Track_Deviation resolved."
+    },
+    {
+      "t_rel_s": -10.2,
+      "rule": "ML_ANOMALY",
+      "sev": "WARNING",
+      "source": "ares_ml",
+      "events": 3,
+      "desc": "Telemetry pattern is unlike normal flight (anomaly score 0.134, limit 0.633). Consistent with sensor spoofing "
+    },
+    {
+      "t_rel_s": 30.8,
+      "rule": "R1_KINEMATIC",
+      "sev": "CRITICAL",
+      "source": "ares_detector",
+      "events": 2,
+      "desc": "Condition returned to normal baseline (19.84 m/s <= 48.00 m/s)."
+    },
+    {
+      "t_rel_s": 31.0,
+      "rule": "R6_DRIFT",
+      "sev": "CRITICAL",
+      "source": "ares_detector",
+      "events": 16,
+      "desc": "Condition returned to normal baseline (18.30 meters <= 50.00 meters)."
+    },
+    {
+      "t_rel_s": 31.3,
+      "rule": "ML_ANOMALY",
+      "sev": "CRITICAL",
+      "source": "ares_ml",
+      "events": 3,
+      "desc": "Telemetry pattern is unlike normal flight (anomaly score 0.373, limit 0.633). Consistent with sensor spoofing "
+    },
+    {
+      "t_rel_s": 31.3,
+      "rule": "R5_GPS_EKF_DIV",
+      "sev": "CRITICAL",
+      "source": "ares_detector",
+      "events": 2,
+      "desc": "Condition returned to normal baseline (8.57 meters <= 25.00 meters)."
+    },
+    {
+      "t_rel_s": 38.5,
+      "rule": "ML_ANOMALY",
+      "sev": "WARNING",
+      "source": "ares_ml",
+      "events": 3,
+      "desc": "Telemetry pattern is unlike normal flight (anomaly score 0.291, limit 0.633). Consistent with sensor spoofing "
+    },
+    {
+      "t_rel_s": 43.8,
+      "rule": "M1_COURSE_DEVIATION",
+      "sev": "WARNING",
+      "source": "course_monitor",
+      "events": 2,
+      "desc": "Course_Cross_Track_Deviation resolved."
+    },
+    {
+      "t_rel_s": 57.8,
+      "rule": "M1_COURSE_DEVIATION",
+      "sev": "WARNING",
+      "source": "course_monitor",
+      "events": 2,
+      "desc": "Course_Cross_Track_Deviation resolved."
+    },
+    {
+      "t_rel_s": 69.8,
+      "rule": "M1_COURSE_DEVIATION",
+      "sev": "WARNING",
+      "source": "course_monitor",
+      "events": 2,
+      "desc": "Course_Cross_Track_Deviation resolved."
+    },
+    {
+      "t_rel_s": 70.8,
+      "rule": "R1_KINEMATIC",
+      "sev": "CRITICAL",
+      "source": "ares_detector",
+      "events": 2,
+      "desc": "Condition returned to normal baseline (18.92 m/s <= 48.00 m/s)."
+    },
+    {
+      "t_rel_s": 71.3,
+      "rule": "ML_ANOMALY",
+      "sev": "CRITICAL",
+      "source": "ares_ml",
+      "events": 3,
+      "desc": "Telemetry pattern is unlike normal flight (anomaly score 0.309, limit 0.633). Consistent with sensor spoofing "
+    },
+    {
+      "t_rel_s": 71.3,
+      "rule": "R5_GPS_EKF_DIV",
+      "sev": "CRITICAL",
+      "source": "ares_detector",
+      "events": 2,
+      "desc": "Condition returned to normal baseline (8.74 meters <= 25.00 meters)."
+    },
+    {
+      "t_rel_s": 75.3,
+      "rule": "M1_COURSE_DEVIATION",
+      "sev": "WARNING",
+      "source": "course_monitor",
+      "events": 2,
+      "desc": "Course_Cross_Track_Deviation resolved."
+    },
+    {
+      "t_rel_s": 78.5,
+      "rule": "ML_ANOMALY",
+      "sev": "WARNING",
+      "source": "ares_ml",
+      "events": 2,
+      "desc": "Telemetry pattern is unlike normal flight (anomaly score 0.165, limit 0.633). Consistent with sensor spoofing "
+    },
+    {
+      "t_rel_s": 86.0,
+      "rule": "M1_COURSE_DEVIATION",
+      "sev": "WARNING",
+      "source": "course_monitor",
+      "events": 2,
+      "desc": "Course_Cross_Track_Deviation resolved."
+    },
+    {
+      "t_rel_s": 97.3,
+      "rule": "M1_COURSE_DEVIATION",
+      "sev": "WARNING",
+      "source": "course_monitor",
+      "events": 2,
+      "desc": "Course_Cross_Track_Deviation resolved."
+    },
+    {
+      "t_rel_s": 111.8,
+      "rule": "M1_COURSE_DEVIATION",
+      "sev": "WARNING",
+      "source": "course_monitor",
+      "events": 2,
+      "desc": "Course_Cross_Track_Deviation resolved."
+    },
+    {
+      "t_rel_s": 123.8,
+      "rule": "M1_COURSE_DEVIATION",
+      "sev": "WARNING",
+      "source": "course_monitor",
+      "events": 2,
+      "desc": "Course_Cross_Track_Deviation resolved."
+    }
+  ],
+  "counts": {
+    "M1_COURSE_DEVIATION": 9,
+    "ML_ANOMALY": 6,
+    "R1_KINEMATIC": 2,
+    "R5_GPS_EKF_DIV": 2,
+    "R6_DRIFT": 1
+  },
+  "shutdown_artifacts": [
+    "M2_GPS_STALE",
+    "M4_LINK_LOSS",
+    "M1_COURSE_DEVIATION"
+  ],
+  "time_to_detect_s": {
+    "ML_ANOMALY": 1.0,
+    "R5_GPS_EKF_DIV": 1.0,
+    "R1_KINEMATIC": 0.5,
+    "R6_DRIFT": 0.74
+  },
+  "agent_events": [
+    "detector_alert:ML_ANOMALY",
+    "detector_alert:ML_ANOMALY",
+    "detector_alert:ML_ANOMALY",
+    "detector_alert:R6_DRIFT",
+    "attack_suspected:['R6_DRIFT']",
+    "attack_link_ok:['R6_DRIFT']",
+    "detector_alert:R6_DRIFT",
+    "detector_alert:ML_ANOMALY",
+    "detector_alert:R1_KINEMATIC",
+    "detector_alert:R5_GPS_EKF_DIV",
+    "detector_alert:ML_ANOMALY",
+    "detector_alert:R1_KINEMATIC",
+    "detector_alert:R6_DRIFT",
+    "detector_alert:R5_GPS_EKF_DIV",
+    "detector_alert:ML_ANOMALY",
+    "detector_alert:ML_ANOMALY",
+    "detector_alert:ML_ANOMALY",
+    "detector_alert:R1_KINEMATIC",
+    "detector_alert:R5_GPS_EKF_DIV",
+    "detector_alert:ML_ANOMALY",
+    "detector_alert:R1_KINEMATIC",
+    "detector_alert:R5_GPS_EKF_DIV",
+    "detector_alert:R6_DRIFT",
+    "detector_alert:ML_ANOMALY",
+    "detector_alert:ML_ANOMALY",
+    "detector_alert:ML_ANOMALY"
+  ],
+  "records_total": 797,
+  "bad_lines": 0,
+  "vm1_resources": {
+    "python": {
+      "cpu_avg_%": 5.0,
+      "cpu_max_%": 60.0,
+      "rss_max_MB": 141.8
+    },
+    "mavproxy.py": {
+      "cpu_avg_%": 9.5,
+      "cpu_max_%": 29.5,
+      "rss_max_MB": 113.2
+    },
+    "arduplane": {
+      "cpu_avg_%": 10.6,
+      "cpu_max_%": 11.0,
+      "rss_max_MB": 9.0
+    }
+  },
+  "vm2_resources": {
+    "5792": {
+      "cpu_avg_%": 2.3,
+      "cpu_max_%": 20.7,
+      "rss_max_MB": 67.0
+    },
+    "5795": {
+      "cpu_avg_%": 0.0,
+      "cpu_max_%": 0.0,
+      "rss_max_MB": 3.8
+    },
+    "5797": {
+      "cpu_avg_%": 4.5,
+      "cpu_max_%": 100.0,
+      "rss_max_MB": 154.3
+    }
+  }
+}

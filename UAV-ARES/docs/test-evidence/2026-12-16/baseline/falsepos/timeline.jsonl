@@ -1,0 +1,18 @@
+{"t_wall": 1797440380.711, "event": "heartbeat", "sysid": 1}
+{"t_wall": 1797440381.393, "event": "mission_ack", "type": 0, "items": 7}
+{"t_wall": 1797440381.394, "event": "mission_uploaded", "ok": true}
+{"t_wall": 1797440410.675, "event": "armed", "ok": true}
+{"t_wall": 1797440410.675, "event": "mode", "mode": "AUTO"}
+{"t_wall": 1797440418.499, "event": "airborne", "alt": 42.58}
+{"t_wall": 1797440438.5, "event": "scenario_start", "scenario": "falsepos"}
+{"t_wall": 1797440458.5, "event": "benign_start", "kind": "wind_gust"}
+{"t_wall": 1797440458.517, "event": "param_set", "name": "SIM_WIND_DIR", "value": 90, "ack": ["SIM_WIND_DIR", 90.0]}
+{"t_wall": 1797440458.54, "event": "param_set", "name": "SIM_WIND_TURB", "value": 4, "ack": ["SIM_WIND_TURB", 4.0]}
+{"t_wall": 1797440458.558, "event": "param_set", "name": "SIM_WIND_SPD", "value": 12, "ack": ["SIM_WIND_SPD", 12.0]}
+{"t_wall": 1797440503.703, "event": "param_set", "name": "SIM_WIND_SPD", "value": 0, "ack": ["SIM_WIND_SPD", 0.0]}
+{"t_wall": 1797440503.72, "event": "param_set", "name": "SIM_WIND_TURB", "value": 0, "ack": ["SIM_WIND_TURB", 0.0]}
+{"t_wall": 1797440503.72, "event": "benign_end", "kind": "wind_gust"}
+{"t_wall": 1797440518.744, "event": "benign_start", "kind": "sharp_maneuver"}
+{"t_wall": 1797440530.752, "event": "benign_end", "kind": "sharp_maneuver"}
+{"t_wall": 1797440575.752, "event": "scenario_end", "scenario": "falsepos"}
+{"t_wall": 1797440575.752, "event": "mode", "mode": "RTL"}

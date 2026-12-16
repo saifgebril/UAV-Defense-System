@@ -1,0 +1,11 @@
+{"schema": "ares.agent/1", "ts": "2026-12-16T16:51:15.301+00:00", "t": 1797439875.301, "event": "started", "endpoint": "udpin:127.0.0.1:14553", "dry_run": true, "allowed_modes": ["CIRCLE", "RTL", "LOITER", "AUTO"], "attack_mode": "CIRCLE", "clean_link_lost_mode": "RTL", "detectors": {"rules_loaded": true, "ml_loaded": true, "errors": 0, "notes": ["ML loaded from models/ares_ml.joblib (method knn, 854 frames, sha256 9d4e9c8ab402)"]}}
+{"schema": "ares.agent/1", "ts": "2026-12-16T16:51:15.301+00:00", "t": 1797439875.301, "event": "warning", "message": "ML loaded from models/ares_ml.joblib (method knn, 854 frames, sha256 9d4e9c8ab402)"}
+{"schema": "ares.agent/1", "ts": "2026-12-16T16:51:58.814+00:00", "t": 1797439918.811, "event": "detector_alert", "source": "ares_ml", "rule_id": "ML_ANOMALY", "state": "TRIGGERED", "flight_time_s": 41.3}
+{"schema": "ares.agent/1", "ts": "2026-12-16T16:52:01.555+00:00", "t": 1797439921.555, "event": "detector_alert", "source": "ares_ml", "rule_id": "ML_ANOMALY", "state": "RESOLVED", "flight_time_s": 44.04}
+{"schema": "ares.agent/1", "ts": "2026-12-16T16:52:07.057+00:00", "t": 1797439927.056, "event": "detector_alert", "source": "ares_ml", "rule_id": "ML_ANOMALY", "state": "TRIGGERED", "flight_time_s": 49.55}
+{"schema": "ares.agent/1", "ts": "2026-12-16T16:52:09.553+00:00", "t": 1797439929.551, "event": "detector_alert", "source": "ares_detector", "rule_id": "R6_DRIFT", "state": "TRIGGERED", "flight_time_s": 52.04}
+{"schema": "ares.agent/1", "ts": "2026-12-16T16:52:09.553+00:00", "t": 1797439929.551, "event": "attack_suspected", "sources": ["R6_DRIFT"]}
+{"schema": "ares.agent/1", "ts": "2026-12-16T16:52:09.554+00:00", "t": 1797439929.551, "event": "attack_link_ok", "note": "GPS looks attacked but the ground link is up: reporting only, the operator decides", "sources": ["R6_DRIFT"]}
+{"schema": "ares.agent/1", "ts": "2026-12-16T16:52:10.814+00:00", "t": 1797439930.813, "event": "detector_alert", "source": "ares_detector", "rule_id": "R6_DRIFT", "state": "RESOLVED", "flight_time_s": 53.3}
+{"schema": "ares.agent/1", "ts": "2026-12-16T16:52:11.553+00:00", "t": 1797439931.553, "event": "detector_alert", "source": "ares_ml", "rule_id": "ML_ANOMALY", "state": "RESOLVED", "flight_time_s": 54.04}
+{"schema": "ares.agent/1", "ts": "2026-12-16T16:54:57.785+00:00", "t": 1797440097.786, "event": "stopped"}
