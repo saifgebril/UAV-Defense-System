@@ -66,6 +66,7 @@ export class IncidentDetailsComponent {
         evidenceHtml = `
           <div class="evidence-box">
             <div>Rule Triggered: <strong>${escapeHtml(inc.rule_id)}</strong></div>
+            ${inc.detection_source ? `<div>Detected by: <strong>${escapeHtml(inc.detection_source)}</strong></div>` : ''}
             <div>Observed: <span class="mono">${escapeHtml(inc.evidence?.observed_value || '—')}</span></div>
             <div>Threshold: <span class="mono">${escapeHtml(inc.evidence?.threshold || '—')}</span></div>
             <div style="margin-top:6px; color:var(--text-muted); font-size:11px;">No camera trigger scheduled for this waypoint leg.</div>

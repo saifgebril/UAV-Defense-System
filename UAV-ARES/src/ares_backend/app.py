@@ -5,7 +5,9 @@ import contextlib
 import time
 from typing import Any
 
-from fastapi import FastAPI, Query, WebSocket, WebSocketDisconnect
+from urllib.parse import urlsplit
+
+from fastapi import FastAPI, HTTPException, Query, Request, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
 
@@ -98,8 +100,19 @@ def create_app(
         return mission_payload()
 
     @app.post("/api/reset")
-    def reset() -> dict[str, str]:
-        """Clear the dashboard state for a new rehearsal. Does not touch the aircraft."""
+    def reset(request: Request) -> dict[str, str]:
+        """Clear the dashboard state for a new rehearsal. Does not touch the aircraft.
+
+        Protected against other websites (audit B-05): the caller must send the header
+        ``X-ARES-Confirm: reset`` (a web page on another site cannot add it without a CORS preflight), and a
+        browser ``Origin`` header, if present, must be this server. Example:
+        ``curl -X POST -H 'X-ARES-Confirm: reset' http://127.0.0.1:8000/api/reset``
+        """
+        if request.headers.get("x-ares-confirm", "").strip().lower() != "reset":
+            raise HTTPException(status_code=403, detail="Reset needs the header 'X-ARES-Confirm: reset'.")
+        origin = request.headers.get("origin")
+        if origin and urlsplit(origin).netloc.lower() != request.headers.get("host", "").lower():
+            raise HTTPException(status_code=403, detail="Reset is only accepted from this server's own pages.")
         pipe.reset()
         return {"status": "reset"}
 

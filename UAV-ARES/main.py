@@ -31,7 +31,7 @@ from fastapi.staticfiles import StaticFiles  # noqa: E402
 from ares_backend.__main__ import apply_overrides  # noqa: E402
 from ares_backend.app import create_app  # noqa: E402
 from ares_backend.config import load_config  # noqa: E402
-from ares_backend.gui_api import GuiAdapter, OperatorLog  # noqa: E402
+from ares_backend.gui_api import GuiAdapter, OperatorLog, system_status  # noqa: E402
 from ares_backend.pipeline import Pipeline  # noqa: E402
 
 
@@ -41,6 +41,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--feed-dir", help="folder the course monitor writes to")
     p.add_argument("--mission", help="mission file (.waypoints or course YAML)")
     p.add_argument("--no-detector", action="store_true", help="do not run the anomaly detector")
+    p.add_argument("--no-ml", action="store_true", help="do not run the ML anomaly detector")
     p.add_argument("--detector-src", help="folder with detection.py (the detector's source)")
     p.add_argument("--impact-src", help="folder with the mission_impact package")
     p.add_argument("--host", help="API bind address (default from config)")
@@ -70,8 +71,14 @@ def main(argv: list[str] | None = None) -> int:
     print(f"  dashboard : http://127.0.0.1:{config.api.port}/ui/?mode=live")
     print(f"  status    : http://127.0.0.1:{config.api.port}/   (backend status page)")
     print(f"  feed dir  : {config.feed_dir}")
-    print(f"  detector  : {'enabled' if config.detector.enabled else 'disabled'}"
-          f"   mission impact: {'enabled' if config.mission_impact.enabled else 'disabled'}")
+    # What actually loaded, not just what is configured (audit B-01: a failed load used to print "enabled").
+    status = system_status(app.state.pipeline.status())
+    for key, label in (("detector", "detector      "), ("ml", "ML model      "), ("mission_impact", "mission impact")):
+        mod = status["modules"][key]
+        state = "LOADED" if mod["loaded"] else ("off" if not mod["enabled"] else f"NOT LOADED ({mod['error']})")
+        print(f"  {label}: {state}")
+    for warning in status["warnings"]:
+        print(f"  WARNING: {warning}")
     print("  read-only: no commands are sent to the aircraft")
     uvicorn.run(app, host=config.api.host, port=config.api.port, log_level=args.log_level)
     return 0

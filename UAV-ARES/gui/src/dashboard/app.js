@@ -7,6 +7,7 @@ import { DashboardState } from './state/dashboard_state.js';
 import { DemoDataSource } from './data/demo_data_source.js';
 import { LiveDataSource } from './data/live_data_source.js';
 import { TopbarComponent } from './components/topbar.js';
+import { SystemStatusBarComponent } from './components/system_status_bar.js';
 import { SidebarComponent } from './components/sidebar.js';
 import { ViewsManager } from './components/views_manager.js';
 
@@ -24,17 +25,21 @@ export async function bootstrapDashboard() {
     mapData: snapshot.mapData,
     connectionState: snapshot.connectionState
   });
+  state.systemStatus = snapshot.systemStatus || null;
 
   const sidebarEl = document.getElementById('sidebar-container');
   const topbarEl = document.getElementById('topbar-container');
   const mainEl = document.getElementById('main-container');
+  const statusBarEl = document.getElementById('system-status-container');
 
   const topbar = new TopbarComponent({ container: topbarEl, state });
+  const statusBar = new SystemStatusBarComponent({ container: statusBarEl, state });
   const sidebar = new SidebarComponent({ container: sidebarEl, state });
   const viewsManager = new ViewsManager({ container: mainEl, state, dataSource });
 
   const renderAll = () => {
     topbar.render();
+    statusBar.render();
     sidebar.render();
     viewsManager.render();
   };
@@ -83,6 +88,7 @@ export async function bootstrapDashboard() {
     state,
     dataSource,
     topbar,
+    statusBar,
     sidebar,
     viewsManager
   };

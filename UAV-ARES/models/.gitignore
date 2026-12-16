@@ -1,0 +1,2 @@
+# trained models are rebuilt with: PYTHONPATH=src python -m ares_ml.train
+*.joblib

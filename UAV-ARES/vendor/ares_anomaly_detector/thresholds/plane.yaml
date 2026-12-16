@@ -54,9 +54,15 @@ R5_GPS_EKF_DIV:
   clearance: 5
 
 # Rule 6: GPS Velocity Trend vs Reported Groundspeed (Slow Drift SC-01b)
-# Justification: Compares 5s windowed GPS displacement speed against reported groundspeed.
-# Baseline discrepancy was mean 0.66 m/s, max 2.43 m/s.
-# Warning at 4.5 m/s cleanly catches 5.2 m/s slow drift without false alarms.
+# (a) Rate signal: compares 5s windowed GPS displacement speed against reported
+#     groundspeed. Baseline discrepancy was mean 0.66 m/s, max 2.43 m/s.
+#     Warning at 4.5 m/s cleanly catches the 5.2 m/s slow-drift ramp.
+# (b) Held-offset latch: cumulative GPS displacement vs the integral of the EKF
+#     velocity (vx, vy). This equals the standing spoof offset, so a *held* offset
+#     stays detected after the ramp settles. hold_* calibrated from normal flight:
+#     normal_flight_01 accumulated gap max=29.0m, p99=28.6m (measure_gap.py).
+#     Warning set to 50m (~1.7x normal ceiling) to avoid false alarms; the SC-01b
+#     held spoof reaches ~158m, so it stays detected with wide margin.
 R6_DRIFT:
   window_duration_s: 5.0
   min_window_samples: 8
@@ -65,6 +71,9 @@ R6_DRIFT:
   critical_mps: 7.0
   persistence: 6
   clearance: 5
+  hold_warning_m: 50.0      # held GPS-vs-deadreckoning offset to assert a sustained spoof
+  hold_critical_m: 90.0     # escalate to CRITICAL above this standing offset
+  hold_clear_m: 25.0        # offset must fall below this (with rate normal) before resolving
 
 # Rule 4: Vertical Navigation & Altitude Consistency (SC-03)
 # Justification: Empirical airborne max |raw_alt - alt_msl| was 5.78m and max |d(alt_rel)/dt| was 10.57 m/s.

@@ -1,0 +1,29 @@
+# ARES onboard agent. Strict: unknown keys are an error.
+endpoint: "udpin:127.0.0.1:14553"   # add to MAVProxy:  --out 127.0.0.1:14553
+sitl_only: true                     # must stay true
+dry_run: false                      # true = log decisions, send nothing
+log_dir: agent_logs
+link:
+  gcs_heartbeat_timeout_s: 5.0
+  require_seen_first: true
+  force_file: /tmp/ares_link_lost   # demo switch: `touch` it = link lost, `rm` it = restored
+attack:
+  rules: [R1_KINEMATIC, R3_GPS_HEALTH, R5_GPS_EKF_DIV, R6_DRIFT]
+  ml_confirm_s: 3.0
+  latch_s: 300.0
+policy:
+  attack_mode: CIRCLE
+  clean_link_lost_mode: RTL
+  override_autopilot_failsafe: true
+safety:
+  allowed_modes: [CIRCLE, RTL, LOITER, AUTO]
+  cooldown_s: 15.0
+  max_actions: 3
+ml:
+  enabled: true
+  method: knn
+  # Shared, pre-trained model (no training on the aircraft). Make it ONCE:  PYTHONPATH=src python -m ares_ml.train
+  # then copy the SAME file to VM1 and VM2; the backend loads it with ml.model_file in configs/backend.yaml.
+  # When set, normal_csvs is ignored. Missing file = ML off (rules still run), see agent_status.json "notes".
+  model_file: models/ares_ml.joblib
+  normal_csvs: [vendor/ares_anomaly_detector/data/processed/normal_flight_01.csv]   # only used if model_file: null

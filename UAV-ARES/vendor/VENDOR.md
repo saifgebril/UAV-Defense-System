@@ -4,7 +4,7 @@ Real teammate code, copied **unchanged**. Do not edit these files here. Fix prob
 
 | Component | Owner (per SRS) | Source repository | Branch | Commit | Commit date | Author handle |
 |---|---|---|---|---|---|---|
-| `ares_anomaly_detector/` | Yassin Walid | `saifgebril/UAV-Defense-System` (formerly `UAV-Defense-Ubuntu`) | `willix_7` | `90e4f43` | 2026-11-25 | `willix-7` |
+| `ares_anomaly_detector/` | Yassin Walid | `saifgebril/UAV-Defense-System` (formerly `UAV-Defense-Ubuntu`) | `willix_7` | `d8760c7` | 2026-11-29 | `willix-7` |
 | `mission_impact/` | Belal Ashraf | same | `Belal-Ashraf` | `ec83508` | 2026-11-25 | `Beloman-bolobol999` |
 
 Obtained on 2026-11-27 as read-only GitHub archives of those exact commits (no clone, no git write). Handle-to-person links are inferred

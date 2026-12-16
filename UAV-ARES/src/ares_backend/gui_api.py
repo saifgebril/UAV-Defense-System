@@ -26,9 +26,46 @@ RISK_DURATION_FULL_S = 30.0        # GUI calculateRiskScore: P saturates at 30 s
 
 
 def iso(ts: float | None) -> str | None:
+    """UTC ISO-8601 text, or None for a missing or unusable timestamp (NaN, inf, out of range).
+
+    Never raises: one bad timestamp used to make every /api/v1/snapshot call fail with HTTP 500 (audit B-02).
+    """
     if ts is None:
         return None
-    return dt.datetime.fromtimestamp(float(ts), tz=dt.timezone.utc).isoformat().replace("+00:00", "Z")
+    try:
+        return dt.datetime.fromtimestamp(float(ts), tz=dt.timezone.utc).isoformat().replace("+00:00", "Z")
+    except (TypeError, ValueError, OverflowError, OSError):
+        return None
+
+
+def system_status(status: dict[str, Any]) -> dict[str, Any]:
+    """What actually loaded, in a form the dashboard can show (audit B-01).
+
+    ``warnings`` is a list of plain sentences; an empty list means everything configured is loaded and no
+    input was rejected. A module that is switched off on purpose is not a warning.
+    """
+    warnings: list[str] = []
+    modules: dict[str, Any] = {}
+    names = {"detector": "Rule detector (R1-R7)", "ml": "ML model", "mission_impact": "Mission impact"}
+    for key, label in names.items():
+        mod = status.get(key) or {"enabled": False}
+        enabled = bool(mod.get("enabled"))
+        loaded = bool(mod.get("loaded")) if enabled else False
+        modules[key] = {"enabled": enabled, "loaded": loaded, "error": mod.get("error")}
+        if enabled and not loaded:
+            warnings.append(f"{label} NOT loaded: {mod.get('error') or 'unknown error'}. Its alerts are missing.")
+        frame_errors = mod.get("frame_errors") or 0
+        if enabled and loaded and frame_errors:
+            warnings.append(f"{label} could not process {frame_errors} telemetry record(s): {mod.get('last_frame_error')}")
+    gaps = (status.get("detector") or {}).get("input_gaps") or []
+    modules["detector"]["input_gaps"] = gaps
+    ingest = status.get("ingest") or {}
+    rejected = (ingest.get("rejected_records") or 0) + (ingest.get("rejected_events") or 0)
+    if rejected:
+        warnings.append(f"{rejected} malformed telemetry record(s)/alert(s) were skipped: {ingest.get('last_reject')}")
+    if status.get("last_error"):
+        warnings.append(f"Backend cycle error: {status['last_error']}")
+    return {"ok": not warnings, "warnings": warnings, "modules": modules, "ingest": ingest}
 
 
 def risk_assessment(severity: str, link_outage: bool, duration_s: float) -> dict[str, Any]:
@@ -262,8 +299,10 @@ class GuiAdapter:
                 "acknowledged_at_utc": ack.get("timestamp_utc") if ack else None,
                 "new_activity_since_ack": bool(ack_seq is not None and any((e.get("seq") or 0) > ack_seq for e in events)),
                 "member_events": [self._member_event(e) for e in events],
+                "detection_source": detection_source(events),
                 "evidence": {
                     "rule_id": rule,
+                    "logs": ml_feature_lines(evidence_ev),
                     "observed_value": (evidence_ev.get("metrics") or {}).get("observed_value"),
                     "threshold": (evidence_ev.get("metrics") or {}).get("baseline_threshold"),
                     "unit": (evidence_ev.get("metrics") or {}).get("unit") or "",
@@ -341,6 +380,7 @@ class GuiAdapter:
             "incidents": incidents,
             "vehicle_state": self.vehicle_state(),
             "map_data": self.map_data(incidents),
+            "system_status": system_status(self.pipe.status()),
         }
 
     # -- operator actions (recorded only; never sent to the aircraft) ----------------
@@ -389,6 +429,40 @@ class GuiAdapter:
             "note": "Operator decision recorded as advice. No command is sent to the aircraft."})
         self.ops.decisions[key] = record
         return self._find(incident_id)
+
+
+SOURCE_LABELS = {
+    "ares_detector": "Rule detector (R1-R7)",
+    "ares_ml": "ML model",
+    "course_monitor": "Course monitor (M1-M4)",
+}
+
+
+def detection_source(events: list[dict[str, Any]]) -> str:
+    """Who raised this incident, for the operator: rules, the ML model or the course monitor."""
+    sources = sorted({str(e.get("source") or "course_monitor") for e in events})
+    return " + ".join(SOURCE_LABELS.get(src, src) for src in sources)
+
+
+def ml_feature_lines(event: dict[str, Any]) -> list[str]:
+    """For an ML alert: the features the score came from, the most abnormal first.
+
+    Ranked by deviation from normal flight (in units of the feature's normal spread), not by raw value:
+    raw values have different units (metres, m/s, satellites) and cannot be compared.
+    """
+    metrics = event.get("metrics") or {}
+    features = metrics.get("features")
+    if not isinstance(features, dict):
+        return []
+    dev = metrics.get("feature_deviation") if isinstance(metrics.get("feature_deviation"), dict) else {}
+    def key(name: str) -> float:
+        v = dev.get(name)
+        return -abs(v) if isinstance(v, (int, float)) else 0.0
+    lines = []
+    for name in sorted(features, key=key):
+        d = dev.get(name)
+        lines.append(f"{name} = {features[name]}" + (f"  (deviation from normal: {d:+.2f})" if isinstance(d, (int, float)) else ""))
+    return lines
 
 
 def event_severity(event: dict[str, Any]) -> str:

@@ -29,6 +29,7 @@ export class DashboardState {
     this.vehicleState = vehicleState ? JSON.parse(JSON.stringify(vehicleState)) : null;
     this.mapData = mapData ? JSON.parse(JSON.stringify(mapData)) : null;
     this.auditLogger = auditLogger;
+    this.systemStatus = null; // snapshot.system_status in live mode (contract 2.1b); null in demo mode
     this.connectionState = connectionState; // 'DEMO' | 'DISCONNECTED' | 'CONNECTING' | 'LIVE' | 'STALE'
     this.operator = operator;
 
@@ -61,9 +62,9 @@ export class DashboardState {
    * Replaces the displayed data with a fresh backend snapshot (live mode polling).
    * Keeps the selected incident when it still exists.
    */
-  applySnapshot({ incidents = [], vehicleState = null, mapData = null, connectionState = this.connectionState } = {}) {
+  applySnapshot({ incidents = [], vehicleState = null, mapData = null, connectionState = this.connectionState, systemStatus = null } = {}) {
     // Skip the re-render when nothing changed (keeps map pan and zoom stable between polls).
-    const key = JSON.stringify([incidents, vehicleState, mapData, connectionState]);
+    const key = JSON.stringify([incidents, vehicleState, mapData, connectionState, systemStatus]);
     if (key === this.lastSnapshotKey && this.connectionState === connectionState) return;
     this.lastSnapshotKey = key;
     const previousSelection = this.selectedIncidentId;
@@ -71,6 +72,7 @@ export class DashboardState {
     this.vehicleState = vehicleState ? JSON.parse(JSON.stringify(vehicleState)) : null;
     this.mapData = mapData ? JSON.parse(JSON.stringify(mapData)) : null;
     this.connectionState = connectionState;
+    this.systemStatus = systemStatus ? JSON.parse(JSON.stringify(systemStatus)) : null;
     const stillThere = this.incidents.some((i) => i.incident_id === previousSelection);
     this.selectedIncidentId = stillThere ? previousSelection : (this.incidents[0]?.incident_id ?? null);
     this.notify();

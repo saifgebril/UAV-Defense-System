@@ -33,7 +33,8 @@ export class LiveDataSource extends DataSource {
         connectionState: 'LIVE',
         incidents: data.incidents || [],
         vehicleState: data.vehicle_state || null,
-        mapData: data.map_data || null
+        mapData: data.map_data || null,
+        systemStatus: data.system_status || null
       };
     } catch (err) {
       // Backend not yet running on TCP 8000
@@ -43,6 +44,7 @@ export class LiveDataSource extends DataSource {
         incidents: [],
         vehicleState: null,
         mapData: null,
+        systemStatus: null,
         error: `Ground station backend offline at ${this.apiBase}: ${err.message}`
       };
     }

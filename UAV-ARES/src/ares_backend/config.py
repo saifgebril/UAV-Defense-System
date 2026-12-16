@@ -25,6 +25,15 @@ class ImpactConfig:
 
 
 @dataclass(frozen=True)
+class MLConfig:
+    """ML anomaly detector (src/ares_ml). Off unless the config enables it (needs numpy + scikit-learn)."""
+    enabled: bool = False
+    method: str = "knn"                         # knn (default), lof or iforest (iforest detects nothing here)
+    normal_csvs: tuple[Path, ...] = ()          # normal-flight CSVs to train on at start-up (about 1 s)
+    model_file: Path | None = None              # or a model saved by `python -m ares_ml.train` (joblib = pickle: own files only)
+
+
+@dataclass(frozen=True)
 class ApiConfig:
     host: str = "0.0.0.0"
     port: int = 8000
@@ -46,6 +55,7 @@ class BackendConfig:
     mission_file: Path | None = None
     detector: DetectorConfig = field(default_factory=DetectorConfig)
     mission_impact: ImpactConfig = field(default_factory=ImpactConfig)
+    ml: MLConfig = field(default_factory=MLConfig)
     api: ApiConfig = field(default_factory=ApiConfig)
     pipeline: PipelineConfig = field(default_factory=PipelineConfig)
 
@@ -105,7 +115,7 @@ def _path(value: Any, where: str, base: Path) -> Path | None:
 
 def build_config(data: dict[str, Any], base: Path) -> BackendConfig:
     data = _mapping(data, "config")
-    _check_keys(data, {"feed_dir", "mission_file", "detector", "mission_impact", "api", "pipeline"}, "config")
+    _check_keys(data, {"feed_dir", "mission_file", "detector", "mission_impact", "ml", "api", "pipeline"}, "config")
     feed_dir = _path(data.get("feed_dir"), "feed_dir", base)
     if feed_dir is None:
         raise ConfigError("feed_dir is required (the folder the course monitor writes to)")
@@ -118,6 +128,23 @@ def build_config(data: dict[str, Any], base: Path) -> BackendConfig:
 
     imp = _mapping(data.get("mission_impact"), "mission_impact")
     _check_keys(imp, {"enabled", "src_path"}, "mission_impact")
+
+    ml = _mapping(data.get("ml"), "ml")
+    _check_keys(ml, {"enabled", "method", "normal_csvs", "model_file"}, "ml")
+    method = ml.get("method", "knn")
+    if method not in ("knn", "lof", "iforest"):
+        raise ConfigError("ml.method must be knn, lof or iforest")
+    csvs = ml.get("normal_csvs") or []
+    if not isinstance(csvs, list):
+        raise ConfigError("ml.normal_csvs must be a list of paths")
+    ml_cfg = MLConfig(
+        enabled=_bool(ml.get("enabled"), "ml.enabled", False),
+        method=method,
+        normal_csvs=tuple(_path(c, "ml.normal_csvs[]", base) for c in csvs),
+        model_file=_path(ml.get("model_file"), "ml.model_file", base),
+    )
+    if ml_cfg.enabled and not ml_cfg.normal_csvs and ml_cfg.model_file is None:
+        raise ConfigError("ml is enabled but neither ml.normal_csvs nor ml.model_file is set")
 
     api = _mapping(data.get("api"), "api")
     _check_keys(api, {"host", "port", "cors_origins", "ws_interval_s"}, "api")
@@ -143,6 +170,7 @@ def build_config(data: dict[str, Any], base: Path) -> BackendConfig:
             enabled=_bool(imp.get("enabled"), "mission_impact.enabled", True),
             src_path=_path(imp.get("src_path"), "mission_impact.src_path", base),
         ),
+        ml=ml_cfg,
         api=ApiConfig(
             host=host.strip(),
             port=_int(api.get("port"), "api.port", 8000, 1, 65535),

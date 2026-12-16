@@ -203,6 +203,27 @@
 
 ---
 
+### 2.1b System status in the snapshot (`GET /api/v1/snapshot` → `system_status`, added in branch 08)
+
+Tells the operator whether the detection modules actually run. Show `warnings` prominently (for example a red bar in the top bar) whenever `ok` is `false`; never show "LIVE" as if all were well when a module is missing.
+
+```json
+"system_status": {
+  "ok": false,
+  "warnings": ["Rule detector (R1-R7) NOT loaded: FileNotFoundError: ... Its alerts are missing."],
+  "modules": {
+    "detector":       {"enabled": true, "loaded": false, "error": "FileNotFoundError: ...", "input_gaps": ["..."]},
+    "ml":             {"enabled": true, "loaded": true,  "error": null},
+    "mission_impact": {"enabled": true, "loaded": true,  "error": null}
+  },
+  "ingest": {"rejected_records": 0, "rejected_events": 0, "last_reject": null}
+}
+```
+
+- `warnings` is empty when everything configured is loaded and no input was rejected. A module switched off on purpose (`enabled: false`) is not a warning.
+- `input_gaps` is informational (rules the live feed cannot feed, e.g. R7 without roll/pitch); it does not make `ok` false.
+- `ingest` counts telemetry records and alerts that were malformed (bad timestamp, wrong types) and skipped.
+
 ### 2.2 Operator Decision Contracts
 
 #### Warning Acknowledgement (`POST /api/v1/incidents/{incident_id}/acknowledge`)

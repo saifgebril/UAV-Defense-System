@@ -1,0 +1,4 @@
+# ML anomaly detector (src/ares_ml). Install with: pip install -r requirements-ml.txt
+numpy>=1.24
+scikit-learn>=1.3
+joblib>=1.3

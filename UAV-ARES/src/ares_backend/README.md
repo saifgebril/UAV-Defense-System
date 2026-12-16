@@ -68,7 +68,7 @@ The detector and the mission-impact code are **imported from those folders, not 
 | `GET /api/events?since_seq=&limit=` | the raw event stream (TRIGGERED/ACTIVE/RESOLVED), each with a `seq` |
 | `GET /api/track?limit=` | `{"count", "points": [[lat, lon], ...]}` for the flown path |
 | `GET /api/mission` | `{"loaded", "waypoints": [{index, name, lat, lon, alt_m}]}` |
-| `POST /api/reset` | clears dashboard state for a new rehearsal |
+| `POST /api/reset` | clears dashboard state for a new rehearsal; needs header `X-ARES-Confirm: reset` and refuses other websites' `Origin` (`curl -X POST -H 'X-ARES-Confirm: reset' http://127.0.0.1:8000/api/reset`) |
 | `WS /ws` | first a `snapshot` (telemetry, alerts, mission, track, status), then `telemetry`, `alert` (`event` + its `episode`) and `status` (every 2 s) messages; a `snapshot` again after a reset or a new run |
 
 An alert episode (one per `alert_id`) is the latest event plus bookkeeping (example values):

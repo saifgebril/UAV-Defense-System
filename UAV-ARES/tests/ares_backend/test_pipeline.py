@@ -86,10 +86,13 @@ def test_thread_survives_exceptions_and_reports_them(config) -> None:
     write_jsonl(feed_file(config), [telemetry_record(0)])
     pipe.start()
     try:
+        # Since branch 08 a failing record is rejected on its own (audit B-03) instead of aborting the
+        # cycle; the error is reported under status()["ingest"] and as a snapshot warning.
         deadline = time.time() + 2
-        while pipe.last_error is None and time.time() < deadline:
+        while pipe.last_reject is None and time.time() < deadline:
             time.sleep(0.02)
-        assert "boom" in (pipe.last_error or "")
+        assert "boom" in (pipe.last_reject or "")
+        assert pipe.status()["ingest"]["rejected_records"] >= 1
         assert pipe.status()["running"] is True
     finally:
         pipe.stop()
