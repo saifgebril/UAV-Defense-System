@@ -80,7 +80,7 @@ Critical incidents cannot be acknowledged (enforced by the backend and the dashb
   the summary-card sparklines, the *Analytics* page when no incident is selected, parts of the *UAVs* page and the "Photo Record" panel in incident details are
   fixed demo content, not backend data. The incident queue, evidence, risk score, impact text, map, flight status and operator actions are real backend data.
   See `docs/FULL_CODE_AUDIT.md` (G-01 to G-06) before presenting those pages.
-- **A failed detector load is not shown on the dashboard** or in the startup banner; check `/api/status` (`detector.loaded`). See `docs/FULL_CODE_AUDIT.md` (B-01).
+- **A failed detector load** is now printed as `NOT LOADED (...)` in the startup banner and reported in the snapshot as `system_status` (`ok: false` plus plain-sentence `warnings`) since branch 08. The dashboard does not display `system_status` yet (Ahmad's part). See `docs/FULL_CODE_AUDIT.md` (B-01).
 - **Operator identity** is not authenticated: the audit log records the id the dashboard sends.
 - **Network:** the shipped config binds to this machine only (`127.0.0.1`) with no cross-origin access. For the VM demo use
   `python main.py --host 0.0.0.0` on a trusted, closed network only (there is no login).

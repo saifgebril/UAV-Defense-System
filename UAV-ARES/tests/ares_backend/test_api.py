@@ -65,7 +65,7 @@ def test_mission_and_status(client, config) -> None:
 def test_reset_endpoint(client, config) -> None:
     load(client, config, [telemetry_record(0, groundspeed_fused=90.0)])
     assert client.get("/api/alerts").json()["count"] == 1
-    assert client.post("/api/reset").json() == {"status": "reset"}
+    assert client.post("/api/reset", headers={"X-ARES-Confirm": "reset"}).json() == {"status": "reset"}
     assert client.get("/api/alerts").json()["count"] == 0
     assert client.get("/api/telemetry/latest").json()["available"] is False
 

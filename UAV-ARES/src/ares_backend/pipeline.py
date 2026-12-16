@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+import math
 import threading
 import time
 from typing import Any, Protocol
@@ -13,6 +14,21 @@ from .tail import JsonlTailer
 LOGGER = logging.getLogger("ares_backend")
 
 MONITOR_SOURCE = "course_monitor"
+# Timestamps outside this range (or NaN/inf) are rejected on ingest: they broke the dashboard snapshot (audit B-02).
+_TS_MIN, _TS_MAX = 0.0, 32_503_680_000.0  # 1970 .. year 3000
+_LOGGED_REJECTS = 5  # only the first few rejects are logged in full; all are counted in /api/status
+
+
+def _check_timestamp(item: dict[str, Any], kind: str) -> None:
+    ts = item.get("timestamp")
+    if ts is None:
+        return
+    try:
+        value = float(ts)
+    except (TypeError, ValueError):
+        raise ValueError(f"{kind} timestamp is not a number: {ts!r}") from None
+    if not math.isfinite(value) or not _TS_MIN <= value <= _TS_MAX:
+        raise ValueError(f"{kind} timestamp out of range: {ts!r}")
 
 
 class _Detector(Protocol):
@@ -56,6 +72,9 @@ class Pipeline:
         self.started_at = time.time()
         self.cycles = 0
         self.last_error: str | None = None
+        self.rejected_records = 0
+        self.rejected_events = 0
+        self.last_reject: str | None = None
 
     # -- one cycle -----------------------------------------------------------------
     def step(self) -> int:
@@ -67,20 +86,42 @@ class Pipeline:
                 self.store.reset()
                 self._reset_detectors()
             self._seen_run = True
+        # Each record and event is handled on its own: one malformed item is counted and skipped instead of
+        # aborting the cycle. The tailer has already moved past the batch, so an abort lost every later
+        # alert in it for good (audit B-03).
         for record in records:
-            self._handle_record(record)
+            try:
+                self._handle_record(record)
+            except Exception as exc:
+                self._reject("record", record, exc)
         monitor_events, _ = self._alerts.poll()
         for event in monitor_events:
-            self._handle_alert(event)
+            try:
+                self._handle_alert(event)
+            except Exception as exc:
+                self._reject("event", event, exc)
         return len(records) + len(monitor_events)
 
+    def _reject(self, kind: str, item: Any, exc: Exception) -> None:
+        if kind == "record":
+            self.rejected_records += 1
+        else:
+            self.rejected_events += 1
+        self.last_reject = f"{kind}: {type(exc).__name__}: {exc}"
+        if self.rejected_records + self.rejected_events <= _LOGGED_REJECTS:
+            LOGGER.warning("Rejected %s %r: %s", kind, item, self.last_reject)
+
     def _handle_record(self, record: dict[str, Any]) -> None:
+        _check_timestamp(record, "record")
         self.store.set_telemetry(record)
         for det in (self.detector, self.ml):
             if det is None:
                 continue
             for alert in det.process(record):
-                self._handle_alert(alert)
+                try:
+                    self._handle_alert(alert)
+                except Exception as exc:
+                    self._reject("event", alert, exc)
 
     def _reset_detectors(self) -> None:
         for det in (self.detector, self.ml):
@@ -88,6 +129,7 @@ class Pipeline:
                 det.reset()
 
     def _handle_alert(self, alert: dict[str, Any]) -> None:
+        _check_timestamp(alert, "event")
         event = dict(alert)
         event.setdefault("source", MONITOR_SOURCE)
         if self.impact is not None:
@@ -155,6 +197,8 @@ class Pipeline:
             "telemetry_age_s": None if age is None else round(age, 2),
             "vehicle_type": (telemetry or {}).get("vehicle_type"),
             "bad_lines": self._feed.bad_lines + self._alerts.bad_lines,
+            "ingest": {"rejected_records": self.rejected_records, "rejected_events": self.rejected_events,
+                       "last_reject": self.last_reject},
             "alerts_total": len(self.store.alerts()),
             "alerts_active": self.store.active_count(),
             "run_id": self.store.run_id,

@@ -26,9 +26,46 @@ RISK_DURATION_FULL_S = 30.0        # GUI calculateRiskScore: P saturates at 30 s
 
 
 def iso(ts: float | None) -> str | None:
+    """UTC ISO-8601 text, or None for a missing or unusable timestamp (NaN, inf, out of range).
+
+    Never raises: one bad timestamp used to make every /api/v1/snapshot call fail with HTTP 500 (audit B-02).
+    """
     if ts is None:
         return None
-    return dt.datetime.fromtimestamp(float(ts), tz=dt.timezone.utc).isoformat().replace("+00:00", "Z")
+    try:
+        return dt.datetime.fromtimestamp(float(ts), tz=dt.timezone.utc).isoformat().replace("+00:00", "Z")
+    except (TypeError, ValueError, OverflowError, OSError):
+        return None
+
+
+def system_status(status: dict[str, Any]) -> dict[str, Any]:
+    """What actually loaded, in a form the dashboard can show (audit B-01).
+
+    ``warnings`` is a list of plain sentences; an empty list means everything configured is loaded and no
+    input was rejected. A module that is switched off on purpose is not a warning.
+    """
+    warnings: list[str] = []
+    modules: dict[str, Any] = {}
+    names = {"detector": "Rule detector (R1-R7)", "ml": "ML model", "mission_impact": "Mission impact"}
+    for key, label in names.items():
+        mod = status.get(key) or {"enabled": False}
+        enabled = bool(mod.get("enabled"))
+        loaded = bool(mod.get("loaded")) if enabled else False
+        modules[key] = {"enabled": enabled, "loaded": loaded, "error": mod.get("error")}
+        if enabled and not loaded:
+            warnings.append(f"{label} NOT loaded: {mod.get('error') or 'unknown error'}. Its alerts are missing.")
+        frame_errors = mod.get("frame_errors") or 0
+        if enabled and loaded and frame_errors:
+            warnings.append(f"{label} could not process {frame_errors} telemetry record(s): {mod.get('last_frame_error')}")
+    gaps = (status.get("detector") or {}).get("input_gaps") or []
+    modules["detector"]["input_gaps"] = gaps
+    ingest = status.get("ingest") or {}
+    rejected = (ingest.get("rejected_records") or 0) + (ingest.get("rejected_events") or 0)
+    if rejected:
+        warnings.append(f"{rejected} malformed telemetry record(s)/alert(s) were skipped: {ingest.get('last_reject')}")
+    if status.get("last_error"):
+        warnings.append(f"Backend cycle error: {status['last_error']}")
+    return {"ok": not warnings, "warnings": warnings, "modules": modules, "ingest": ingest}
 
 
 def risk_assessment(severity: str, link_outage: bool, duration_s: float) -> dict[str, Any]:
@@ -343,6 +380,7 @@ class GuiAdapter:
             "incidents": incidents,
             "vehicle_state": self.vehicle_state(),
             "map_data": self.map_data(incidents),
+            "system_status": system_status(self.pipe.status()),
         }
 
     # -- operator actions (recorded only; never sent to the aircraft) ----------------
