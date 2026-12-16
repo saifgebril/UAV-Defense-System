@@ -10,6 +10,7 @@ running and ``/api/status`` says why.
 """
 from __future__ import annotations
 
+import hashlib
 import importlib
 import logging
 import sys
@@ -256,6 +257,7 @@ class MLAdapter:
         self.last_frame_error: str | None = None
         self.alerts_emitted = 0
         self.train_info: dict[str, Any] = {}
+        self.model_info: dict[str, Any] = {"source": None, "n_train": None, "sha256": None}
         self._load()
 
     def _load(self) -> None:
@@ -280,6 +282,10 @@ class MLAdapter:
                     "method": bundle.get("method"), "frames": bundle.get("n_train"),
                     "flights": len(self.normal_csvs) if self.model_file is None else None,
                     "warn": round(float(bundle.get("warn", 0.0)), 4), "crit": round(float(bundle.get("crit", 0.0)), 4),
+                }
+                self.model_info = {
+                    "source": "file" if self.model_file is not None else "csv", "n_train": bundle.get("n_train"),
+                    "sha256": hashlib.sha256(self.model_file.read_bytes()).hexdigest()[:12] if self.model_file is not None else None,
                 }
                 self._factory = lambda: MLDetector(bundle)
             self._detector = self._factory()
@@ -327,6 +333,7 @@ class MLAdapter:
             "model_file": str(self.model_file) if self.model_file else None,
             "normal_csvs": [p.name for p in self.normal_csvs],
             "trained": self.train_info,
+            "model": self.model_info,
             "frame_errors": self.frame_errors,
             "last_frame_error": self.last_frame_error,
             "events_emitted": self.alerts_emitted,

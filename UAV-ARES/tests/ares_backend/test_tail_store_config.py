@@ -126,7 +126,7 @@ def test_config_defaults_and_relative_paths(tmp_path) -> None:
     cfg = load_config(cfg_file)
     assert cfg.feed_dir == (tmp_path / "logs").resolve()
     assert cfg.mission_file == (tmp_path / "m.waypoints").resolve()
-    assert cfg.api.port == 9000 and cfg.api.host == "0.0.0.0" and cfg.detector.vehicle_type == "plane"
+    assert cfg.api.port == 9000 and cfg.api.host == "127.0.0.1" and cfg.detector.vehicle_type == "plane"
 
 
 @pytest.mark.parametrize("data, message", [

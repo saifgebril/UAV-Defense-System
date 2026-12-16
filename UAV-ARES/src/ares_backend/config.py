@@ -35,9 +35,9 @@ class MLConfig:
 
 @dataclass(frozen=True)
 class ApiConfig:
-    host: str = "0.0.0.0"
+    host: str = "127.0.0.1"              # this machine only; use --host 0.0.0.0 on a trusted network
     port: int = 8000
-    cors_origins: tuple[str, ...] = ("*",)
+    cors_origins: tuple[str, ...] = ()   # the dashboard is served by this backend and needs no cross-origin access
     ws_interval_s: float = 0.25
 
 
@@ -50,6 +50,15 @@ class PipelineConfig:
 
 
 @dataclass(frozen=True)
+class BeaconConfig:
+    """Liveness heartbeat to the onboard agent (src/ares_backend/beacon.py). Never a command."""
+    enabled: bool = False
+    target: str = ""                            # e.g. "udpout:192.168.94.136:14555" (the agent's link.beacon_endpoint)
+    sysid: int = 254
+    interval_s: float = 1.0
+
+
+@dataclass(frozen=True)
 class BackendConfig:
     feed_dir: Path
     mission_file: Path | None = None
@@ -58,6 +67,7 @@ class BackendConfig:
     ml: MLConfig = field(default_factory=MLConfig)
     api: ApiConfig = field(default_factory=ApiConfig)
     pipeline: PipelineConfig = field(default_factory=PipelineConfig)
+    beacon: BeaconConfig = field(default_factory=BeaconConfig)
 
 
 def _mapping(value: Any, where: str) -> dict[str, Any]:
@@ -115,7 +125,7 @@ def _path(value: Any, where: str, base: Path) -> Path | None:
 
 def build_config(data: dict[str, Any], base: Path) -> BackendConfig:
     data = _mapping(data, "config")
-    _check_keys(data, {"feed_dir", "mission_file", "detector", "mission_impact", "ml", "api", "pipeline"}, "config")
+    _check_keys(data, {"feed_dir", "mission_file", "detector", "mission_impact", "ml", "api", "pipeline", "beacon"}, "config")
     feed_dir = _path(data.get("feed_dir"), "feed_dir", base)
     if feed_dir is None:
         raise ConfigError("feed_dir is required (the folder the course monitor writes to)")
@@ -148,15 +158,29 @@ def build_config(data: dict[str, Any], base: Path) -> BackendConfig:
 
     api = _mapping(data.get("api"), "api")
     _check_keys(api, {"host", "port", "cors_origins", "ws_interval_s"}, "api")
-    origins = api.get("cors_origins", ["*"])
+    origins = api.get("cors_origins", [])
     if not isinstance(origins, list) or not all(isinstance(o, str) for o in origins):
         raise ConfigError("api.cors_origins must be a list of strings")
-    host = api.get("host", "0.0.0.0")
+    host = api.get("host", "127.0.0.1")
     if not isinstance(host, str) or not host.strip():
         raise ConfigError("api.host must be a non-empty string")
 
     pipe = _mapping(data.get("pipeline"), "pipeline")
     _check_keys(pipe, {"poll_interval_s", "max_alerts", "max_track_points", "reset_on_new_run"}, "pipeline")
+
+    bea = _mapping(data.get("beacon"), "beacon")
+    _check_keys(bea, {"enabled", "target", "sysid", "interval_s"}, "beacon")
+    target = bea.get("target", "")
+    if not isinstance(target, str):
+        raise ConfigError("beacon.target must be a string like udpout:HOST:PORT")
+    beacon_cfg = BeaconConfig(
+        enabled=_bool(bea.get("enabled"), "beacon.enabled", False),
+        target=target.strip(),
+        sysid=_int(bea.get("sysid"), "beacon.sysid", 254, 1, 255),
+        interval_s=_num(bea.get("interval_s"), "beacon.interval_s", 1.0, 0.0, strict=True),
+    )
+    if beacon_cfg.enabled and not beacon_cfg.target.startswith("udpout:"):
+        raise ConfigError("beacon is enabled but beacon.target is not set to udpout:HOST:PORT")
 
     return BackendConfig(
         feed_dir=feed_dir,
@@ -183,6 +207,7 @@ def build_config(data: dict[str, Any], base: Path) -> BackendConfig:
             max_track_points=_int(pipe.get("max_track_points"), "pipeline.max_track_points", 2000, 2),
             reset_on_new_run=_bool(pipe.get("reset_on_new_run"), "pipeline.reset_on_new_run", True),
         ),
+        beacon=beacon_cfg,
     )
 
 

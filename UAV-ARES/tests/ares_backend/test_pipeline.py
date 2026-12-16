@@ -92,7 +92,7 @@ def test_thread_survives_exceptions_and_reports_them(config) -> None:
         while pipe.last_reject is None and time.time() < deadline:
             time.sleep(0.02)
         assert "boom" in (pipe.last_reject or "")
-        assert pipe.status()["ingest"]["rejected_records"] >= 1
+        assert pipe.status()["ingest"]["detector_errors"]["rules"] >= 1
         assert pipe.status()["running"] is True
     finally:
         pipe.stop()

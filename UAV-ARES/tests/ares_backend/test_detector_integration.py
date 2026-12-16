@@ -197,9 +197,9 @@ def test_input_gaps_are_reported_not_hidden():
 
 
 def test_live_monitor_feed_has_no_roll_pitch_so_r7_is_reported_unavailable(tmp_path, config):
-    """The real monitor feed (feed.py) carries no roll or pitch: R7 cannot run on live data. Documented, not faked."""
+    """feed.py now carries roll and pitch (and baro_alt), so R7 can run live; a record WITHOUT them still reports the gap."""
     feed_src = (ROOT / "src" / "course_monitor" / "feed.py").read_text(encoding="utf-8")
-    assert "roll" not in feed_src and "pitch" not in feed_src
+    assert "roll_deg" in feed_src and "pitch_deg" in feed_src and "baro_alt" in feed_src
     pipe = real_pipeline(tmp_path)
     pipe.detector.process(telemetry_record(0.0, timestamp=1.8e9))
     assert any("R7_ATTITUDE" in g for g in pipe.detector.status()["input_gaps"])

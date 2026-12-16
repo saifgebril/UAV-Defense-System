@@ -6,6 +6,7 @@ import threading
 import time
 from typing import Any, Protocol
 
+from .beacon import GroundBeacon
 from .adapters import DetectorAdapter, ImpactAdapter, MLAdapter
 from .config import BackendConfig
 from .store import RESOLVED, StateStore
@@ -29,6 +30,12 @@ def _check_timestamp(item: dict[str, Any], kind: str) -> None:
         raise ValueError(f"{kind} timestamp is not a number: {ts!r}") from None
     if not math.isfinite(value) or not _TS_MIN <= value <= _TS_MAX:
         raise ValueError(f"{kind} timestamp out of range: {ts!r}")
+    item["timestamp"] = value
+
+
+def _finite_fields(record: dict[str, Any]) -> dict[str, Any]:
+    """NaN/inf cannot be written as JSON and break the dashboard: make them missing values."""
+    return {k: (None if isinstance(v, float) and not math.isfinite(v) else v) for k, v in record.items()}
 
 
 class _Detector(Protocol):
@@ -52,6 +59,7 @@ class Pipeline:
         impact: ImpactAdapter | None = None,
         ml: _Detector | None = None,
         store: StateStore | None = None,
+        beacon: GroundBeacon | None = None,
     ) -> None:
         self.config = config
         self.store = store or StateStore(config.pipeline.max_alerts, config.pipeline.max_track_points)
@@ -64,6 +72,7 @@ class Pipeline:
         self.impact = impact
         if self.impact is None and config.mission_impact.enabled:
             self.impact = ImpactAdapter(config.mission_impact.src_path, config.mission_file)
+        self.beacon = beacon or GroundBeacon(config.beacon)
         self._feed = JsonlTailer(config.feed_dir, "telemetry_feed_*.jsonl")
         self._alerts = JsonlTailer(config.feed_dir, "alerts_*.jsonl")
         self._seen_run = False
@@ -75,9 +84,15 @@ class Pipeline:
         self.rejected_records = 0
         self.rejected_events = 0
         self.last_reject: str | None = None
+        self.detector_errors = {"rules": 0, "ml": 0}
+        self._lock = threading.RLock()
 
     # -- one cycle -----------------------------------------------------------------
     def step(self) -> int:
+        with self._lock:
+            return self._step()
+
+    def _step(self) -> int:
         self.cycles += 1
         records, new_run = self._feed.poll()
         if new_run:
@@ -113,11 +128,18 @@ class Pipeline:
 
     def _handle_record(self, record: dict[str, Any]) -> None:
         _check_timestamp(record, "record")
+        record = _finite_fields(record)
         self.store.set_telemetry(record)
-        for det in (self.detector, self.ml):
+        for name, det in (("rules", self.detector), ("ml", self.ml)):
             if det is None:
                 continue
-            for alert in det.process(record):
+            try:
+                alerts = det.process(record)
+            except Exception as exc:
+                self.detector_errors[name] += 1
+                self.last_reject = f"{name} detector: {type(exc).__name__}: {exc}"
+                continue
+            for alert in alerts:
                 try:
                     self._handle_alert(alert)
                 except Exception as exc:
@@ -156,6 +178,7 @@ class Pipeline:
 
     # -- thread --------------------------------------------------------------------
     def start(self) -> None:
+        self.beacon.start()
         if self._thread is not None and self._thread.is_alive():
             return
         self._stop.clear()
@@ -173,14 +196,16 @@ class Pipeline:
             self._stop.wait(self.config.pipeline.poll_interval_s)
 
     def stop(self) -> None:
+        self.beacon.stop()
         self._stop.set()
         if self._thread is not None:
             self._thread.join(timeout=2.0)
 
     def reset(self) -> None:
         """Clear the dashboard state (does not touch the aircraft or the files)."""
-        self.store.reset()
-        self._reset_detectors()
+        with self._lock:
+            self.store.reset()
+            self._reset_detectors()
 
     # -- status --------------------------------------------------------------------
     def status(self) -> dict[str, Any]:
@@ -198,11 +223,12 @@ class Pipeline:
             "vehicle_type": (telemetry or {}).get("vehicle_type"),
             "bad_lines": self._feed.bad_lines + self._alerts.bad_lines,
             "ingest": {"rejected_records": self.rejected_records, "rejected_events": self.rejected_events,
-                       "last_reject": self.last_reject},
+                       "last_reject": self.last_reject, "detector_errors": dict(self.detector_errors)},
             "alerts_total": len(self.store.alerts()),
             "alerts_active": self.store.active_count(),
             "run_id": self.store.run_id,
             "detector": self.detector.status() if self.detector is not None else {"enabled": False},
             "ml": self.ml.status() if self.ml is not None else {"enabled": False},
             "mission_impact": self.impact.status() if self.impact is not None else {"enabled": False},
+            "beacon": self.beacon.status(),
         }

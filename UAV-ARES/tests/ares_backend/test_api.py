@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from dataclasses import replace
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -70,9 +72,13 @@ def test_reset_endpoint(client, config) -> None:
     assert client.get("/api/telemetry/latest").json()["available"] is False
 
 
-def test_cors_allows_the_dashboard_origin(client) -> None:
-    response = client.get("/api/status", headers={"Origin": "http://192.168.56.1:5173"})
-    assert response.headers["access-control-allow-origin"] == "*"
+def test_cors_allows_only_a_configured_dashboard_origin(client, config) -> None:
+    origin = "http://192.168.56.1:5173"
+    assert "access-control-allow-origin" not in client.get("/api/status", headers={"Origin": origin}).headers
+    cfg = replace(config, api=replace(config.api, cors_origins=(origin,)))
+    with TestClient(create_app(cfg, make_pipeline(cfg), start_pipeline=False)) as configured:
+        response = configured.get("/api/status", headers={"Origin": origin})
+    assert response.headers["access-control-allow-origin"] == origin
 
 
 def test_dashboard_page_is_served(client) -> None:

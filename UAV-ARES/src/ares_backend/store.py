@@ -1,11 +1,13 @@
 from __future__ import annotations
 
+import math
 import threading
 import time
 from collections import OrderedDict, deque
 from typing import Any
 
 RESOLVED = "RESOLVED"
+TRIGGER_EVIDENCE_KEYS = ("confidence", "description", "telemetry_context", "metrics", "mitigation_hint")
 SEVERITY_ORDER = {"INFO": 0, "WARNING": 1, "CRITICAL": 2}
 
 
@@ -39,7 +41,8 @@ class StateStore:
             self.telemetry_seq += 1
             self.records_total += 1
             lat, lon = record.get("lat"), record.get("lon")
-            if isinstance(lat, (int, float)) and isinstance(lon, (int, float)) and not (lat == 0 and lon == 0):
+            if (isinstance(lat, (int, float)) and isinstance(lon, (int, float)) and math.isfinite(lat) and math.isfinite(lon)
+                    and not (lat == 0 and lon == 0)):
                 self._track.append([round(lat, 7), round(lon, 7)])
 
     def telemetry(self) -> tuple[dict[str, Any] | None, float | None, int]:
@@ -80,8 +83,12 @@ class StateStore:
                 "rule_id", "rule_name", "source", "confidence", "description", "telemetry_context",
                 "metrics", "mitigation_hint", "affected_waypoint", "affected_waypoint_reason", "impact",
             ):
+                if state == RESOLVED and key in TRIGGER_EVIDENCE_KEYS:
+                    continue  # the RESOLVED event carries no measurement: keep what the trigger recorded
                 if key in stored and stored[key] is not None:
                     episode[key] = stored[key]
+            if state == RESOLVED and stored.get("description") is not None:
+                episode["resolution_description"] = stored["description"]
             severity = stored.get("severity")
             if state == RESOLVED:
                 severity = previous_severity or severity  # RESOLVED events carry INFO
@@ -115,6 +122,11 @@ class StateStore:
     def active_count(self) -> int:
         with self._lock:
             return sum(1 for e in self._episodes.values() if e["active"])
+
+    def events_and_episodes(self, limit: int = 100000) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+        """Events and episodes (newest episode first) read under one lock, so they match each other."""
+        with self._lock:
+            return self.events_since(0, limit), self.alerts()
 
     def events_since(self, seq: int, limit: int = 500) -> list[dict[str, Any]]:
         with self._lock:

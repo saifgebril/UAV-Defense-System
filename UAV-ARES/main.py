@@ -14,7 +14,7 @@ Usage (from this folder):
 Open the dashboard at  http://127.0.0.1:8000/ui/?mode=live
 
 Safety: this program only reads telemetry and records operator actions. It never sends a
-command to the aircraft. Operator actions are advisory records, not flight commands.
+command to the aircraft. The only thing it can send is the optional liveness heartbeat (--beacon) to the agent. Operator actions are advisory records, not flight commands.
 """
 from __future__ import annotations
 
@@ -44,6 +44,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--no-ml", action="store_true", help="do not run the ML anomaly detector")
     p.add_argument("--detector-src", help="folder with detection.py (the detector's source)")
     p.add_argument("--impact-src", help="folder with the mission_impact package")
+    p.add_argument("--beacon", action="store_true", help="enable the ground liveness beacon (needs beacon.target in the config)")
     p.add_argument("--host", help="API bind address (default from config)")
     p.add_argument("--port", type=int, help="API port (default from config)")
     p.add_argument("--vehicle-id", default="UAV-01")
@@ -79,7 +80,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"  {label}: {state}")
     for warning in status["warnings"]:
         print(f"  WARNING: {warning}")
-    print("  read-only: no commands are sent to the aircraft")
+    print("  read-only: no commands are sent to the aircraft"
+          + (f" (liveness heartbeat to {config.beacon.target})" if config.beacon.enabled else ""))
     uvicorn.run(app, host=config.api.host, port=config.api.port, log_level=args.log_level)
     return 0
 

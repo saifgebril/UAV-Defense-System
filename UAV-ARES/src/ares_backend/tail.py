@@ -65,7 +65,7 @@ class JsonlTailer:
                 continue
             try:
                 value = json.loads(raw)
-            except json.JSONDecodeError:
+            except ValueError:                      # JSONDecodeError and UnicodeDecodeError
                 self.bad_lines += 1
                 continue
             if isinstance(value, dict):

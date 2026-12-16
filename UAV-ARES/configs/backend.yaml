@@ -21,9 +21,9 @@ mission_impact:
 ml:
   enabled: true            # ML anomaly detector (src/ares_ml) next to the rules; needs: pip install -r requirements-ml.txt
   method: knn              # knn (default) | lof | iforest
-  normal_csvs:             # trained at start-up (about 1 s). Add every new NORMAL flight here.
-    - "../vendor/ares_anomaly_detector/data/processed/normal_flight_01.csv"
-  # model_file: "../models/ares_ml.joblib"   # alternative: a model made by `python -m ares_ml.train` (own files only)
+  # ONE shared model: train it once with `python -m ares_ml.train` and copy the SAME file to both machines (the agent uses it too).
+  # Compare ml.model.sha256 here with detectors.ml_model.sha256 in the agent status. A missing file means the ML is NOT loaded (see /api/status).
+  model_file: "../models/ares_ml.joblib"
   # NOTE: the demo_real attack feeds are this same flight with injected attacks, so on them the model has
   # already seen the normal parts. That is an in-sample demo, not proof of the false-alarm rate.
 
@@ -32,6 +32,14 @@ api:
   port: 8000               # (there is no login yet: only expose it on a trusted, closed network)
   cors_origins: []         # the dashboard is served by this backend (/ui/), so it needs no cross-origin access
   ws_interval_s: 0.25
+
+# Liveness heartbeat to the onboard agent so it can notice losing this machine. It is a MAVLink HEARTBEAT and nothing else:
+# never a command, and it goes to the agent's own port (agent.yaml link.beacon_endpoint), not to the autopilot.
+beacon:
+  enabled: false           # or start with:  python main.py --beacon
+  target: "udpout:192.168.94.136:14555"   # VM1 address and the agent's beacon port
+  sysid: 254
+  interval_s: 1.0
 
 pipeline:
   poll_interval_s: 0.2

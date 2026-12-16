@@ -118,9 +118,14 @@ def create_app(
 
     @app.websocket("/ws")
     async def websocket(ws: WebSocket) -> None:
+        origin = ws.headers.get("origin")
+        if origin and urlsplit(origin).netloc.lower() != ws.headers.get("host", "").lower():
+            await ws.close(code=1008)
+            return
         await ws.accept()
         interval = config.api.ws_interval_s
         try:
+            last_tel, last_evt, last_run = store.telemetry_seq, store.event_seq, store.run_id
             await ws.send_json({
                 "type": "snapshot",
                 "telemetry": telemetry_payload(),
@@ -129,20 +134,16 @@ def create_app(
                 "track": store.track(500),
                 "status": {"server_time": time.time(), **pipe.status()},
             })
-            last_tel = store.telemetry_seq
-            last_evt = store.event_seq
-            last_run = store.run_id
             last_status = time.monotonic()
             while True:
                 await asyncio.sleep(interval)
                 if store.run_id != last_run:  # reset / new run: send everything again
-                    last_run = store.run_id
+                    last_run, last_tel, last_evt = store.run_id, store.telemetry_seq, store.event_seq
                     await ws.send_json({
                         "type": "snapshot", "telemetry": telemetry_payload(), "alerts": alerts_payload(),
                         "mission": mission_payload(), "track": store.track(500),
                         "status": {"server_time": time.time(), **pipe.status()},
                     })
-                    last_tel, last_evt = store.telemetry_seq, store.event_seq
                     continue
                 if store.telemetry_seq != last_tel:
                     last_tel = store.telemetry_seq

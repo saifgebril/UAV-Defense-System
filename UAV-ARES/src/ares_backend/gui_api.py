@@ -63,6 +63,12 @@ def system_status(status: dict[str, Any]) -> dict[str, Any]:
     rejected = (ingest.get("rejected_records") or 0) + (ingest.get("rejected_events") or 0)
     if rejected:
         warnings.append(f"{rejected} malformed telemetry record(s)/alert(s) were skipped: {ingest.get('last_reject')}")
+    failing = {name: n for name, n in (ingest.get("detector_errors") or {}).items() if n}
+    if failing:
+        warnings.append(f"Detector call(s) failed and were skipped: {failing}. Last: {ingest.get('last_reject')}")
+    beacon = status.get("beacon") or {}
+    if beacon.get("enabled") and beacon.get("last_error"):
+        warnings.append(f"Ground beacon to the onboard agent is failing: {beacon['last_error']}")
     if status.get("last_error"):
         warnings.append(f"Backend cycle error: {status['last_error']}")
     return {"ok": not warnings, "warnings": warnings, "modules": modules, "ingest": ingest}
@@ -202,8 +208,7 @@ class GuiAdapter:
 
     def _rule_groups(self) -> dict[str, dict[str, Any]]:
         """Group backend events and episodes by rule id (dashboard grouping: vehicle + rule)."""
-        events = self.pipe.store.events_since(0, limit=100000)
-        episodes = self.pipe.store.alerts()
+        events, episodes = self.pipe.store.events_and_episodes()
         groups: dict[str, dict[str, Any]] = {}
         for ev in events:
             rule = ev.get("rule_id") or "UNKNOWN"
@@ -240,18 +245,25 @@ class GuiAdapter:
         for rule, group in self._rule_groups().items():
             events = group["events"]
             episodes = group["episodes"]
-            if not events:
-                continue
             active = [e for e in episodes if e.get("active")]
+            if not events or not episodes:
+                continue
             key = f"{feed}|{self.vehicle_id}|{rule}"
             first_ts = min(e.get("timestamp") or 0 for e in events)
             last_ts = max(e.get("timestamp") or 0 for e in events)
-            severity = max((event_severity(e) for e in events), key=lambda s: SEVERITY_RANK[s])
+            peak_severity = max((event_severity(e) for e in events), key=lambda s: SEVERITY_RANK[s])
             status = "OPEN" if active else RESOLVED
             ack = self.ops.acks.get(key)
+            # Risk and the open incident use the severity of the ACTIVE alerts only (contract: "highest active event severity").
+            active_ids = {e.get("alert_id") for e in active}
+            active_severity = max((event_severity(e) for e in events if e.get("alert_id") in active_ids),
+                                  default="INFO", key=lambda s: SEVERITY_RANK[s])
+            severity = active_severity if active else peak_severity
             if active and ack and ack.get("severity") == "WARNING" and severity == "WARNING":
-                status = "ACKNOWLEDGED"
-            ref = active[-1] if active else episodes[-1]
+                ack_seq0 = ack.get("event_seq") or 0
+                if not any(e.get("state") == "TRIGGERED" and (e.get("seq") or 0) > ack_seq0 for e in events):
+                    status = "ACKNOWLEDGED"
+            ref = active[0] if active else episodes[0]   # store.alerts() is newest first: describe the latest episode
             # Evidence comes from the last non-resolved event: a RESOLVED event carries no measurement.
             measured = [e for e in events if e.get("state") != RESOLVED]
             evidence_ev = measured[-1] if measured else events[-1]
@@ -261,14 +273,10 @@ class GuiAdapter:
             if lat is not None and lon is not None and not (lat == 0 and lon == 0):
                 location = {"lat": lat, "lon": lon, "alt_m": ctx.get("alt_rel_m"),
                             "area_label": (ref.get("affected_waypoint") or {}).get("name", "")}
-            active_since = min((e.get("timestamp") or 0 for e in active), default=first_ts)
+            active_since = min((e.get("first_triggered_at") or first_ts for e in active), default=first_ts)
             link_outage = any(e.get("rule_id") == "M4_LINK_LOSS" for e in active)
             ref_now = data_now if isinstance(data_now, (int, float)) else last_ts
             duration = max(0.0, ref_now - active_since) if active else 0.0
-            # Risk uses the severity of the ACTIVE alerts only (contract: "highest active event severity").
-            active_ids = {e.get("alert_id") for e in active}
-            active_severity = max((event_severity(e) for e in events if e.get("alert_id") in active_ids),
-                                  default="INFO", key=lambda s: SEVERITY_RANK[s])
             ack_seq = ack.get("event_seq") if ack else None
             decision = self.ops.decisions.get(key)
             impact = ref.get("impact") or ""
@@ -281,6 +289,7 @@ class GuiAdapter:
                 "scenario_id": None,
                 "type": ref.get("rule_name") or rule,
                 "severity": severity,
+                "peak_severity": peak_severity,
                 "status": status,
                 "title": ref.get("rule_name") or rule,
                 "plain_explanation": (impact + " " if impact else "") + (ref.get("description") or ""),
