@@ -1,0 +1,418 @@
+[
+  {
+    "alert_id": "ALT-356E06F7",
+    "timestamp": 1795642137.537131,
+    "flight_time_s": 140.09,
+    "state": "TRIGGERED",
+    "rule_id": "R1_KINEMATIC",
+    "rule_name": "GPS_Kinematic_Implied_Velocity",
+    "severity": "CRITICAL",
+    "confidence": 1.0,
+    "description": "Implied GPS velocity 510.3 m/s exceeds threshold.",
+    "telemetry_context": {
+      "flight_mode": "CIRCLE",
+      "is_armed": 1,
+      "lat": -35.3596436,
+      "lon": 149.1672973,
+      "alt_rel_m": 59.15,
+      "groundspeed_mps": 22.69
+    },
+    "metrics": {
+      "observed_value": 510.253,
+      "baseline_threshold": 55.0,
+      "unit": "m/s",
+      "consecutive_violations": 1
+    },
+    "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing."
+  },
+  {
+    "alert_id": "ALT-2D0E03CD",
+    "timestamp": 1795642137.5371988,
+    "flight_time_s": 140.59,
+    "state": "TRIGGERED",
+    "rule_id": "R5_GPS_EKF_DIV",
+    "rule_name": "GPS_EKF_Position_Divergence",
+    "severity": "CRITICAL",
+    "confidence": 0.95,
+    "description": "Raw GPS vs fused EKF divergence 134.95m exceeds threshold.",
+    "telemetry_context": {
+      "flight_mode": "CIRCLE",
+      "is_armed": 1,
+      "lat": -35.3597121,
+      "lon": 149.16739,
+      "alt_rel_m": 59.14,
+      "groundspeed_mps": 22.69
+    },
+    "metrics": {
+      "observed_value": 134.954,
+      "baseline_threshold": 25.0,
+      "unit": "meters",
+      "consecutive_violations": 3
+    },
+    "mitigation_hint": "GPS spoofing detected: raw coordinates deviate from inertial state."
+  },
+  {
+    "alert_id": "ALT-356E06F7",
+    "timestamp": 1795642137.5372596,
+    "flight_time_s": 141.33,
+    "state": "RESOLVED",
+    "rule_id": "R1_KINEMATIC",
+    "rule_name": "GPS_Kinematic_Implied_Velocity",
+    "severity": "INFO",
+    "confidence": 1.0,
+    "description": "Condition returned to normal baseline (18.98 m/s <= 48.00 m/s).",
+    "telemetry_context": {
+      "flight_mode": "CIRCLE",
+      "is_armed": 1,
+      "lat": -35.3598228,
+      "lon": 149.1675174,
+      "alt_rel_m": 59.19,
+      "groundspeed_mps": 22.71
+    },
+    "metrics": {
+      "observed_value": 18.978,
+      "baseline_threshold": 48.0,
+      "unit": "m/s",
+      "consecutive_violations": 0
+    },
+    "mitigation_hint": "Resume nominal mission monitoring."
+  },
+  {
+    "alert_id": "ALT-3A274FF1",
+    "timestamp": 1795642137.5372744,
+    "flight_time_s": 141.33,
+    "state": "TRIGGERED",
+    "rule_id": "R6_DRIFT",
+    "rule_name": "GPS_Velocity_Trend_Discrepancy",
+    "severity": "CRITICAL",
+    "confidence": 0.9,
+    "description": "GPS windowed velocity (36.2 m/s) differs from groundspeed (22.8 m/s) by 13.43 m/s.",
+    "telemetry_context": {
+      "flight_mode": "CIRCLE",
+      "is_armed": 1,
+      "lat": -35.3598228,
+      "lon": 149.1675174,
+      "alt_rel_m": 59.19,
+      "groundspeed_mps": 22.71
+    },
+    "metrics": {
+      "observed_value": 13.432,
+      "baseline_threshold": 4.5,
+      "unit": "m/s",
+      "consecutive_violations": 6
+    },
+    "mitigation_hint": "Slow GPS drift detected: displacement does not match aircraft groundspeed."
+  },
+  {
+    "alert_id": "ALT-2D0E03CD",
+    "timestamp": 1795642137.537409,
+    "flight_time_s": 143.59,
+    "state": "ACTIVE",
+    "rule_id": "R5_GPS_EKF_DIV",
+    "rule_name": "GPS_EKF_Position_Divergence",
+    "severity": "CRITICAL",
+    "confidence": 0.95,
+    "description": "(Heartbeat) Raw GPS vs fused EKF divergence 138.81m exceeds threshold.",
+    "telemetry_context": {
+      "flight_mode": "CIRCLE",
+      "is_armed": 1,
+      "lat": -35.3602113,
+      "lon": 149.1678194,
+      "alt_rel_m": 59.26,
+      "groundspeed_mps": 22.69
+    },
+    "metrics": {
+      "observed_value": 138.806,
+      "baseline_threshold": 25.0,
+      "unit": "meters",
+      "consecutive_violations": 15
+    },
+    "mitigation_hint": "GPS spoofing detected: raw coordinates deviate from inertial state."
+  },
+  {
+    "alert_id": "ALT-3A274FF1",
+    "timestamp": 1795642137.5374618,
+    "flight_time_s": 144.33,
+    "state": "ACTIVE",
+    "rule_id": "R6_DRIFT",
+    "rule_name": "GPS_Velocity_Trend_Discrepancy",
+    "severity": "WARNING",
+    "confidence": 0.9,
+    "description": "(Heartbeat) GPS windowed velocity (29.3 m/s) differs from groundspeed (22.7 m/s) by 6.65 m/s.",
+    "telemetry_context": {
+      "flight_mode": "CIRCLE",
+      "is_armed": 1,
+      "lat": -35.3603506,
+      "lon": 149.1678868,
+      "alt_rel_m": 59.29,
+      "groundspeed_mps": 22.63
+    },
+    "metrics": {
+      "observed_value": 6.649,
+      "baseline_threshold": 4.5,
+      "unit": "m/s",
+      "consecutive_violations": 18
+    },
+    "mitigation_hint": "Slow GPS drift detected: displacement does not match aircraft groundspeed."
+  },
+  {
+    "alert_id": "ALT-3A274FF1",
+    "timestamp": 1795642137.5375588,
+    "flight_time_s": 146.09,
+    "state": "RESOLVED",
+    "rule_id": "R6_DRIFT",
+    "rule_name": "GPS_Velocity_Trend_Discrepancy",
+    "severity": "INFO",
+    "confidence": 1.0,
+    "description": "Condition returned to normal baseline (1.23 m/s <= 4.50 m/s).",
+    "telemetry_context": {
+      "flight_mode": "CIRCLE",
+      "is_armed": 1,
+      "lat": -35.3607003,
+      "lon": 149.1679817,
+      "alt_rel_m": 59.34,
+      "groundspeed_mps": 22.64
+    },
+    "metrics": {
+      "observed_value": 1.231,
+      "baseline_threshold": 4.5,
+      "unit": "m/s",
+      "consecutive_violations": 0
+    },
+    "mitigation_hint": "Resume nominal mission monitoring."
+  },
+  {
+    "alert_id": "ALT-2D0E03CD",
+    "timestamp": 1795642137.5375912,
+    "flight_time_s": 146.59,
+    "state": "ACTIVE",
+    "rule_id": "R5_GPS_EKF_DIV",
+    "rule_name": "GPS_EKF_Position_Divergence",
+    "severity": "CRITICAL",
+    "confidence": 0.95,
+    "description": "(Heartbeat) Raw GPS vs fused EKF divergence 141.63m exceeds threshold.",
+    "telemetry_context": {
+      "flight_mode": "CIRCLE",
+      "is_armed": 1,
+      "lat": -35.3608013,
+      "lon": 149.167991,
+      "alt_rel_m": 59.33,
+      "groundspeed_mps": 22.63
+    },
+    "metrics": {
+      "observed_value": 141.628,
+      "baseline_threshold": 25.0,
+      "unit": "meters",
+      "consecutive_violations": 27
+    },
+    "mitigation_hint": "GPS spoofing detected: raw coordinates deviate from inertial state."
+  },
+  {
+    "alert_id": "ALT-2D0E03CD",
+    "timestamp": 1795642137.5377855,
+    "flight_time_s": 149.59,
+    "state": "ACTIVE",
+    "rule_id": "R5_GPS_EKF_DIV",
+    "rule_name": "GPS_EKF_Position_Divergence",
+    "severity": "CRITICAL",
+    "confidence": 0.95,
+    "description": "(Heartbeat) Raw GPS vs fused EKF divergence 143.49m exceeds threshold.",
+    "telemetry_context": {
+      "flight_mode": "CIRCLE",
+      "is_armed": 1,
+      "lat": -35.3614032,
+      "lon": 149.1678825,
+      "alt_rel_m": 59.34,
+      "groundspeed_mps": 22.67
+    },
+    "metrics": {
+      "observed_value": 143.493,
+      "baseline_threshold": 25.0,
+      "unit": "meters",
+      "consecutive_violations": 39
+    },
+    "mitigation_hint": "GPS spoofing detected: raw coordinates deviate from inertial state."
+  },
+  {
+    "alert_id": "ALT-2D0E03CD",
+    "timestamp": 1795642137.5379453,
+    "flight_time_s": 152.59,
+    "state": "ACTIVE",
+    "rule_id": "R5_GPS_EKF_DIV",
+    "rule_name": "GPS_EKF_Position_Divergence",
+    "severity": "CRITICAL",
+    "confidence": 0.95,
+    "description": "(Heartbeat) Raw GPS vs fused EKF divergence 143.64m exceeds threshold.",
+    "telemetry_context": {
+      "flight_mode": "CIRCLE",
+      "is_armed": 1,
+      "lat": -35.3619267,
+      "lon": 149.1675088,
+      "alt_rel_m": 59.37,
+      "groundspeed_mps": 22.61
+    },
+    "metrics": {
+      "observed_value": 143.636,
+      "baseline_threshold": 25.0,
+      "unit": "meters",
+      "consecutive_violations": 51
+    },
+    "mitigation_hint": "GPS spoofing detected: raw coordinates deviate from inertial state."
+  },
+  {
+    "alert_id": "ALT-E4072250",
+    "timestamp": 1795642137.5381072,
+    "flight_time_s": 155.33,
+    "state": "TRIGGERED",
+    "rule_id": "R1_KINEMATIC",
+    "rule_name": "GPS_Kinematic_Implied_Velocity",
+    "severity": "CRITICAL",
+    "confidence": 1.0,
+    "description": "Implied GPS velocity 588.0 m/s exceeds threshold.",
+    "telemetry_context": {
+      "flight_mode": "CIRCLE",
+      "is_armed": 1,
+      "lat": -35.362276,
+      "lon": 149.16698,
+      "alt_rel_m": 59.38,
+      "groundspeed_mps": 22.61
+    },
+    "metrics": {
+      "observed_value": 587.96,
+      "baseline_threshold": 55.0,
+      "unit": "m/s",
+      "consecutive_violations": 1
+    },
+    "mitigation_hint": "Kinematic jump detected. Suspected GPS spoofing."
+  },
+  {
+    "alert_id": "ALT-2D0E03CD",
+    "timestamp": 1795642137.53817,
+    "flight_time_s": 156.33,
+    "state": "RESOLVED",
+    "rule_id": "R5_GPS_EKF_DIV",
+    "rule_name": "GPS_EKF_Position_Divergence",
+    "severity": "INFO",
+    "confidence": 1.0,
+    "description": "Condition returned to normal baseline (9.63 meters <= 25.00 meters).",
+    "telemetry_context": {
+      "flight_mode": "CIRCLE",
+      "is_armed": 1,
+      "lat": -35.3623634,
+      "lon": 149.1667545,
+      "alt_rel_m": 59.38,
+      "groundspeed_mps": 22.64
+    },
+    "metrics": {
+      "observed_value": 9.633,
+      "baseline_threshold": 25.0,
+      "unit": "meters",
+      "consecutive_violations": 0
+    },
+    "mitigation_hint": "Resume nominal mission monitoring."
+  },
+  {
+    "alert_id": "ALT-E4072250",
+    "timestamp": 1795642137.53819,
+    "flight_time_s": 156.59,
+    "state": "RESOLVED",
+    "rule_id": "R1_KINEMATIC",
+    "rule_name": "GPS_Kinematic_Implied_Velocity",
+    "severity": "INFO",
+    "confidence": 1.0,
+    "description": "Condition returned to normal baseline (17.38 m/s <= 48.00 m/s).",
+    "telemetry_context": {
+      "flight_mode": "CIRCLE",
+      "is_armed": 1,
+      "lat": -35.3623821,
+      "lon": 149.1666943,
+      "alt_rel_m": 59.38,
+      "groundspeed_mps": 22.62
+    },
+    "metrics": {
+      "observed_value": 17.385,
+      "baseline_threshold": 48.0,
+      "unit": "m/s",
+      "consecutive_violations": 0
+    },
+    "mitigation_hint": "Resume nominal mission monitoring."
+  },
+  {
+    "alert_id": "ALT-0492B560",
+    "timestamp": 1795642137.5382075,
+    "flight_time_s": 156.59,
+    "state": "TRIGGERED",
+    "rule_id": "R6_DRIFT",
+    "rule_name": "GPS_Velocity_Trend_Discrepancy",
+    "severity": "CRITICAL",
+    "confidence": 0.9,
+    "description": "GPS windowed velocity (48.4 m/s) differs from groundspeed (22.6 m/s) by 25.74 m/s.",
+    "telemetry_context": {
+      "flight_mode": "CIRCLE",
+      "is_armed": 1,
+      "lat": -35.3623821,
+      "lon": 149.1666943,
+      "alt_rel_m": 59.38,
+      "groundspeed_mps": 22.62
+    },
+    "metrics": {
+      "observed_value": 25.742,
+      "baseline_threshold": 4.5,
+      "unit": "m/s",
+      "consecutive_violations": 6
+    },
+    "mitigation_hint": "Slow GPS drift detected: displacement does not match aircraft groundspeed."
+  },
+  {
+    "alert_id": "ALT-0492B560",
+    "timestamp": 1795642137.5383964,
+    "flight_time_s": 159.59,
+    "state": "ACTIVE",
+    "rule_id": "R6_DRIFT",
+    "rule_name": "GPS_Velocity_Trend_Discrepancy",
+    "severity": "CRITICAL",
+    "confidence": 0.9,
+    "description": "(Heartbeat) GPS windowed velocity (46.3 m/s) differs from groundspeed (22.6 m/s) by 23.65 m/s.",
+    "telemetry_context": {
+      "flight_mode": "CIRCLE",
+      "is_armed": 1,
+      "lat": -35.3624779,
+      "lon": 149.165958,
+      "alt_rel_m": 59.33,
+      "groundspeed_mps": 22.67
+    },
+    "metrics": {
+      "observed_value": 23.651,
+      "baseline_threshold": 4.5,
+      "unit": "m/s",
+      "consecutive_violations": 18
+    },
+    "mitigation_hint": "Slow GPS drift detected: displacement does not match aircraft groundspeed."
+  },
+  {
+    "alert_id": "ALT-0492B560",
+    "timestamp": 1795642137.5384886,
+    "flight_time_s": 161.34,
+    "state": "RESOLVED",
+    "rule_id": "R6_DRIFT",
+    "rule_name": "GPS_Velocity_Trend_Discrepancy",
+    "severity": "INFO",
+    "confidence": 1.0,
+    "description": "Condition returned to normal baseline (0.13 m/s <= 4.50 m/s).",
+    "telemetry_context": {
+      "flight_mode": "CIRCLE",
+      "is_armed": 1,
+      "lat": -35.3624273,
+      "lon": 149.1655297,
+      "alt_rel_m": 59.32,
+      "groundspeed_mps": 22.63
+    },
+    "metrics": {
+      "observed_value": 0.128,
+      "baseline_threshold": 4.5,
+      "unit": "m/s",
+      "consecutive_violations": 0
+    },
+    "mitigation_hint": "Resume nominal mission monitoring."
+  }
+]
