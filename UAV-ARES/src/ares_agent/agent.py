@@ -51,8 +51,10 @@ class AttackTracker:
 
 class Agent:
     def __init__(self, cfg: AgentConfig, link, detectors: Optional[Detectors] = None, log: Optional[EventLog] = None,
-                 clock: Callable[[], float] = time.time) -> None:
+                 clock: Callable[[], float] = time.time, beacon=None) -> None:
         self.cfg, self.link, self.clock = cfg, link, clock
+        self.beacon = beacon                    # a BeaconListener (or anything with poll(now)); None = judge the link from MAVProxy's GCS heartbeats
+        self.beacon_last: Optional[float] = None
         self.log = log if log is not None else EventLog(cfg.path(cfg.log_dir))
         self.detectors = detectors if detectors is not None else Detectors.load(cfg)
         self.builder = RecordBuilder()
@@ -62,6 +64,8 @@ class Agent:
         self.attack_active = False
         self._attack_link_ok_logged = False
         self.alt_rel = 0.0
+        self.last_record_t: Optional[float] = None
+        self.detection_healthy = True
         self.t_first: Optional[float] = None
         self._last_status = float("-inf")
         self.started = False
@@ -97,6 +101,7 @@ class Agent:
         if msg.get_type() == "HEARTBEAT" and self.builder.last_aircraft_hb == now:
             self.actuator.on_mode_seen(self.builder.state["flight_mode"], now)
         if record is not None:
+            self.last_record_t = now
             self.alt_rel = float(record.get("alt_relative") or 0.0)
             for source, rule, state in self.detectors.process(record):
                 self.attack.on_alert(source, rule, state, now)
@@ -110,6 +115,10 @@ class Agent:
         lc, b = self.cfg.link, self.builder
         if lc.force_file and self.cfg.path(lc.force_file).exists():
             return True
+        if self.beacon is not None:
+            if self.beacon_last is not None:
+                return now - self.beacon_last > lc.gcs_heartbeat_timeout_s
+            return not lc.require_seen_first and self.t_first is not None and now - self.t_first > lc.gcs_heartbeat_timeout_s
         if b.last_gcs_hb is not None:
             return now - b.last_gcs_hb > lc.gcs_heartbeat_timeout_s
         if not lc.require_seen_first and self.t_first is not None:
@@ -118,24 +127,39 @@ class Agent:
 
     def tick(self, now: float) -> None:
         b = self.builder
+        if self.beacon is not None:
+            seen = self.beacon.poll(now)
+            if seen is not None:
+                self.beacon_last = seen
         lost = self._link_lost(now)
         if lost != self.link_lost:
             self.link_lost = lost
             if lost:
-                since = b.last_gcs_hb
+                since = b.last_gcs_hb if self.beacon is None else self.beacon_last
                 self.log.emit("link_lost", now, last_gcs_heartbeat_age_s=None if since is None else round(now - since, 2),
                               forced=bool(self.cfg.link.force_file and self.cfg.path(self.cfg.link.force_file).exists()))
             else:
                 self.log.emit("link_restored", now, note="the agent does not undo its own mode change; the operator decides")
 
-        active = self.attack.evaluate(now)
+        healthy = self.detectors.healthy
+        if healthy != self.detection_healthy:
+            self.detection_healthy = healthy
+            self.log.emit("detection_restored" if healthy else "detection_degraded", now, detectors=self.detectors.status(),
+                          note=None if healthy else "detectors keep failing: GPS trust is unknown, treated as suspect")
+        if not b.state["is_armed"]:
+            self.attack.latched_until = float("-inf")
+            self.attack.ml_since = None
+        active = self.attack.evaluate(now) or not healthy
         if active != self.attack_active:
             self.attack_active = active
             self._attack_link_ok_logged = False
-            self.log.emit("attack_suspected" if active else "attack_cleared", now, sources=sorted(self.attack.sources))
+            sources = sorted(self.attack.sources | (set() if healthy else {"DETECTION_DEGRADED"}))
+            self.log.emit("attack_suspected" if active else "attack_cleared", now, sources=sources)
 
         mode = b.state["flight_mode"]
-        fresh = b.last_aircraft_hb is not None and now - b.last_aircraft_hb <= self.cfg.safety.max_telemetry_age_s
+        max_age = self.cfg.safety.max_telemetry_age_s
+        fresh = (b.last_aircraft_hb is not None and now - b.last_aircraft_hb <= max_age
+                 and self.last_record_t is not None and now - self.last_record_t <= max_age)
         sit = Situation(armed=bool(b.state["is_armed"]), airborne=self.alt_rel >= self.cfg.safety.min_airborne_alt_m, mode=mode,
                         link_lost=self.link_lost, attack_active=self.attack_active, telemetry_fresh=fresh)
         d = decide(sit, self.cfg.policy)
@@ -153,7 +177,9 @@ class Agent:
     def status(self, now: Optional[float] = None) -> Dict[str, Any]:
         b = self.builder
         return {"schema": "ares.agent.status/1", "t": now, "mode": b.state["flight_mode"], "armed": b.state["is_armed"],
-                "alt_rel_m": self.alt_rel, "link_lost": self.link_lost, "attack_active": self.attack_active,
+                "alt_rel_m": self.alt_rel, "link_lost": self.link_lost, "beacon_age_s": None if self.beacon_last is None or now is None else round(now - self.beacon_last, 2), "attack_active": self.attack_active,
                 "attack_sources": sorted(self.attack.sources), "actions": self.actuator.actions, "dry_run": self.cfg.dry_run,
-                "records": b.records, "detectors": self.detectors.status(),
+                "records": b.records, "detectors": self.detectors.status(), "detection_healthy": self.detection_healthy,
+                "log_write_errors": self.log.write_errors,
+                "attack_latched_until": self.attack.latched_until if self.attack.latched_until > (self.clock() if now is None else now) else None,
                 "last_decision": next((e for e in reversed(self.log.events) if e["event"] == "decision"), None)}

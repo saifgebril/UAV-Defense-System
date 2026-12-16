@@ -25,6 +25,8 @@ class LinkLossConfig:
     gcs_heartbeat_timeout_s: float = 5.0   # no GCS heartbeat for this long = ground link lost
     require_seen_first: bool = True        # only after at least one GCS heartbeat was seen
     force_file: Optional[str] = None       # if this file exists the link counts as lost (demo / test switch)
+    beacon_endpoint: Optional[str] = None  # e.g. udpin:0.0.0.0:14555. Set = the link is judged ONLY from the ground beacon
+    beacon_sysid: int = 254                # srcSystem of the ground beacon heartbeat
 
 
 @dataclass
@@ -40,7 +42,6 @@ class PolicyConfig:
     attack_mode: str = "CIRCLE"                    # link lost + GPS under attack
     clean_link_lost_mode: Optional[str] = "RTL"    # link lost + GPS trusted (null = leave it to the autopilot)
     override_autopilot_failsafe: bool = True       # replace the autopilot's own RTL when the GPS is suspect
-    act_on_attack_with_link: bool = False          # attack seen but link OK: only report, the operator decides
 
 
 @dataclass
@@ -71,7 +72,7 @@ class AgentConfig:
     source_component: int = 191            # MAV_COMP_ID_ONBOARD_COMPUTER
     sitl_only: bool = True                 # must stay true: the agent is for the simulator only
     allow_non_local: bool = False          # allow an endpoint that is not loopback / private
-    dry_run: bool = False                  # log decisions, send nothing
+    dry_run: bool = True                   # log decisions, send nothing; python -m ares_agent --live turns it off
     log_dir: str = "agent_logs"
     detector_src: str = "vendor/ares_anomaly_detector/src"
     link: LinkLossConfig = field(default_factory=LinkLossConfig)
@@ -135,6 +136,10 @@ def validate(c: AgentConfig) -> AgentConfig:
         c.policy.clean_link_lost_mode = str(c.policy.clean_link_lost_mode).upper()
         _need(c.policy.clean_link_lost_mode in modes,
               f"policy.clean_link_lost_mode {c.policy.clean_link_lost_mode} is not in safety.allowed_modes {modes}")
+    _need(c.link.beacon_endpoint is None or (isinstance(c.link.beacon_endpoint, str) and c.link.beacon_endpoint.strip()),
+          "link.beacon_endpoint must be a string like udpin:0.0.0.0:14555 or null")
+    _need(isinstance(c.link.beacon_sysid, int) and not isinstance(c.link.beacon_sysid, bool) and 1 <= c.link.beacon_sysid <= 255,
+          "link.beacon_sysid must be an integer from 1 to 255")
     _need(c.ml.method in ML_METHODS, f"ml.method must be one of {list(ML_METHODS)}")
     _need(c.ml.model_file is None or (isinstance(c.ml.model_file, str) and c.ml.model_file.strip()),
           "ml.model_file must be a path string or null")

@@ -38,12 +38,12 @@ def decide(s: Situation, cfg: PolicyConfig) -> Optional[Decision]:
         return None
     if s.link_lost and s.attack_active:
         target = cfg.attack_mode
-        if s.mode == target or (s.mode in ("CIRCLE", "LOITER") and target in ("CIRCLE", "LOITER")):
+        if s.mode == target:
             return None
         if s.mode == "RTL" and not cfg.override_autopilot_failsafe:
             return None
         return Decision(target, "link_lost_gps_attack",
-                        "Ground link lost while the GPS is suspect: hold position instead of navigating on a GPS that may be spoofed")
+                        "Ground link lost while the GPS is suspect: CIRCLE flies a fixed-bank circle without navigating on GPS, instead of an RTL that would navigate on a GPS that may be spoofed")
     if s.link_lost and cfg.clean_link_lost_mode:
         target = cfg.clean_link_lost_mode
         if s.mode in HOLD_OR_RETURN:

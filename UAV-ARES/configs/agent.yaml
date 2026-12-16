@@ -1,11 +1,13 @@
 # ARES onboard agent. Strict: unknown keys are an error.
 endpoint: "udpin:127.0.0.1:14553"   # add to MAVProxy:  --out 127.0.0.1:14553
 sitl_only: true                     # must stay true
-dry_run: false                      # true = log decisions, send nothing
+dry_run: true                       # safe default: log decisions, send nothing. Start with --live to really send mode changes
 log_dir: agent_logs
 link:
   gcs_heartbeat_timeout_s: 5.0
   require_seen_first: true
+  beacon_endpoint: "udpin:0.0.0.0:14555"   # ground liveness heartbeat from the backend (beacon: in backend.yaml); the link is judged ONLY from it
+  beacon_sysid: 254
   force_file: /tmp/ares_link_lost   # demo switch: `touch` it = link lost, `rm` it = restored
 attack:
   rules: [R1_KINEMATIC, R3_GPS_HEALTH, R5_GPS_EKF_DIV, R6_DRIFT]

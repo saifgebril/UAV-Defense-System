@@ -12,6 +12,7 @@ class EventLog:
         self.dir = Path(log_dir) if log_dir else None
         self.events: List[Dict[str, Any]] = []
         self.keep = keep
+        self.write_errors = 0
         self._fh = None
         if self.dir:
             self.dir.mkdir(parents=True, exist_ok=True)
@@ -24,8 +25,11 @@ class EventLog:
         if len(self.events) > self.keep:
             del self.events[: len(self.events) - self.keep]
         if self._fh:
-            self._fh.write(json.dumps(ev, default=str) + "\n")
-            self._fh.flush()
+            try:
+                self._fh.write(json.dumps(ev, default=str) + "\n")
+                self._fh.flush()
+            except (OSError, ValueError):
+                self.write_errors += 1
         return ev
 
     def kinds(self) -> List[str]:
@@ -37,9 +41,12 @@ class EventLog:
     def write_status(self, status: Dict[str, Any]) -> None:
         if not self.dir:
             return
-        tmp = self.dir / "agent_status.json.tmp"
-        tmp.write_text(json.dumps(status, indent=2, default=str), encoding="utf-8")
-        tmp.replace(self.dir / "agent_status.json")
+        try:
+            tmp = self.dir / "agent_status.json.tmp"
+            tmp.write_text(json.dumps(status, indent=2, default=str), encoding="utf-8")
+            tmp.replace(self.dir / "agent_status.json")
+        except (OSError, ValueError):
+            self.write_errors += 1
 
     def close(self) -> None:
         if self._fh:

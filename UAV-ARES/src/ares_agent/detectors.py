@@ -1,12 +1,14 @@
 """Loads the rule detector (vendored, Yassin) and the ML detector, and gives both one interface."""
 from __future__ import annotations
 
+import hashlib
 import sys
 from typing import Any, Dict, List, Tuple
 
 from .config import AgentConfig
 
 Alert = Tuple[str, str, str]          # (source, rule_id, state)
+MAX_CONSECUTIVE_ERRORS = 3
 
 
 def _norm(a: Any) -> Tuple[str, str]:
@@ -38,13 +40,20 @@ def _ml_from_file(cfg: AgentConfig):
 
 
 class Detectors:
-    def __init__(self, rules=None, ml=None, notes=None) -> None:
+    def __init__(self, rules=None, ml=None, notes=None, ml_model=None) -> None:
         self.rules, self.ml, self.notes = rules, ml, list(notes or [])
+        self.ml_model = ml_model
         self.errors = 0
+        self.consecutive_errors = {"ares_detector": 0, "ares_ml": 0}
+
+    @property
+    def healthy(self) -> bool:
+        loaded = {"ares_detector": self.rules, "ares_ml": self.ml}
+        return any(d is not None and self.consecutive_errors[k] < MAX_CONSECUTIVE_ERRORS for k, d in loaded.items())
 
     @classmethod
     def load(cls, cfg: AgentConfig) -> "Detectors":
-        rules, ml, notes = None, None, []
+        rules, ml, notes, ml_model = None, None, [], None
         try:
             src = str(cfg.path(cfg.detector_src))
             if src not in sys.path:
@@ -58,16 +67,19 @@ class Detectors:
                 if cfg.ml.model_file:
                     ml, note = _ml_from_file(cfg)
                     notes.append(note)
+                    ml_model = {"source": "file", "n_train": ml.b.get("n_train"),
+                                "sha256": hashlib.sha256(cfg.path(cfg.ml.model_file).read_bytes()).hexdigest()[:12]}
                 else:
                     from ares_ml.model import detector_from_csv   # noqa: PLC0415
                     ml = detector_from_csv(*[str(cfg.path(p)) for p in cfg.ml.normal_csvs], method=cfg.ml.method)
+                    ml_model = {"source": "csv", "n_train": ml.b.get("n_train"), "sha256": None}
                     notes.append(f"ML trained at start-up from {len(cfg.ml.normal_csvs)} CSV(s) "
                                  "(no ml.model_file set: ground and onboard models may differ)")
             except Exception as exc:
                 notes.append(f"ML detector NOT loaded: {type(exc).__name__}: {exc}")
         if rules is None and ml is None:
             raise RuntimeError("no detector could be loaded, the agent cannot judge GPS trust. " + "; ".join(notes))
-        return cls(rules, ml, notes)
+        return cls(rules, ml, notes, ml_model)
 
     def process(self, record: Dict[str, Any]) -> List[Alert]:
         out: List[Alert] = []
@@ -75,12 +87,14 @@ class Detectors:
             if det is None:
                 continue
             try:
-                for a in det.process_frame(dict(record)):
-                    rule, state = _norm(a)
-                    out.append((source, rule, state))
+                alerts = [(source, *_norm(a)) for a in det.process_frame(dict(record))]
+                self.consecutive_errors[source] = 0
+                out.extend(alerts)
             except Exception:                                  # one bad record must not stop the agent
                 self.errors += 1
+                self.consecutive_errors[source] += 1
         return out
 
     def status(self) -> Dict[str, Any]:
-        return {"rules_loaded": self.rules is not None, "ml_loaded": self.ml is not None, "errors": self.errors, "notes": self.notes}
+        return {"rules_loaded": self.rules is not None, "ml_loaded": self.ml is not None, "errors": self.errors, "detection_healthy": self.healthy, "ml_model": self.ml_model,
+                "notes": self.notes}

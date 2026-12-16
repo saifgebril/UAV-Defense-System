@@ -34,24 +34,31 @@ class Actuator:
                               current_mode=current_mode, dry_run=self.dry_run)
             return "blocked"
 
-        self.actions += 1
-        self.last_action_t = now
+        self.last_action_t = now                                         # cooldown also after a failure: no retry flood
         if self.dry_run:
+            self.actions += 1
             self.log.emit("decision", now, mode=mode, kind=d.kind, reason=d.reason, outcome="dry_run", sent=False,
                           current_mode=current_mode, dry_run=True)
             return "dry_run"
         try:
             self.link.set_mode(mode)
         except Exception as exc:                                         # a failed send must never crash the agent
+            # Nothing reached the aircraft, so it does not use up one of the max_actions (GEM-13, seen live).
             self.log.emit("decision", now, mode=mode, kind=d.kind, reason=d.reason, outcome="failed", sent=False,
                           error=f"{type(exc).__name__}: {exc}", current_mode=current_mode, dry_run=False)
             return "failed"
+        self.actions += 1
         self.pending = {"mode": mode, "deadline": now + self.safety.confirm_timeout_s, "since": now}
         self.log.emit("decision", now, mode=mode, kind=d.kind, reason=d.reason, outcome="sent", sent=True,
                       current_mode=current_mode, dry_run=False)
         return "sent"
 
     def on_mode_seen(self, mode: str, now: float) -> None:
+        if self.pending and now > self.pending["deadline"]:
+            self.log.emit("mode_change_unconfirmed", now, mode=self.pending["mode"], late=True,
+                          note="the heartbeat showed the requested mode only after the confirmation deadline")
+            self.pending = None
+            return
         if self.pending and mode == self.pending["mode"]:
             self.log.emit("mode_change_confirmed", now, mode=mode, after_s=round(now - self.pending["since"], 2))
             self.pending = None

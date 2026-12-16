@@ -28,6 +28,7 @@ class StubDet:
     def __init__(self):
         self.pending = []
         self.rules = self.ml = None
+        self.healthy = True
         self.notes = []
 
     def process(self, rec):
@@ -40,6 +41,7 @@ class StubDet:
 
 class Sim:
     def __init__(self, tmp_path, **ov):
+        ov.setdefault("dry_run", False)
         self.cfg = load_config(None, log_dir=str(tmp_path), **ov)
         self.cfg.link.force_file = str(tmp_path / "lost")
         self.link, self.det, self.t = FakeLink(), StubDet(), 1000.0
