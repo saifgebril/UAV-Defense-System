@@ -36,7 +36,7 @@ SUITES = [
     ("Onboard agent (src/ares_agent)", pytest_cmd("tests/ares_agent"), {"PYTHONPATH": SRC}),
 ]
 ML_SUITE = ("ML anomaly detector (src/ares_ml)", pytest_cmd("tests/ares_ml"), {"PYTHONPATH": SRC})
-NODE_SUITE = ("Dashboard (Node)", ["node", "--test", "tests/dashboard_logic.test.js", "tests/live_snapshot.test.js"], {})
+NODE_SUITE = ("Dashboard (Node)", ["node", "--test", "tests/dashboard_logic.test.js", "tests/live_snapshot.test.js", "tests/system_status.test.js"], {})
 
 
 def vendor_intact() -> str:

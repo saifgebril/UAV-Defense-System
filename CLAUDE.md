@@ -49,7 +49,6 @@ Check `http://127.0.0.1:8000/api/status`, or `system_status` in `/api/v1/snapsho
   - false-alarm rate: the ML is trained on one ~3.5 min flight. Seif Emad's recordings will fix that.
 - **Known gaps:**
   - the dashboard Defense page and some panels are fake demo content;
-  - the dashboard does not yet show `system_status` warnings;
   - roll, pitch and baro altitude are not in the live feed (R7 can't fire live; R4 is a proxy);
   - one GPS problem can create two incidents (R3 + M3);
   - a GPS dropout can look like spoofing.

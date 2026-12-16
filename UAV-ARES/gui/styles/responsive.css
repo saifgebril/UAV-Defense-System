@@ -53,6 +53,7 @@
     grid-template-columns: 1fr;
     grid-template-areas:
       "topbar"
+      "status"
       "main";
   }
   aside#sidebar-container {
