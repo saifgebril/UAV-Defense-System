@@ -1,0 +1,3 @@
+{"recording": "attack_flight_sc02_health", "csv": "../../../vendor/ares_anomaly_detector/data/processed/attack_flight_sc02_health.csv", "derived_from": "normal_flight_01",
+ "attacks": [{"type": "degrade", "start_s": 140.09, "end_s": 150.09, "time_ref": "log_start",
+              "params": {"duration_s": 10.0, "source": "inject_sc02_gps_health.py"}}]}
