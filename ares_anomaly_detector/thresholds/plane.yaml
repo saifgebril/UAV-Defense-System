@@ -11,6 +11,8 @@ guards:
   require_armed: true         # Require aircraft to be armed (is_armed == 1)
   min_gps_displacement_m: 0.3 # Filter sub-meter GPS noise jitter
   min_gps_dt_s: 0.05          # Suppress zero/duplicate timestamp updates
+  takeoff_settle_s: 10.0      # V-2: aerodynamic rules (R1/R2/R6/R7) start this long after becoming airborne; restarts after landing
+  max_raw_gps_age_s: 2.0      # D-04: raw GPS older than this is a dropout, not evidence of spoofing (feed field raw_gps_age_s)
 
 # Rule 1: Kinematic Implied Velocity (GPS Step Jumps)
 # Justification: Cruise airspeed is 22.2 m/s (max 28.4 m/s). 
@@ -22,6 +24,10 @@ R1_KINEMATIC:
   critical_mps: 55.0
   persistence: 2
   clearance: 5
+  # Thresholds apply to the implied speed ABOVE groundspeed. A skipped GPS sample makes
+  # the implied speed 2 x groundspeed (excess ~25 m/s); a spoofed step is far above that.
+  # With the feed field raw_gps_time_s (GPS_RAW_INT.time_usec) steps are timed exactly.
+  relative_to_groundspeed: true
 
 # Rule 2: Airspeed vs Groundspeed Discrepancy
 # Justification: Baseline normal flight max discrepancy was 2.43 m/s.
@@ -31,6 +37,12 @@ R2_SPEED_DELTA:
   critical_mps: 14.0
   persistence: 5
   clearance: 5
+  # V-1: with heading + EKF velocity the wind vector is estimated (time constant
+  # wind_tau_s) and only the departure from it is scored against these thresholds.
+  # Without those inputs the old |airspeed - groundspeed| check above is used.
+  wind_tau_s: 20.0
+  wind_comp_warning_mps: 8.0
+  wind_comp_critical_mps: 14.0
 
 # Rule 3: GPS Signal Health & Jamming
 # Justification: Nominal flight maintains 3D Fix (fix=3), 10 satellites, EPH 0.6-1.2m.
@@ -43,6 +55,10 @@ R3_GPS_HEALTH:
   critical_min_fix: 1
   persistence: 3
   clearance: 5
+  unknown_health_is_degraded: true   # D-02: fix AND satellites unknown (null) = degraded, never assumed healthy
+  no_position_is_degraded: true      # D-01/D-03: raw GPS null or (0,0) = degraded
+  stale_is_degraded: true            # D-04: raw GPS older than guards.max_raw_gps_age_s = degraded (dropout)
+  stale_critical_s: 5.0              # dropout this long = CRITICAL
 
 # Rule 5: Raw GPS vs Fused EKF Position Divergence
 # Justification: Nominal flight raw GPS vs EKF divergence max was 16.2m (ZOH lag + antenna offset).

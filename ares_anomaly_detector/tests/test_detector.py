@@ -56,7 +56,7 @@ def make_frame(
     return row
 
 
-def warm_up_detector(det: AnomalyDetector, start_t: float = 0.0, end_t: float = 11.0, dt: float = 0.25):
+def warm_up_detector(det: AnomalyDetector, start_t: float = 0.0, end_t: float = 22.0, dt: float = 0.25):
     lat = -35.3632622
     t = start_t
     while t <= end_t:
@@ -268,7 +268,7 @@ LAT0 = -35.3632622
 LON0 = 149.1652374
 
 
-def _fly_north_with_offset(det, offset_m=120.0, warm_s=12.0, ramp_s=15.0,
+def _fly_north_with_offset(det, offset_m=120.0, warm_s=22.0, ramp_s=15.0,
                            hold_s=50.0, clear_s=0.0, v=22.0, dt=0.25):
     """Fly due north at v m/s (vx=v, vy=0). After warm-up, ramp a GPS position
     offset 0 -> offset_m over ramp_s, hold it for hold_s, then (if clear_s > 0)
@@ -320,7 +320,7 @@ def test_r6_held_offset_resolves_after_spoof_cleared():
     assert any(a.state == "RESOLVED" for a in r6)
 
 
-def _fly_circle_no_spoof(det, v=22.0, dt=0.25, warm_s=12.0, turn_s=60.0, radius_m=200.0):
+def _fly_circle_no_spoof(det, v=22.0, dt=0.25, warm_s=22.0, turn_s=60.0, radius_m=200.0):
     """Fly a constant-rate circle with GPS perfectly consistent with EKF velocity
     (no spoof). Turning alone must not accumulate a held-offset gap."""
     emitted = []

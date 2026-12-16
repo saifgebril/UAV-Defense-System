@@ -25,6 +25,7 @@ FIELDNAMES = [
     "roll_rate_dps", "pitch_rate_dps", "yaw_rate_dps",
     "airspeed", "groundspeed_hud", "climb_rate", "throttle_pct",
     "battery_voltage_v", "battery_current_a",
+    "raw_gps_time_s",   # GPS_RAW_INT.time_usec / 1e6: the receiver's own sample time (R1 timing)
 ]
 
 
@@ -94,6 +95,7 @@ class TelemetryReader:
                     current_state["satellites_visible"] = msg.satellites_visible
                     current_state["eph"] = round(msg.eph / 100.0, 2) if hasattr(msg, "eph") else 0.0
                     current_state["epv"] = round(msg.epv / 100.0, 2) if hasattr(msg, "epv") else 0.0
+                    current_state["raw_gps_time_s"] = round(msg.time_usec / 1e6, 6) if getattr(msg, "time_usec", 0) else ""
 
                 elif mtype == "VFR_HUD":
                     current_state["airspeed"] = round(msg.airspeed, 2)
