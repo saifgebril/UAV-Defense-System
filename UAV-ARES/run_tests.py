@@ -33,6 +33,7 @@ SUITES = [
     ("Backend, adapter, real detector + impact", pytest_cmd("tests/ares_backend"), {"PYTHONPATH": SRC}),
     ("Course monitor", pytest_cmd(*sorted(str(p.relative_to(ROOT)) for p in (ROOT / "tests").glob("test_*.py"))),
      {"PYTHONPATH": SRC}),
+    ("Onboard agent (src/ares_agent)", pytest_cmd("tests/ares_agent"), {"PYTHONPATH": SRC}),
 ]
 ML_SUITE = ("ML anomaly detector (src/ares_ml)", pytest_cmd("tests/ares_ml"), {"PYTHONPATH": SRC})
 NODE_SUITE = ("Dashboard (Node)", ["node", "--test", "tests/dashboard_logic.test.js", "tests/live_snapshot.test.js"], {})
