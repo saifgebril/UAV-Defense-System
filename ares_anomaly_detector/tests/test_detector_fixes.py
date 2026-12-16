@@ -224,3 +224,41 @@ def test_string_nulls_from_csv_are_treated_as_missing():
     det = AnomalyDetector("plane")
     _, t, n = fly(det, 0.0, 30.0)
     det.process_frame(frame(t, n, roll_deg="", pitch_deg="", vx="", vy=""))   # must not raise
+
+
+# ---------------------------------------------------------------- SITL dataset (flight_tests)
+def test_feed_gap_after_gps_outage_is_not_drift():
+    """tf10: no-fix rows are dropped from the CSV, so a 15 s outage is a frame gap."""
+    det = AnomalyDetector("plane")
+    a1, t, n = fly(det, 0.0, 60.0, vx=22.0, vy=0.0)
+    # 15 s with no frames; the aircraft flew on (and the EKF position wandered 250 m off)
+    a2, _, _ = fly(det, t + 15.0, t + 60.0, north0=n + 22.0 * 15.0 + 250.0, vx=22.0, vy=0.0)
+    assert not opened(a1 + a2)
+    assert det.input_issues["feed_gap"] == 1
+
+
+def test_r7_gust_roll_overshoot_is_quiet_but_held_roll_alerts():
+    det = AnomalyDetector("plane")
+    _, t, n = fly(det, 0.0, 30.0)
+    out, t, n = fly(det, t, t + 0.6, north0=n, roll_deg=68.0, pitch_deg=5.0)   # 3 frames: gust (tf02)
+    out2, t, n = fly(det, t, t + 5.0, north0=n, roll_deg=10.0)
+    assert not opened(out + out2, "R7_ATTITUDE")
+    out3, _, _ = fly(det, t, t + 2.0, north0=n, roll_deg=78.0)
+    assert opened(out3, "R7_ATTITUDE")
+
+
+def test_r4_storm_climb_quiet_but_altitude_step_alerts():
+    """tf11 (turbulence 4): real 1 s climbs of ~14 m/s with frame-to-frame noise up to 23 m/s."""
+    det = AnomalyDetector("plane")
+    _, t, n = fly(det, 0.0, 30.0)
+    out, alt = [], 60.0
+    for i in range(10):                        # 2 s of 14 m/s climb, +-0.5 m jitter per frame
+        alt += 14.0 * 0.2
+        out += det.process_frame(frame(t, n, alt_relative=alt + (0.5 if i % 2 else -0.5)))
+        t = round(t + 0.2, 4); n += 4.4
+    assert not opened(out, "R4_VERTICAL")
+    out = []
+    for _ in range(6):                         # altitude steps 40 m and stays: 40 m/s over 1 s
+        out += det.process_frame(frame(t, n, alt_relative=alt + 40.0))
+        t = round(t + 0.2, 4); n += 4.4
+    assert opened(out, "R4_VERTICAL")

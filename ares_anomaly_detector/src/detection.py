@@ -162,6 +162,7 @@ class AnomalyDetector:
         self.alert_mgr = alert_manager or AlertManager(heartbeat_interval_s=3.0)
         
         self.start_time_s: Optional[float] = None
+        self.alt_hist: deque = deque()   # (t, alt_rel) for the R4 windowed vertical rate
         self.last_time_s: Optional[float] = None
         self.last_gps_pos: Optional[tuple] = None
         self.last_gps_time_s: Optional[float] = None
@@ -187,6 +188,7 @@ class AnomalyDetector:
         self.input_issues: Dict[str, int] = {
             "invalid_time": 0,
             "time_backwards": 0,
+            "feed_gap": 0,
             "no_raw_position": 0,
             "stale_raw_gps": 0,
             "no_fused_position": 0,
@@ -224,12 +226,13 @@ class AnomalyDetector:
         self.last_gps_sample_t = gps_time
 
     def _reset_kinematic_refs(self) -> None:
-        """Forget every time-based reference (used when the time base steps backwards)."""
+        """Forget every time-based reference (time base stepped backwards, or a feed gap)."""
         self.last_gps_pos = None
         self.last_gps_time_s = None
         self.last_gps_sample_t = None
         self.last_alt_rel = None
         self.last_alt_time_s = None
+        self.alt_hist.clear()
         self.drift_window.clear()
         self.r6_prev_raw = None
         self.r6_prev_t = None
@@ -319,6 +322,16 @@ class AnomalyDetector:
             self._reset_kinematic_refs()
             return emitted_alerts
         self.last_time_s = t_current
+        if dt_frame > float(guards.get("max_frame_gap_s", 3.0)):
+            # No frames for a while (link loss, or a CSV whose no-fix rows were dropped).
+            # Positions across the gap are not a jump or a drift: restart the references.
+            self.input_issues["feed_gap"] += 1
+            self._reset_kinematic_refs()
+            if raw_ok:
+                self._update_gps_ref(raw_lat, raw_lon, t_current, gps_time)
+            self.last_alt_rel = alt_rel
+            self.last_alt_time_s = t_current
+            return emitted_alerts
 
         if dt_frame <= float(guards["min_gps_dt_s"]):
             return emitted_alerts
@@ -497,7 +510,16 @@ class AnomalyDetector:
             # RULE 4: VERTICAL ANOMALY
             r4_cfg, r4 = self.cfg["R4_VERTICAL"], self.rule_states["R4_VERTICAL"]
             alt_rate = 0.0
-            if self.last_alt_rel is not None and self.last_alt_time_s is not None:
+            rate_win = float(r4_cfg.get("rate_window_s", 0.0))
+            if rate_win > 0.0:
+                # Rate over ~rate_window_s: frame-to-frame differencing doubles turbulence noise.
+                self.alt_hist.append((t_current, alt_rel))
+                while len(self.alt_hist) > 2 and (t_current - self.alt_hist[1][0]) >= rate_win:
+                    self.alt_hist.popleft()
+                t0_alt, a0_alt = self.alt_hist[0]
+                if t_current - t0_alt >= 0.5 * rate_win:
+                    alt_rate = abs(alt_rel - a0_alt) / (t_current - t0_alt)
+            elif self.last_alt_rel is not None and self.last_alt_time_s is not None:
                 dt_alt = t_current - self.last_alt_time_s
                 if dt_alt > float(guards["min_gps_dt_s"]):
                     alt_rate = abs(alt_rel - self.last_alt_rel) / dt_alt
@@ -731,6 +753,11 @@ class AnomalyDetector:
                     dr_n = sum((w[i][0] - w[i - 1][0]) * (w[i][4] + w[i - 1][4]) / 2.0 for i in range(1, len(w)))
                     dr_e = sum((w[i][0] - w[i - 1][0]) * (w[i][5] + w[i - 1][5]) / 2.0 for i in range(1, len(w)))
                     gps_n, gps_e = ne_offset_m(lat_start, lon_start, raw_lat, raw_lon)
+                    # The raw fix trails the EKF by the GPS latency, so in a turn the GPS
+                    # displacement is the dead-reckoned one minus lag * (velocity change).
+                    lag = float(r6_cfg.get("gps_lag_s", 0.0))
+                    dr_n -= lag * (w[-1][4] - w[0][4])
+                    dr_e -= lag * (w[-1][5] - w[0][5])
                     speed_trend_delta = math.hypot(gps_n - dr_n, gps_e - dr_e) / dt_win
                 else:
                     speed_trend_delta = abs(v_gps_win - avg_groundspeed)

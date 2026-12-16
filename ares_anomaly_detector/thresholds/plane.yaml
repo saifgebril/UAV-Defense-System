@@ -13,6 +13,7 @@ guards:
   min_gps_dt_s: 0.05          # Suppress zero/duplicate timestamp updates
   takeoff_settle_s: 10.0      # V-2: aerodynamic rules (R1/R2/R6/R7) start this long after becoming airborne; restarts after landing
   max_raw_gps_age_s: 2.0      # D-04: raw GPS older than this is a dropout, not evidence of spoofing (feed field raw_gps_age_s)
+  max_frame_gap_s: 3.0        # no frame for this long (feed/CSV gap, e.g. GPS outage rows dropped): restart R1/R6 references
 
 # Rule 1: Kinematic Implied Velocity (GPS Step Jumps)
 # Justification: Cruise airspeed is 22.2 m/s (max 28.4 m/s). 
@@ -90,11 +91,17 @@ R6_DRIFT:
   hold_warning_m: 50.0      # held GPS-vs-deadreckoning offset to assert a sustained spoof
   hold_critical_m: 90.0     # escalate to CRITICAL above this standing offset
   hold_clear_m: 25.0        # offset must fall below this (with rate normal) before resolving
+  # GPS latency behind the EKF, fitted on the SITL dataset (4055 windows, 7 normal flights):
+  # in hard turns it cut the worst normal rate residual from 5.35 to 2.41 m/s.
+  gps_lag_s: 0.45
 
 # Rule 4: Vertical Navigation & Altitude Consistency (SC-03)
 # Justification: Empirical airborne max |raw_alt - alt_msl| was 5.78m and max |d(alt_rel)/dt| was 10.57 m/s.
 R4_VERTICAL:
-  max_alt_rate_mps: 12.0
+  # SITL dataset: 1 s vertical rate peaks 11.0 m/s in 10 m/s wind and 13.9 m/s in Saif's
+  # turbulence-4 storm test (tf11; VFR_HUD climb agrees: real motion, not noise).
+  max_alt_rate_mps: 15.0
+  rate_window_s: 1.0         # rate over 1 s, not frame to frame (that doubles turbulence noise)
   max_alt_disagreement_m: 25.0
   persistence: 2
   clearance: 5
@@ -102,9 +109,11 @@ R4_VERTICAL:
 # Rule 7: Attitude Limit Breach (Maps to SC-03 v3.0 attitude check while preserving R6_DRIFT)
 # Justification: Empirical airborne max |roll| was 56.34 deg (p99=53.71) and max |pitch| was 19.31 deg.
 R7_ATTITUDE:
-  roll_warning_deg: 65.0
-  roll_critical_deg: 75.0
+  # SITL dataset (flight_tests, 16 Dec 2026): normal flights in 10 m/s wind + turbulence reach
+  # 68 deg roll for up to 0.6 s (3 frames); pitch stays under 27 deg.
+  roll_warning_deg: 72.0
+  roll_critical_deg: 80.0
   pitch_warning_deg: 45.0
   pitch_critical_deg: 60.0
-  persistence: 2
+  persistence: 5              # 1 s at 5 Hz: gust overshoots are shorter
   clearance: 5

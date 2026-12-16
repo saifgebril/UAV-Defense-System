@@ -248,14 +248,13 @@ def test_r4_vertical_triggers():
 def test_r7_attitude_breach():
     det = AnomalyDetector("plane")
     t, lat = warm_up_detector(det)
-    # roll breach > 65.0 deg (persistence 2)
-    f1 = make_frame(t=t, raw_lat=lat)
-    f1["roll_deg"] = "70.0"
-    f2 = make_frame(t=t + 0.25, raw_lat=lat)
-    f2["roll_deg"] = "70.0"
-    a1 = det.process_frame(f1)
-    a2 = det.process_frame(f2)
-    assert any(a.rule_id == "R7_ATTITUDE" and a.state == "TRIGGERED" for a in (a1 + a2))
+    # roll breach > 72.0 deg held for 5 frames (persistence 5; gusts reach 68 deg for 0.6 s)
+    alerts = []
+    for i in range(5):
+        f = make_frame(t=t + 0.25 * i, raw_lat=lat)
+        f["roll_deg"] = "76.0"
+        alerts += det.process_frame(f)
+    assert any(a.rule_id == "R7_ATTITUDE" and a.state == "TRIGGERED" for a in alerts)
 
 
 # ---------------------------------------------------------------------------
