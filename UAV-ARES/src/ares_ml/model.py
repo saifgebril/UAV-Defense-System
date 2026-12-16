@@ -84,6 +84,8 @@ def train_model(X: np.ndarray, method: str = "knn", warn_quantile: float = 0.995
     scaler = _Scaler(X)
     m = {"knn": _KNN, "lof": _LOF, "iforest": _IForest}[method]().fit(scaler(X))
     warn = float(np.quantile(m.train_scores, warn_quantile))
+    if not np.isfinite(warn) or warn <= 0:
+        raise ValueError(f"degenerate training data: warn threshold is {warn}, need a finite value above 0")
     crit = warn + 0.05 if method == "iforest" else warn * crit_factor
     return {"method": method, "scaler": scaler, "model": m, "features": list(FEATURES), "warn": warn,
             "crit": float(crit), "n_train": int(len(X)), "warn_quantile": warn_quantile}
@@ -130,10 +132,15 @@ class MLDetector:
 
     def process_frame(self, row: Dict[str, Any]) -> List[Dict[str, Any]]:
         f = self.fx.update(row)
-        if f is None or not f["airborne"]:
+        if f is None:
             return []
-        s, t = self.score(f["x"]), f["t"]
         out: List[Dict[str, Any]] = []
+        if not f["airborne"]:
+            if self._open:
+                out.append(self._alert("RESOLVED", self.score(f["x"]), f["t"], row, f, "The aircraft is no longer airborne, so the ML alert is closed."))
+            self._open, self._bad, self._good = None, 0, 0
+            return out
+        s, t = self.score(f["x"]), f["t"]
         if s >= self.b["warn"]:
             self._bad, self._good = self._bad + 1, 0
             if self._open is None and self._bad >= self.persistence:
@@ -149,7 +156,8 @@ class MLDetector:
                 self._open = None
         return out
 
-    def _alert(self, state: str, s: float, t: float, row: Dict[str, Any], f: Dict[str, Any]) -> Dict[str, Any]:
+    def _alert(self, state: str, s: float, t: float, row: Dict[str, Any], f: Dict[str, Any],
+               description: Optional[str] = None) -> Dict[str, Any]:
         crit = s >= self.b["crit"]
         # How far each feature is from normal, in units of its normal spread (what drove the score).
         z = self.b["scaler"]([f["x"]])[0]
@@ -157,7 +165,7 @@ class MLDetector:
             "alert_id": self._open, "timestamp": time.time(), "flight_time_s": t, "state": state,
             "rule_id": RULE_ID, "rule_name": f"ML_{self.b['method'].upper()}_Anomaly_Score",
             "severity": "CRITICAL" if crit else "WARNING", "confidence": round(min(0.99, 0.5 + 0.25 * s / self.b["warn"]), 2),
-            "description": f"Telemetry pattern is unlike normal flight (anomaly score {s:.3f}, limit {self.b['warn']:.3f}). "
+            "description": description or f"Telemetry pattern is unlike normal flight (anomaly score {s:.3f}, limit {self.b['warn']:.3f}). "
                            f"Consistent with sensor spoofing or a fault.",
             "telemetry_context": {k: row.get(k) for k in ("flight_mode", "is_armed", "lat", "lon")},
             "metrics": {"observed_value": round(s, 4), "baseline_threshold": round(self.b["warn"], 4),

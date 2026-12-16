@@ -63,7 +63,8 @@ class FeatureExtractor:
         self.reset()
 
     def reset(self) -> None:
-        self._t0: Optional[float] = None
+        self._t_flying: Optional[float] = None
+        self._last_t: Optional[float] = None
         self._prev: Optional[tuple] = None        # (t, lat, lon) of last *new* raw fix
         self._implied = 0.0
         self._win: deque = deque()
@@ -75,8 +76,9 @@ class FeatureExtractor:
         rlat, rlon = _num(row, "raw_lat"), _num(row, "raw_lon")
         if t is None or None in (lat, lon, rlat, rlon):
             return None
-        if self._t0 is None:
-            self._t0 = t
+        if self._last_t is not None and t <= self._last_t:
+            return None
+        self._last_t = t
         gs = _num(row, "groundspeed_fused", "groundspeed", default=0.0)
 
         if self._prev is None:
@@ -114,5 +116,10 @@ class FeatureExtractor:
             _num(row, "satellites_visible", "satellites", default=0.0),
             _num(row, "gps_fix_type", default=0.0),
         ]
-        airborne = _armed(row) and alt_rel >= self.min_alt and (t - self._t0) >= self.cold_start_s
+        flying = _armed(row) and alt_rel >= self.min_alt
+        if not flying:
+            self._t_flying = None
+        elif self._t_flying is None:
+            self._t_flying = t
+        airborne = flying and (t - self._t_flying) >= self.cold_start_s
         return {"t": t, "airborne": airborne, "x": x}
