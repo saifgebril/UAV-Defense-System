@@ -11,7 +11,16 @@ RULE_TYPES = {
     "R5_GPS_EKF_DIV": "ekf_divergence",
     "R6_DRIFT": "drift",
     "R7_DRIFT": "drift",
+    # course_monitor rules (src/course_monitor/alerts.py)
+    "M1_COURSE_DEVIATION": "course_deviation",
+    "M2_GPS_STALE": "gps_lost",
+    "M3_GPS_INVALID_FIX": "invalid_fix",
+    "M4_LINK_LOSS": "link_loss",
 }
+
+# The detector repeats every open alert (state ACTIVE) with the description "(Heartbeat) <text>".
+# That marker says "still open", not "link lost", so it is removed before the keyword fallback.
+_REPEAT_MARKER = "(heartbeat)"
 
 # Last fallback: (type, keywords) checked in order against rule + message (lowercase)
 _TYPES = [
@@ -46,6 +55,7 @@ def classify(alert):
     if rid in RULE_TYPES:
         return RULE_TYPES[rid]
     text = f"{alert.get('rule', '')} {alert.get('rule_id', '')} {alert.get('message', '')}".lower()
+    text = text.replace(_REPEAT_MARKER, " ")
     for t, kws in _TYPES:
         if any(k in text for k in kws):
             return t

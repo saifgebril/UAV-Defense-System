@@ -3,6 +3,7 @@ import pytest
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "src"))
 from shared.mission_impact import *  # noqa
 from shared.mission_impact.geo import haversine_m
+from shared.mission_impact.impact import classify
 from shared.mission_impact.waypoints import load_waypoints_file
 
 WPS = [Waypoint(0, "HOME", -35.363262, 149.165237, 0), Waypoint(1, "WP1", -35.355, 149.165, 100),
@@ -154,3 +155,35 @@ def test_geo_matches_course_monitor():
         proj = cm.project_point_to_route(course, lat, lon)
         mine = min(distance_to_segment_m(lat, lon, a, b) for a, b in zip(wps, wps[1:]))
         assert mine == pytest.approx(proj.distance_m, abs=0.5)
+
+
+# ---- heartbeat repeats must never be typed as link loss ----
+# The detector repeats every open alert as ACTIVE with the description "(Heartbeat) <text>".
+def _repeat(rule_id, desc, rule_name="x"):
+    return adapt_yassin_alert({"rule_id": rule_id, "rule_name": rule_name, "state": "ACTIVE", "severity": "WARNING",
+                               "description": f"(Heartbeat) {desc}", "telemetry_context": dict(POS)})
+
+
+@pytest.mark.parametrize("rule_id", ["R1_KINEMATIC", "R2_SPEED_DELTA", "R3_GPS_HEALTH", "R5_GPS_EKF_DIV", "R6_DRIFT",
+                                     "R4_VERTICAL", "R7_ATTITUDE", "ML_ANOMALY", "R99_NEW"])
+def test_heartbeat_repeat_is_not_link_loss(rule_id):
+    r = assess_mission_impact(_repeat(rule_id, "Vertical rate does not match altitude change"), WPS)
+    assert classify(_repeat(rule_id, "Vertical rate does not match altitude change")) != "link_loss"
+    assert "link lost" not in r["impact"]
+
+
+def test_heartbeat_repeat_without_rule_id_uses_the_rest_of_the_text():
+    # The backend view has no rule_id: only rule + message. The marker must not decide the type.
+    a = alert("Kinematic_GPS_Jump", "(Heartbeat) GPS position jump of 140 m")
+    assert classify(a) == "gps_jump"
+
+
+@pytest.mark.parametrize("rule_id,typ", [("M1_COURSE_DEVIATION", "course_deviation"), ("M2_GPS_STALE", "gps_lost"),
+                                         ("M3_GPS_INVALID_FIX", "invalid_fix"), ("M4_LINK_LOSS", "link_loss")])
+def test_course_monitor_rule_ids(rule_id, typ):
+    assert classify(alert("whatever", rule_id=rule_id)) == typ
+
+
+def test_real_link_loss_text_is_still_link_loss():
+    # course_monitor M4 text, no rule_id
+    assert classify(alert("Telemetry_Link_Loss", "Heartbeat lost: no MAVLink telemetry for 6.0 s")) == "link_loss"
