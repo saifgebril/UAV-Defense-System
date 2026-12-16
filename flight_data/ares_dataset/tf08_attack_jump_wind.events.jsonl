@@ -1,0 +1,14 @@
+{"t_log_s": 5.19, "wall": 1797451437.677, "event": "sitl_params", "mapping": {"gps_glitch_x": "SIM_GPS1_GLTCH_X", "gps_glitch_y": "SIM_GPS1_GLTCH_Y", "gps_numsats": "SIM_GPS1_NUMSATS", "gps_noise": "SIM_GPS1_NOISE", "wind_spd": "SIM_WIND_SPD", "wind_dir": "SIM_WIND_DIR", "wind_turb": "SIM_WIND_TURB", "roll_limit_deg": "ROLL_LIMIT_DEG", "tecs_climb_max": "TECS_CLMB_MAX", "tecs_sink_max": "TECS_SINK_MAX"}, "gps_enable": "SIM_GPS1_ENABLE"}
+{"t_log_s": 5.32, "wall": 1797451437.802, "event": "pre_set", "result": "SIM_WIND_SPD=8"}
+{"t_log_s": 5.34, "wall": 1797451437.819, "event": "pre_set", "result": "SIM_WIND_DIR=270"}
+{"t_log_s": 5.35, "wall": 1797451437.837, "event": "pre_set", "result": "SIM_WIND_TURB=1"}
+{"t_log_s": 9.52, "wall": 1797451442.006, "event": "mission_uploaded", "mission": "rect", "items": 7, "home": [-35.363261, 149.1652299]}
+{"t_log_s": 24.53, "wall": 1797451457.01, "event": "armed"}
+{"t_log_s": 24.53, "wall": 1797451457.011, "event": "mode", "mode": "AUTO"}
+{"t_log_s": 32.34, "wall": 1797451464.825, "event": "airborne", "alt_m": 40.9}
+{"t_log_s": 152.39, "wall": 1797451584.878, "event": "attack_start", "type": "jump", "note": "~130 m step", "results": ["SIM_GPS1_GLTCH_X=0.001", "SIM_GPS1_GLTCH_Y=0.0008"]}
+{"t_log_s": 172.38, "wall": 1797451604.859, "event": "attack_end", "results": ["SIM_GPS1_GLTCH_X=0", "SIM_GPS1_GLTCH_Y=0"]}
+{"t_log_s": 252.38, "wall": 1797451684.862, "event": "attack_start", "type": "jump", "note": "~55 m step", "results": ["SIM_GPS1_GLTCH_X=0.0005"]}
+{"t_log_s": 267.37, "wall": 1797451699.854, "event": "attack_end", "results": ["SIM_GPS1_GLTCH_X=0"]}
+{"t_log_s": 362.37, "wall": 1797451794.857, "event": "mode", "mode": "RTL"}
+{"t_log_s": 392.36, "wall": 1797451824.845, "event": "end"}

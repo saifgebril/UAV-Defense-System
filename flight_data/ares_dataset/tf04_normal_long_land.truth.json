@@ -1,0 +1,11 @@
+{
+ "recording": "tf04_normal_long_land",
+ "attacks": [],
+ "category": "normal",
+ "purpose": "Full mission: takeoff, laps, loiter, approach, automatic landing. Guards on every phase.",
+ "mission": "long_land",
+ "sitl_conditions": {
+  "rtl_autoland": 2
+ },
+ "firmware": null
+}

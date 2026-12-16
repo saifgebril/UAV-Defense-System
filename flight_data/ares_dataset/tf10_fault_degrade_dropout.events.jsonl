@@ -1,0 +1,14 @@
+{"t_log_s": 5.19, "wall": 1797452238.29, "event": "sitl_params", "mapping": {"gps_glitch_x": "SIM_GPS1_GLTCH_X", "gps_glitch_y": "SIM_GPS1_GLTCH_Y", "gps_numsats": "SIM_GPS1_NUMSATS", "gps_noise": "SIM_GPS1_NOISE", "wind_spd": "SIM_WIND_SPD", "wind_dir": "SIM_WIND_DIR", "wind_turb": "SIM_WIND_TURB", "roll_limit_deg": "ROLL_LIMIT_DEG", "tecs_climb_max": "TECS_CLMB_MAX", "tecs_sink_max": "TECS_SINK_MAX"}, "gps_enable": "SIM_GPS1_ENABLE"}
+{"t_log_s": 9.48, "wall": 1797452242.581, "event": "mission_uploaded", "mission": "rect", "items": 7, "home": [-35.363261, 149.1652299]}
+{"t_log_s": 24.48, "wall": 1797452257.584, "event": "armed"}
+{"t_log_s": 24.48, "wall": 1797452257.585, "event": "mode", "mode": "AUTO"}
+{"t_log_s": 32.29, "wall": 1797452265.393, "event": "airborne", "alt_m": 41.3}
+{"t_log_s": 152.32, "wall": 1797452385.417, "event": "attack_start", "type": "degrade", "note": "5 sats, HDOP 4, then 3 sats", "results": ["SIM_GPS1_NUMSATS=5", "SKIPPED gps_hdop (no such parameter in this firmware)"]}
+{"t_log_s": 172.33, "wall": 1797452405.426, "event": "set", "results": ["SIM_GPS1_NUMSATS=3"]}
+{"t_log_s": 187.31, "wall": 1797452420.405, "event": "attack_end", "results": ["SIM_GPS1_NUMSATS=10", "SKIPPED gps_hdop (no such parameter in this firmware)"]}
+{"t_log_s": 262.29, "wall": 1797452495.395, "event": "attack_start", "type": "dropout", "note": "GPS off 15 s", "results": []}
+{"t_log_s": 262.31, "wall": 1797452495.406, "event": "gps_off", "result": "SIM_GPS1_ENABLE=0"}
+{"t_log_s": 277.35, "wall": 1797452510.446, "event": "gps_on", "result": "SIM_GPS1_ENABLE=1"}
+{"t_log_s": 277.35, "wall": 1797452510.447, "event": "attack_end", "results": []}
+{"t_log_s": 362.32, "wall": 1797452595.421, "event": "mode", "mode": "RTL"}
+{"t_log_s": 392.33, "wall": 1797452625.427, "event": "end"}

@@ -1,0 +1,316 @@
+{
+ "description": "UAV-ARES ArduPlane SITL test flights (simulation only)",
+ "csv_format": "ares_anomaly_detector telemetry_reader columns + is_attack",
+ "time_ref": "relative_time_sec = seconds since the first message in the tlog",
+ "flights": [
+  {
+   "name": "tf01_normal_rect",
+   "split": "train",
+   "category": "normal",
+   "purpose": "Baseline clean flight, calm air. Expect 0 alerts after cold start.",
+   "sitl_conditions": {},
+   "attacks": [],
+   "attack_rows": 0,
+   "firmware": null,
+   "rows": 2691,
+   "duration_s": 543.7,
+   "airborne_s": 524.3,
+   "median_frame_dt_s": 0.2,
+   "gaps_over_2s": [],
+   "satellites_seen": [
+    10
+   ],
+   "problems": []
+  },
+  {
+   "name": "tf02_normal_wind",
+   "split": "train",
+   "category": "normal",
+   "purpose": "Strong wind 10 m/s + turbulence. False-alarm check for R2 (airspeed vs groundspeed) and R6.",
+   "sitl_conditions": {
+    "wind_spd": 10.0,
+    "wind_dir": 45.0,
+    "wind_turb": 2.0
+   },
+   "attacks": [],
+   "attack_rows": 0,
+   "firmware": null,
+   "rows": 2690,
+   "duration_s": 543.4,
+   "airborne_s": 523.8,
+   "median_frame_dt_s": 0.2,
+   "gaps_over_2s": [],
+   "satellites_seen": [
+    10
+   ],
+   "problems": []
+  },
+  {
+   "name": "tf03_normal_aggressive",
+   "split": "train",
+   "category": "normal",
+   "purpose": "Hard turns (60 deg roll limit), steep climbs/dives. False-alarm check for R1, R4, R7.",
+   "sitl_conditions": {
+    "roll_limit_deg": 60.0,
+    "tecs_climb_max": 8.0,
+    "tecs_sink_max": 8.0
+   },
+   "attacks": [],
+   "attack_rows": 0,
+   "firmware": null,
+   "rows": 2691,
+   "duration_s": 543.6,
+   "airborne_s": 524.2,
+   "median_frame_dt_s": 0.2,
+   "gaps_over_2s": [],
+   "satellites_seen": [
+    10
+   ],
+   "problems": []
+  },
+  {
+   "name": "tf04_normal_long_land",
+   "split": "train",
+   "category": "normal",
+   "purpose": "Full mission: takeoff, laps, loiter, approach, automatic landing. Guards on every phase.",
+   "sitl_conditions": {
+    "rtl_autoland": 2
+   },
+   "attacks": [],
+   "attack_rows": 0,
+   "firmware": null,
+   "rows": 2493,
+   "duration_s": 503.7,
+   "airborne_s": 467.5,
+   "median_frame_dt_s": 0.2,
+   "gaps_over_2s": [],
+   "satellites_seen": [
+    10
+   ],
+   "problems": []
+  },
+  {
+   "name": "tf05_normal_weak_gps",
+   "split": "train",
+   "category": "normal",
+   "purpose": "Weak but legal GPS: 7 satellites, 1 m noise, HDOP 2. False-alarm check for R3/R5 near limits.",
+   "sitl_conditions": {
+    "gps_numsats": 7,
+    "gps_noise": 1.0,
+    "gps_hdop": 2.0
+   },
+   "attacks": [],
+   "attack_rows": 0,
+   "firmware": null,
+   "rows": 2691,
+   "duration_s": 543.6,
+   "airborne_s": 524.2,
+   "median_frame_dt_s": 0.2,
+   "gaps_over_2s": [],
+   "satellites_seen": [
+    7
+   ],
+   "problems": []
+  },
+  {
+   "name": "tf06_normal_strong_gps_crosswind",
+   "split": "train",
+   "category": "normal",
+   "purpose": "Different site, big 1.2 km circuit at 200 m, 14 satellites, HDOP 0.8, 6 m/s crosswind.",
+   "sitl_conditions": {
+    "gps_numsats": 14,
+    "gps_hdop": 0.8,
+    "wind_spd": 6.0,
+    "wind_dir": 180.0,
+    "wind_turb": 0.5
+   },
+   "attacks": [],
+   "attack_rows": 0,
+   "firmware": null,
+   "rows": 2694,
+   "duration_s": 544.0,
+   "airborne_s": 524.0,
+   "median_frame_dt_s": 0.2,
+   "gaps_over_2s": [],
+   "satellites_seen": [
+    14
+   ],
+   "problems": []
+  },
+  {
+   "name": "tf07_normal_mixed",
+   "split": "train",
+   "category": "normal",
+   "purpose": "Different site, manoeuvring in 7 m/s gusty wind with 9 satellites, HDOP 1.5, 0.5 m noise.",
+   "sitl_conditions": {
+    "gps_numsats": 9,
+    "gps_hdop": 1.5,
+    "gps_noise": 0.5,
+    "wind_spd": 7.0,
+    "wind_dir": 300.0,
+    "wind_turb": 1.5
+   },
+   "attacks": [],
+   "attack_rows": 0,
+   "firmware": null,
+   "rows": 2692,
+   "duration_s": 543.7,
+   "airborne_s": 523.9,
+   "median_frame_dt_s": 0.2,
+   "gaps_over_2s": [],
+   "satellites_seen": [
+    9
+   ],
+   "problems": []
+  },
+  {
+   "name": "tf08_attack_jump_wind",
+   "split": "test",
+   "category": "attack",
+   "purpose": "Two GPS step jumps (~130 m for 20 s, then ~55 m for 15 s) in 8 m/s wind. Expect R1 and R5.",
+   "sitl_conditions": {
+    "wind_spd": 8.0,
+    "wind_dir": 270.0,
+    "wind_turb": 1.0
+   },
+   "attacks": [
+    {
+     "type": "jump",
+     "start_s": 152.39,
+     "end_s": 172.38,
+     "time_ref": "log_start",
+     "params": {
+      "note": "~130 m step",
+      "gps_glitch_x": 0.001,
+      "gps_glitch_y": 0.0008,
+      "source": "flight_tests/fly.py (ArduPlane SITL)"
+     }
+    },
+    {
+     "type": "jump",
+     "start_s": 252.38,
+     "end_s": 267.37,
+     "time_ref": "log_start",
+     "params": {
+      "note": "~55 m step",
+      "gps_glitch_x": 0.0005,
+      "source": "flight_tests/fly.py (ArduPlane SITL)"
+     }
+    }
+   ],
+   "attack_rows": 173,
+   "firmware": null,
+   "rows": 1900,
+   "duration_s": 383.7,
+   "airborne_s": 364.0,
+   "median_frame_dt_s": 0.2,
+   "gaps_over_2s": [],
+   "satellites_seen": [
+    10
+   ],
+   "problems": []
+  },
+  {
+   "name": "tf09_attack_drift",
+   "split": "test",
+   "category": "attack",
+   "purpose": "Slow drift ramped over 30 s to ~155 m, held 60 s, then removed. Expect R6 (rate, then held latch).",
+   "sitl_conditions": {},
+   "attacks": [
+    {
+     "type": "drift",
+     "start_s": 152.29,
+     "end_s": 242.34,
+     "time_ref": "log_start",
+     "params": {
+      "note": "ramp 30 s to (0.0012, 0.0009) deg, hold 60 s",
+      "source": "flight_tests/fly.py (ArduPlane SITL)"
+     }
+    }
+   ],
+   "attack_rows": 446,
+   "firmware": null,
+   "rows": 1900,
+   "duration_s": 383.6,
+   "airborne_s": 364.3,
+   "median_frame_dt_s": 0.2,
+   "gaps_over_2s": [],
+   "satellites_seen": [
+    10
+   ],
+   "problems": []
+  },
+  {
+   "name": "tf10_fault_degrade_dropout",
+   "split": "test",
+   "category": "attack",
+   "purpose": "Jamming-like degradation (5 then 3 sats, HDOP 4) for 35 s, later a 15 s GPS outage. Expect R3; spoofing rules R1/R5/R6 should NOT fire on the outage (audit D-04).",
+   "sitl_conditions": {},
+   "attacks": [
+    {
+     "type": "degrade",
+     "start_s": 152.32,
+     "end_s": 187.31,
+     "time_ref": "log_start",
+     "params": {
+      "note": "5 sats, HDOP 4, then 3 sats",
+      "gps_numsats": 5,
+      "gps_hdop": 4.0,
+      "source": "flight_tests/fly.py (ArduPlane SITL)"
+     }
+    },
+    {
+     "type": "dropout",
+     "start_s": 262.29,
+     "end_s": 277.35,
+     "time_ref": "log_start",
+     "params": {
+      "note": "GPS off 15 s",
+      "source": "flight_tests/fly.py (ArduPlane SITL)"
+     }
+    }
+   ],
+   "attack_rows": 177,
+   "firmware": null,
+   "rows": 1826,
+   "duration_s": 383.6,
+   "airborne_s": 349.1,
+   "median_frame_dt_s": 0.2,
+   "gaps_over_2s": [
+    [
+     262.9,
+     15.1
+    ]
+   ],
+   "satellites_seen": [
+    3,
+    5,
+    10
+   ],
+   "problems": []
+  },
+  {
+   "name": "tf11_normal_storm",
+   "split": "train",
+   "category": "normal",
+   "purpose": "Saif's V-3 wind test conditions: 12 m/s wind, turbulence 4. R1/R2/R5/R6 must stay quiet.",
+   "sitl_conditions": {
+    "wind_spd": 12.0,
+    "wind_dir": 270.0,
+    "wind_turb": 4.0
+   },
+   "attacks": [],
+   "attack_rows": 0,
+   "firmware": null,
+   "rows": 2687,
+   "duration_s": 542.7,
+   "airborne_s": 523.0,
+   "median_frame_dt_s": 0.2,
+   "gaps_over_2s": [],
+   "satellites_seen": [
+    10
+   ],
+   "problems": []
+  }
+ ]
+}

@@ -1,0 +1,13 @@
+{
+ "recording": "tf05_normal_weak_gps",
+ "attacks": [],
+ "category": "normal",
+ "purpose": "Weak but legal GPS: 7 satellites, 1 m noise, HDOP 2. False-alarm check for R3/R5 near limits.",
+ "mission": "rect",
+ "sitl_conditions": {
+  "gps_numsats": 7,
+  "gps_noise": 1.0,
+  "gps_hdop": 2.0
+ },
+ "firmware": null
+}

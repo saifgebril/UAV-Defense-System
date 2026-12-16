@@ -1,0 +1,15 @@
+{
+ "recording": "tf06_normal_strong_gps_crosswind",
+ "attacks": [],
+ "category": "normal",
+ "purpose": "Different site, big 1.2 km circuit at 200 m, 14 satellites, HDOP 0.8, 6 m/s crosswind.",
+ "mission": "big_high",
+ "sitl_conditions": {
+  "gps_numsats": 14,
+  "gps_hdop": 0.8,
+  "wind_spd": 6.0,
+  "wind_dir": 180.0,
+  "wind_turb": 0.5
+ },
+ "firmware": null
+}

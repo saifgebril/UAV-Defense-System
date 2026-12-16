@@ -70,6 +70,8 @@ PARAM_CANDIDATES = {
     "roll_limit_deg": [("ROLL_LIMIT_DEG", 1.0), ("LIM_ROLL_CD", 100.0)],
     "tecs_climb_max": [("TECS_CLMB_MAX", 1.0)],
     "tecs_sink_max": [("TECS_SINK_MAX", 1.0)],
+    # needed to arm with a DO_LAND_START mission in ArduPlane 4.5+ (2 = RTL goes to the landing sequence)
+    "rtl_autoland": [("RTL_AUTOLAND", 1.0)],
 }
 # GPS on/off has opposite meanings in old and new firmware: (name, value_off, value_on).
 GPS_ENABLE_CANDIDATES = [("SIM_GPS1_ENABLE", 0.0, 1.0), ("SIM_GPS_DISABLE", 1.0, 0.0)]
@@ -114,7 +116,7 @@ FLIGHTS = [
     {
         "name": "tf04_normal_long_land", "mission": "long_land", "category": "normal", "location": "CMAC",
         "purpose": "Full mission: takeoff, laps, loiter, approach, automatic landing. Guards on every phase.",
-        "pre": {},
+        "pre": {"rtl_autoland": 2},
         "schedule": [(900, ("end",))],   # ends earlier when the aircraft disarms after landing
         "end_on_disarm": True,
     },
@@ -175,5 +177,11 @@ FLIGHTS = [
             (245, ("gps_on",)),
             (245, ("attack_end", {})),
         ] + TEST_END,
+    },
+    {
+        "name": "tf11_normal_storm", "mission": "rect", "category": "normal", "location": "CMAC",
+        "purpose": "Saif's V-3 wind test conditions: 12 m/s wind, turbulence 4. R1/R2/R5/R6 must stay quiet.",
+        "pre": {"wind_spd": 12.0, "wind_dir": 270.0, "wind_turb": 4.0},
+        "schedule": NORMAL_END,
     },
 ]

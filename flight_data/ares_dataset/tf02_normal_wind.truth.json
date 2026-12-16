@@ -1,0 +1,13 @@
+{
+ "recording": "tf02_normal_wind",
+ "attacks": [],
+ "category": "normal",
+ "purpose": "Strong wind 10 m/s + turbulence. False-alarm check for R2 (airspeed vs groundspeed) and R6.",
+ "mission": "rect",
+ "sitl_conditions": {
+  "wind_spd": 10.0,
+  "wind_dir": 45.0,
+  "wind_turb": 2.0
+ },
+ "firmware": null
+}

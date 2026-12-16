@@ -1,0 +1,37 @@
+{
+ "recording": "tf08_attack_jump_wind",
+ "attacks": [
+  {
+   "type": "jump",
+   "start_s": 152.39,
+   "end_s": 172.38,
+   "time_ref": "log_start",
+   "params": {
+    "note": "~130 m step",
+    "gps_glitch_x": 0.001,
+    "gps_glitch_y": 0.0008,
+    "source": "flight_tests/fly.py (ArduPlane SITL)"
+   }
+  },
+  {
+   "type": "jump",
+   "start_s": 252.38,
+   "end_s": 267.37,
+   "time_ref": "log_start",
+   "params": {
+    "note": "~55 m step",
+    "gps_glitch_x": 0.0005,
+    "source": "flight_tests/fly.py (ArduPlane SITL)"
+   }
+  }
+ ],
+ "category": "attack",
+ "purpose": "Two GPS step jumps (~130 m for 20 s, then ~55 m for 15 s) in 8 m/s wind. Expect R1 and R5.",
+ "mission": "rect",
+ "sitl_conditions": {
+  "wind_spd": 8.0,
+  "wind_dir": 270.0,
+  "wind_turb": 1.0
+ },
+ "firmware": null
+}

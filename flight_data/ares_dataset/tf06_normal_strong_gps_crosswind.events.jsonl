@@ -1,0 +1,12 @@
+{"t_log_s": 5.19, "wall": 1797450316.846, "event": "sitl_params", "mapping": {"gps_glitch_x": "SIM_GPS1_GLTCH_X", "gps_glitch_y": "SIM_GPS1_GLTCH_Y", "gps_numsats": "SIM_GPS1_NUMSATS", "gps_noise": "SIM_GPS1_NOISE", "wind_spd": "SIM_WIND_SPD", "wind_dir": "SIM_WIND_DIR", "wind_turb": "SIM_WIND_TURB", "roll_limit_deg": "ROLL_LIMIT_DEG", "tecs_climb_max": "TECS_CLMB_MAX", "tecs_sink_max": "TECS_SINK_MAX"}, "gps_enable": "SIM_GPS1_ENABLE"}
+{"t_log_s": 5.33, "wall": 1797450316.988, "event": "pre_set", "result": "SIM_GPS1_NUMSATS=14"}
+{"t_log_s": 5.33, "wall": 1797450316.988, "event": "pre_set", "result": "SKIPPED gps_hdop (no such parameter in this firmware)"}
+{"t_log_s": 5.35, "wall": 1797450317.006, "event": "pre_set", "result": "SIM_WIND_SPD=6"}
+{"t_log_s": 5.38, "wall": 1797450317.03, "event": "pre_set", "result": "SIM_WIND_DIR=180"}
+{"t_log_s": 5.39, "wall": 1797450317.047, "event": "pre_set", "result": "SIM_WIND_TURB=0.5"}
+{"t_log_s": 9.56, "wall": 1797450321.216, "event": "mission_uploaded", "mission": "big_high", "items": 7, "home": [30.9, 29.5999997]}
+{"t_log_s": 24.56, "wall": 1797450336.219, "event": "armed"}
+{"t_log_s": 24.56, "wall": 1797450336.219, "event": "mode", "mode": "AUTO"}
+{"t_log_s": 32.78, "wall": 1797450344.43, "event": "airborne", "alt_m": 40.7}
+{"t_log_s": 512.81, "wall": 1797450824.466, "event": "mode", "mode": "RTL"}
+{"t_log_s": 552.82, "wall": 1797450864.471, "event": "end"}

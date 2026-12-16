@@ -1,0 +1,20 @@
+{
+ "recording": "tf09_attack_drift",
+ "attacks": [
+  {
+   "type": "drift",
+   "start_s": 152.29,
+   "end_s": 242.34,
+   "time_ref": "log_start",
+   "params": {
+    "note": "ramp 30 s to (0.0012, 0.0009) deg, hold 60 s",
+    "source": "flight_tests/fly.py (ArduPlane SITL)"
+   }
+  }
+ ],
+ "category": "attack",
+ "purpose": "Slow drift ramped over 30 s to ~155 m, held 60 s, then removed. Expect R6 (rate, then held latch).",
+ "mission": "rect",
+ "sitl_conditions": {},
+ "firmware": null
+}

@@ -1,0 +1,13 @@
+{
+ "recording": "tf03_normal_aggressive",
+ "attacks": [],
+ "category": "normal",
+ "purpose": "Hard turns (60 deg roll limit), steep climbs/dives. False-alarm check for R1, R4, R7.",
+ "mission": "aggressive",
+ "sitl_conditions": {
+  "roll_limit_deg": 60.0,
+  "tecs_climb_max": 8.0,
+  "tecs_sink_max": 8.0
+ },
+ "firmware": null
+}

@@ -226,3 +226,9 @@ __pycache__/
 # Large raw logs (keep raw .tlog local)
 *.tlog
 *.bin
+
+# SITL test flights: recordings and archives stay out of git (team rule); CSVs + truth are committed
+flight_data/raw/
+flight_data/*.zip
+flight_data/*.tgz
+flight_tests.zip

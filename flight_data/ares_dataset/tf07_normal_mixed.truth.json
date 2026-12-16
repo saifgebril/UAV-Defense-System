@@ -1,0 +1,16 @@
+{
+ "recording": "tf07_normal_mixed",
+ "attacks": [],
+ "category": "normal",
+ "purpose": "Different site, manoeuvring in 7 m/s gusty wind with 9 satellites, HDOP 1.5, 0.5 m noise.",
+ "mission": "aggressive",
+ "sitl_conditions": {
+  "gps_numsats": 9,
+  "gps_hdop": 1.5,
+  "gps_noise": 0.5,
+  "wind_spd": 7.0,
+  "wind_dir": 300.0,
+  "wind_turb": 1.5
+ },
+ "firmware": null
+}

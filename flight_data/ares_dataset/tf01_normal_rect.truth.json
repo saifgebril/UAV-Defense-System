@@ -1,0 +1,9 @@
+{
+ "recording": "tf01_normal_rect",
+ "attacks": [],
+ "category": "normal",
+ "purpose": "Baseline clean flight, calm air. Expect 0 alerts after cold start.",
+ "mission": "rect",
+ "sitl_conditions": {},
+ "firmware": null
+}

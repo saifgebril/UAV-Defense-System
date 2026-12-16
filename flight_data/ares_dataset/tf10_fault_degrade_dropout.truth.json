@@ -1,0 +1,32 @@
+{
+ "recording": "tf10_fault_degrade_dropout",
+ "attacks": [
+  {
+   "type": "degrade",
+   "start_s": 152.32,
+   "end_s": 187.31,
+   "time_ref": "log_start",
+   "params": {
+    "note": "5 sats, HDOP 4, then 3 sats",
+    "gps_numsats": 5,
+    "gps_hdop": 4.0,
+    "source": "flight_tests/fly.py (ArduPlane SITL)"
+   }
+  },
+  {
+   "type": "dropout",
+   "start_s": 262.29,
+   "end_s": 277.35,
+   "time_ref": "log_start",
+   "params": {
+    "note": "GPS off 15 s",
+    "source": "flight_tests/fly.py (ArduPlane SITL)"
+   }
+  }
+ ],
+ "category": "attack",
+ "purpose": "Jamming-like degradation (5 then 3 sats, HDOP 4) for 35 s, later a 15 s GPS outage. Expect R3; spoofing rules R1/R5/R6 should NOT fire on the outage (audit D-04).",
+ "mission": "rect",
+ "sitl_conditions": {},
+ "firmware": null
+}
