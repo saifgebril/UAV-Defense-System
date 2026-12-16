@@ -71,8 +71,6 @@ class TelemetryLogger:
     def _flush(self) -> None:
         self._csv_file.flush()
         self._jsonl_file.flush()
-        self._csv_file.flush()
-        self._jsonl_file.flush()
         self._record_count = 0
         self._last_flush_mono = self._clock()
 

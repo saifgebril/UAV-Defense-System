@@ -31,6 +31,7 @@ from typing import Any, Callable
 from .models import MAV_AUTOPILOT_INVALID, MAV_TYPE_GCS, vehicle_class
 
 SCHEMA = "ares.telemetry/1"
+BARO_CAL_MAX_GPS_GAP_M = 10.0  # calibrate the baro only once EKF and GPS altitude agree within this
 MAV_MODE_FLAG_SAFETY_ARMED = 128
 
 
@@ -51,6 +52,11 @@ def _scaled(value: Any, scale: float, unknown: int | None = None, digits: int = 
     if unknown is not None and int(result) == unknown:
         return None
     return round(result / scale, digits)
+
+
+def pressure_altitude_m(press_abs_hpa: float) -> float:
+    """ISA pressure altitude in metres for an absolute pressure in hPa."""
+    return 44330.0 * (1.0 - (press_abs_hpa / 1013.25) ** 0.190295)
 
 
 def _write_atomic(path: Path, text: str) -> None:
@@ -105,6 +111,11 @@ class TelemetryFeed:
         # VFR_HUD
         self._vfr: dict[str, Any] = {k: None for k in (
             "airspeed", "groundspeed_hud", "climb_rate", "throttle_pct")}
+        # ATTITUDE
+        self._att: dict[str, Any] = {k: None for k in ("roll_deg", "pitch_deg", "yaw_deg")}
+        # SCALED_PRESSURE: calibrated once per run against the first known alt_msl, never again
+        self._baro_offset: float | None = None
+        self._baro_alt: float | None = None
         # MISSION_CURRENT / NAV_CONTROLLER_OUTPUT
         self.mission_seq: int | None = None
         self._nav: dict[str, Any] = {}
@@ -181,6 +192,36 @@ class TelemetryFeed:
                     self._vfr[key] = round(value, 2)
             return False
 
+        if kind == "ATTITUDE":
+            roll, pitch, yaw = (_num(getattr(msg, n, None)) for n in ("roll", "pitch", "yaw"))
+            self._att = {
+                "roll_deg": None if roll is None else round(math.degrees(roll), 2),
+                "pitch_deg": None if pitch is None else round(math.degrees(pitch), 2),
+                "yaw_deg": None if yaw is None else round((math.degrees(yaw) + 360.0) % 360.0, 2),
+            }
+            return False
+
+        if kind == "SCALED_PRESSURE":
+            press = _num(getattr(msg, "press_abs", None))
+            if press is None or press <= 0:
+                return False
+            h = pressure_altitude_m(press)
+            alt_msl = self._pos.get("alt_msl")
+            # Before a 3D fix the autopilot reports alt_msl = 0 at lat/lon 0: calibrating then gave a
+            # baro off by the whole field elevation (SITL: 584 m) and R4 fired all flight.
+            # SITL also sets lat/lon a moment before the EKF altitude origin (alt_msl ~0 at a 3D fix), so the
+            # EKF altitude must also agree with the GPS altitude before it is trusted.
+            raw_alt = self._gps.get("raw_alt")
+            position_known = (
+                (self._gps.get("gps_fix_type") or 0) >= 3
+                and self._pos.get("lat") not in (None, 0) and self._pos.get("lon") not in (None, 0)
+                and alt_msl is not None and raw_alt is not None and abs(alt_msl - raw_alt) <= BARO_CAL_MAX_GPS_GAP_M
+            )
+            if self._baro_offset is None and alt_msl is not None and position_known:
+                self._baro_offset = alt_msl - h
+            self._baro_alt = None if self._baro_offset is None else round(h + self._baro_offset, 2)
+            return False
+
         if kind == "MISSION_CURRENT":
             seq = _num(getattr(msg, "seq", None))
             self.mission_seq = int(seq) if seq is not None else None
@@ -245,6 +286,8 @@ class TelemetryFeed:
         record.update(self._gps)
         record["raw_gps_age_s"] = gps_age
         record.update(self._vfr)
+        record.update(self._att)
+        record["baro_alt"] = self._baro_alt
         record["mission_seq"] = self.mission_seq
         record.update({"nav_wp_dist_m": None, "nav_xtrack_error_m": None})
         record.update(self._nav)  # only present once the autopilot sends NAV_CONTROLLER_OUTPUT
